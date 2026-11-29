@@ -13,7 +13,7 @@ M: M1
 - 部品どうしの順: YGO-080・YGO-082・YGO-086 → YGO-081・YGO-083・YGO-085 → YGO-084。このチケットは先頭の組で、ほかの部品のチケットを待たない。YGO-081 がこのチケットを待つ。
 
 ## 範囲
-- pg-boss を固定の版（範囲の記号なし）で `package.json` の依存に足し、同じ変更で `package-lock.json` を直す（ADR-0106）。`scripts/prepare.sh` で入る形にする。
+- pg-boss を固定の版（範囲の記号なし）で `package.json` の依存に足し、同じ変更で `package-lock.json` を直す（実装のあとに秘書が作る。ADR-0110 の D1）。`scripts/prepare.sh` で入る形にする。
 - 版は、`environment.md` §5.1 の Node.js と PostgreSQL の主版で動くもの `[assumed]`。
 - 部品だけを確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない `[assumed]`。
 

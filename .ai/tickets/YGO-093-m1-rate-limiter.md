@@ -10,7 +10,7 @@ TC-019 は「429 では `auth_tokens` の行も J18 もできない」を確か�
 - 全体の順（`.ai/roadmap.md` §4「M1 の FR のチケット」）: 各チケットは、表の「前に要るチケット」に書いたチケットだけを待つ。YGO-093 は YGO-084 を待たない。
 - 前に要るチケット（どれも `状態: done` になるのを待つ）: YGO-062（テストの土台）・YGO-077（6 表のチケット。`rate_limit_buckets`）・YGO-080（差し替えられる時計。窓の区切り）。
 - 待つもの:
-  - YGO-078（`package.json` とロックファイル）。YGO-078 は YGO-088（実装のジョブで `node`・`npm` を動かす権限）を待つ。
+  - YGO-078（`package.json` とロックファイル。`状態: done`）。
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。CI が緑になるのはそのあと。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
 
 ## 範囲

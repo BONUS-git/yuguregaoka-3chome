@@ -16,13 +16,13 @@ M: M1
   - YGO-089（住所のプール）
 - 1 回の登録が 4 表を同じトランザクションで書くので、スキーマの YGO-103 のほかに YGO-077・YGO-082・YGO-085 に依存する。
 - 待つもの:
-  - YGO-078（`package.json` とロックファイル）。YGO-078 は YGO-088（実装のジョブで `node`・`npm` を動かす権限）を待つ。
+  - YGO-078（`package.json` とロックファイル。`状態: done`）。
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。CI が緑になるのはそのあと。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
 
 ## 範囲
 - `GET /api/v1/addresses/candidates`: 認証なし。プールの住所のうち `addresses` に行のない住所から 2 件以上を返し、件数の項目を持たない。
 - `POST /api/v1/registrations` の住所を押さえるところ: プールにあり `addresses` に行がない住所なら、1 つのトランザクションで `residents`・`credentials`・`addresses`（active）・`tenancies`（is_current）を書いて 201。`addresses` に行のある住所は 409（`conflict`）で何も作らない。409 の本文は 1 つの定数から作る（TC-015 が TC-006 の 409 と同じであることを確かめるため）`[assumed]`。
-- パスワードのハッシュ（Argon2id）は Node.js の組み込みの `node:crypto` を使い、依存を足さない `[assumed]`。その関数がないと分かったら、このチケットを止め、依存を足すチケットを別に切る（ADR-0106）。
+- パスワードのハッシュ（Argon2id）は Node.js の組み込みの `node:crypto` を使い、依存を足さない `[assumed]`。その関数がないと分かったら、このチケットを止め、依存を足すチケットを別に切る（ADR-0110）。
 - TC-013・TC-014・TC-015 のテスト。
 
 ## 直さないところ

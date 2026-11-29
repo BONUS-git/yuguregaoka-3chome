@@ -4,7 +4,7 @@
 - 日付: 2026-11-21
 - チケット: YGO-009
 - 根拠: `.ai/brief.md`・`requirements.md`（NFR-058・NFR-063・NFR-065・NFR-067・NFR-071〜NFR-080・NFR-091・NFR-092）・`architecture.md`・`async.md`・`db.md`・`security.md`・`roadmap.md`・ADR-0006・0009〜0012・0021・0033・0076・0085・0086・0100
-- 関連 ADR: 0052（ローカルの開発と `check.sh` の環境・IaC は OpenTofu で設計だけ）・0068（使い終わった道具は片付ける）・0106（依存を足す・変える変更ごとのロックファイル）・0109（CI は prepare.sh のあとに check.sh、CI の定義は秘書の決まった形の check.yml）
+- 関連 ADR: 0052（ローカルの開発と `check.sh` の環境・IaC は OpenTofu で設計だけ）・0068（使い終わった道具は片付ける）・0110（依存を足す・変える変更ごとのロックファイル。実装のあとに秘書が作る）・0109（CI は prepare.sh のあとに check.sh、CI の定義は秘書の決まった形の check.yml）
 
 ---
 
@@ -43,18 +43,18 @@
 
 | 道具 | 版の決め方 | 理由 |
 |------|-----------|------|
-| Node.js | 主版 26（2026-11 の Active LTS）`[assumed]`。`package.json` の `engines.node` に `26.x` と書く（YGO-078）| ADR-0009。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。秘書は「マスターが用意するもの」の表の主版をマスターに伝える |
-| npm | Node.js に付くもの。依存はロックファイルで固定する | 依存を変えるときは `scripts/prepare.sh` とマニフェスト・ロックファイルを同じ変更で直す。ロックファイルは、依存を足す・変える変更ごとに、その変更の中で `npm install --package-lock-only --ignore-scripts` で作り・直し、`package.json` と同じ変更に入れる（最初のロックファイルも同じ。ADR-0106 の D1。作れなければ D2） |
+| Node.js | 主版 26（2026-11 の Active LTS）`[assumed]`。`package.json` の `engines.node` は `26.x`（YGO-078）| ADR-0009。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。秘書は「マスターが用意するもの」の表の主版をマスターに伝える |
+| npm | Node.js に付くもの。依存はロックファイルで固定する | 依存を変えるときは `scripts/prepare.sh` とマニフェスト・ロックファイルを同じ変更で直す。ロックファイルは、依存を足す・変える変更ごとに、その変更の中で `npm install --package-lock-only --ignore-scripts` で作り・直し、`package.json` と同じ変更に入れる（最初のロックファイルも同じ。動かすのは実装のあとの秘書。ADR-0110 の D1。作れなければ D2） |
 | PostgreSQL | サーバーの主版 18 `[assumed]`。本番のマネージドサービスでも同じ主版を選ぶ（「マスターが用意するもの」の表） | ADR-0010。手元の OS に入れたもの（`initdb`・`pg_ctl`・`psql` がパスにある）を使う。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定） |
 
 コンテナの実行環境（コンテナのエンジンや Compose）は要らない（ADR-0052 の D2）。手元に入れた PostgreSQL を、レポジトリが管理する場所で動かす。
 
 ### §3.2 起動の手順（M0 で台本を作る）
 
-1. `npm ci`（ネットワークを使うのは、`prepare.sh` の `npm ci` と IaC のコードを書いたあとの `tofu init -backend=false`（ADR-0052 の D3・D6）のほかは、例外として依存を足す・変える変更ごとにロックファイルを作り・直す `npm install --package-lock-only --ignore-scripts`（ADR-0106）だけ）。
+1. `npm ci`（ネットワークを使うのは、`prepare.sh` の `npm ci` と IaC のコードを書いたあとの `tofu init -backend=false`（ADR-0052 の D3・D6）のほかは、例外として依存を足す・変える変更ごとにロックファイルを作り・直す `npm install --package-lock-only --ignore-scripts`（ADR-0110 の D1。動かすのは秘書）だけ）。
    - 秘書のジョブでは `npm ci` を `sh scripts/prepare.sh` が行う（YGO-062）。`package.json` がないときは何も入れずに終了コード 0 で終わる。`npm` がないときは「検証の環境に Node.js を入れる」と出して止まる。
-   - `prepare.sh` は、`package.json` があり `package-lock.json` がないときはロックファイルを作らず、「依存を変える変更の中でロックファイルを作ってコミットする」と出して終了コード 1 で止まる。ロックファイルがあるときは `npm ci` だけを動かす（ADR-0106 の D3）。
-   - 例外の `npm install --package-lock-only --ignore-scripts` は、依存を足す・変える変更ごとに、その変更の中で 1 回試し、できた（直った）ロックファイルを `package.json` と同じ変更でコミットする。終える前に `sh scripts/prepare.sh` と `sh scripts/check.sh` がどちらも終了コード 0 で終わることを確かめる（ADR-0106 の D1）。作れなかったら、ロックファイルを手で書かず・手で直さず、止まった段とエラーの行をチケットに書いて、それまでのファイルを変更として出す（ADR-0106 の D2）。`sh scripts/check.sh` はネットワークなしのまま（NFR-063）。
+   - `prepare.sh` は、`package.json` があり `package-lock.json` がないときはロックファイルを作らず、「依存を変える変更の中でロックファイルを作ってコミットする」と出して終了コード 1 で止まる。ロックファイルがあるときは `npm ci` だけを動かす（ADR-0110 の D3）。`check.sh` は、この止まり方を、`prepare.sh` と `package.json` だけを置いた一時ディレクトリで `prepare.sh` を動かして毎回確かめる（ネットワークは使わない。YGO-078）。
+   - 例外の `npm install --package-lock-only --ignore-scripts --no-audit --no-fund` は、マニフェストが変わった変更ごとに、実装のあとに秘書が動かし、できた（直った）ロックファイルを `package.json` と同じ変更に入れる。実装のジョブは `package.json` を書くだけで、npm を動かさない（§5 の「ジョブがコマンドを動かす権限」）。そのあと秘書が `sh scripts/prepare.sh` と `sh scripts/check.sh` がどちらも終了コード 0 で終わることを確かめる（ADR-0110 の D1）。作れなかったら、ロックファイルを手で書かず・手で直さず、その変更をマージに出さない（ADR-0110 の D2）。`sh scripts/check.sh` はネットワークなしのまま（NFR-063）。
 2. 開発の DB を起こす: `sh scripts/dev-db.sh start`。
    - 初めてのときだけ `initdb` で、レポジトリの中の無視するディレクトリ（`.local/pg/`。M0 で `.gitignore` に `.local/` を足す）にデータを作る。
    - 待ち受けはループバック（`127.0.0.1`）と `.local/pg/` の中の Unix ソケットだけ。認証はソケットの `peer` か、ループバックの `scram-sha-256` に偽のパスワード（`EXAMPLE_DB_PASSWORD_DO_NOT_USE`）。
@@ -95,7 +95,7 @@
 `check.sh` は 1・2・6・7 を動かす（YGO-062）。1 と 6 は `package.json` があるときだけ動く。4・5 は YGO-076 で足す。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
 
 1. **Node.js を確かめる**（YGO-062）: `node` のコマンドがあるかと、その主版が `package.json` の `engines.node` と合うかを確かめる。足りなければ、要る主版と「検証の環境に Node.js を入れる」を出して**失敗する**（飛ばさない）。
-   - 続けて、`package-lock.json` があることと、`package.json` の依存の名前がどれもロックファイルにあり版に `^`・`~` がないことを確かめる（ADR-0106 の D1）。
+   - 続けて、`package-lock.json` があることと、`package.json` の依存の名前がどれもロックファイルにあり版に `^`・`~` がないことを確かめる（ADR-0110 の D1）。
    - Node.js は `check.sh` を動かす機械（手元・CI・秘書のジョブの環境）にあらかじめ入っていることを前提にする。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。
      秘書は「マスターが用意するもの」の表を読み、Vitest を `check.sh` からつなぐ前に node があることを確かめる（`roadmap.md` §4 の M0 の依存）。
 2. 文書の確認（今のまま）。
@@ -143,11 +143,11 @@
 
 - **CI の設定のファイルはジョブの変更の外**（NFR-091・CLAUDE.md）。CI の定義は秘書の CI の決まった形 `.github/workflows/check.yml` で、入れるのは秘書（ADR-0109 の D2）。ジョブは書かない・変えない。ここは計画だけ。
   NFR-091 と CLAUDE.md の「変えないもの」はジョブ（秘書の変更のジョブ）の変更の決まりで、秘書が決まった形の `check.yml` をプロジェクトに入れること（CLAUDE.md の作り方の節）を止めない。CI の実行の環境に道具を入れるのはマスター（OQ-086 → 決定）。
-- CI の仕事は 1 つ: レポジトリを取り出す → `sh scripts/prepare.sh`（依存の取り込み。CI でネットワークを使うのはここだけ。CI ではロックファイルを作らず、コミットしたものを `npm ci` で使う。ロックファイルを作り・直す例外は依存を足す・変える変更の中だけ、ADR-0106）→ `sh scripts/check.sh`。この順は ADR-0109 の D1 で、M1 のテストは Vitest と npm の依存で書くため、`prepare.sh` の段がないと `check.sh` は `node_modules/` がないとして失敗する。
+- CI の仕事は 1 つ: レポジトリを取り出す → `sh scripts/prepare.sh`（依存の取り込み。CI でネットワークを使うのはここだけ。CI ではロックファイルを作らず、コミットしたものを `npm ci` で使う。ロックファイルを作り・直す例外は依存を足す・変える変更の中だけ、ADR-0110 の D1）→ `sh scripts/check.sh`。この順は ADR-0109 の D1 で、M1 のテストは Vitest と npm の依存で書くため、`prepare.sh` の段がないと `check.sh` は `node_modules/` がないとして失敗する。
   秘書の `check.yml` が、`sh scripts/prepare.sh` の段を `sh scripts/check.sh` の前に置く（ADR-0109 の D2）`[assumed]`。決まった形が `check.sh` だけを動かすなら CI は緑にならず M1 の達成を止めるので、段を足すことを秘書に伝える（G-079）。今はレポジトリに `.github/` がなく、`.ai/gaps.md` の G-079 を YGO-101 で追う。YGO-101 は秘書が `check.yml` を入れるのを待ち、そのあとで読んで確かめた事実を G-079 に記録し、この段落と準備書を今の状態に書き直す。`sh scripts/prepare.sh` の行が `sh scripts/check.sh` の行より前にあれば G-079 を閉じ、段がないか後ろにあれば閉じずに秘書に伝え、題に G-079 を付けた続きのチケットを切る `[assumed]`（ADR-0109 の D6・D8 から導いた暫定。D4 の決定は変えない）。CI の定義に段があることはどのチケットの受け入れ確認にも入れない（ADR-0109 の D4・D6）。CI が緑かは M1 の達成の確認で見る。
   Node.js と PostgreSQL のサーバーの道具は、CI の実行の環境（イメージ）にあらかじめ入れておく（§4.1）。マスターが入れる（OQ-086 → 決定）。入れた道具は使い終わっても置いたままにする（OQ-090 → 決定、§4.4）。マスターが用意する道具と主版は「マスターが用意するもの」の表にある。
   `check.sh` の中身は手元と同じで、CI だけの確認を作らない。
-- **ジョブがコマンドを動かす権限**: 道具を入れること（下の表、OQ-086）とは別に、秘書の実装のジョブに許すものは次の 1 つの一覧で、文書どうしでこれを使う: コマンドを動かす道具（Bash）・`node -v`・`npm --version`・`npm_config_cache` を付けた `npm install --package-lock-only --ignore-scripts`・`sh scripts/prepare.sh`・`sh scripts/check.sh`。許すのは秘書（ジョブの実行の設定で、許すコマンドに足す）で、マスターの道具の用意とは分ける `[assumed]`。今の状態: 実装のジョブでは、コマンドを動かす道具（Bash）と `node -v`（`v26.13.1`、主版 26）・`sh scripts/check.sh`（`check: ok`、終了コード 0）は動き、`npm --version` と `sh scripts/prepare.sh` は拒まれた（変更 20261128-c35a9e の実装のジョブで 1 つずつ動かした。記録は YGO-088 の「止まっている理由」の節）。`npm_config_cache` を付けた `npm install --package-lock-only --ignore-scripts` は、実装のジョブではまだ動かしていない（許されているかは確かめていない）。実装のジョブでの `npm --version` の主版は、まだ確かめていない。秘書が許すのは、この残りの 3 つで、計画の段階の権限とは別に、実装のジョブの実行の設定で、拒まれた 2 つとまだ動かしていない 1 つを許すルールを足す。これが YGO-078（`package.json` とロックファイル）を止めている（止まった回数と変更は `.ai/gaps.md` の G-082 にだけ置く。G-080・G-082。準備書 `.ai/deploy/readiness.md` §4 で追う。許したあと、実装のジョブで一覧が動くのを確かめるのは YGO-088）。計画の段階では `node -v`・`npm --version`・`sh scripts/prepare.sh`・`sh scripts/check.sh` の 4 つとも動き、`npm --version` が `11.20.0` を返し、レジストリ `https://registry.npmjs.org/` に届いた。`11.20.0` は計画の段階の値で、実装のジョブの主版の根拠にはならない（計画の段階で動いたコマンドは、実装のジョブで動く根拠にならない）。npm は入っていて、許されるものが段階ごとに違う。ジョブでは既定の npm のキャッシュ（ホームの下）に書けないため、npm のコマンドには `npm_config_cache` に一時ディレクトリを渡す `[assumed]`。npm が許されないあいだは、実装のジョブでロックファイルを作れない（ADR-0106 の D2）。`check.sh` は動くが、`package.json` がないので Node.js の依存・ロックファイル・Vitest の段は、動かして確かめられない。
+- **ジョブがコマンドを動かす権限**: 道具を入れること（下の表、OQ-086）とは別に、秘書の変更のジョブでは npm のコマンドを次のように分ける。実装のジョブはマニフェスト（`package.json`）と `scripts/prepare.sh` だけを書き、npm を動かさず、ロックファイルを手で書かない。マニフェストが変わった変更では、実装のあとに秘書が、ネットワークありで `npm install --package-lock-only --ignore-scripts --no-audit --no-fund` を動かし、できた `package-lock.json` をその変更に入れる。そのあと秘書が検証の前に `sh scripts/prepare.sh`（`npm ci`）を動かし、`sh scripts/check.sh` で確かめる。ロックファイルを作れないときは、手で書かず、その変更をマージに出さない（ADR-0110 の D1・D2）。実装のジョブで動くのは Bash の道具の一部と `node -v`（`v26.13.1`、主版 26）・`sh scripts/check.sh` で、`check.sh` はネットワークなしのまま（NFR-063）。実装のジョブではファイルを動かす・消すコマンドも拒まれる。ファイルがないときに `check.sh` が失敗することは、確かめる条件のパスを編集で一時的に実在しない名前にして `check.sh` を動かして確かめ、`prepare.sh` のロックファイルがないときの止まり方は `check.sh` の常の段で確かめる（YGO-078）`[assumed]`。
 - `check.sh` が起こしたものは `check.sh` 自身が片付ける（§4.4）。CI だけの片付けの手順を作らない。
 - CI に秘密を登録しない。テストは偽の値だけで通る（§4.2）。外からの変更の提案でも同じに動く。
 - CI からデプロイ・IaC の適用（`tofu apply`）・クラウドへのログインをしない。IaC の確認は、IaC のコードを書いたあと、`prepare.sh` が `tofu init -backend=false` でプロバイダを取り込み、`check.sh` が `tofu fmt -check` と `tofu validate` をネットワークなしで動かす（ADR-0052 の D6）。
@@ -459,5 +459,5 @@ infra/
 
 主版は §3.1 の決定（`[assumed]`）。npm の 11 は Node.js 26 に付くものとした `[assumed]` で、違えばこの行を直す。
 道具を入れるのも、使い終わったあと置いたままにするのもマスター（OQ-086・OQ-090 → 決定）。
-待つチケットは、その道具がないと直接止まるものだけを書く `[assumed]`（ジョブの `node` は `v26.13.1` で動き、ジョブの `npm` は入っていて計画の段階で `11.20.0` を返したが（計画の段階の値で、実装のジョブの根拠にはならない）、実装のジョブでは `npm --version` が拒まれて主版をまだ確かめていない。道具の用意で待つチケットはどちらもない。YGO-078 を止めているのは道具ではなく、実装のジョブで `npm --version` と `sh scripts/prepare.sh` が拒まれ、npm のロックファイルの作成がまだ動かしていない（許されているかは確かめていない）ことで（Bash の道具と `node -v`・`sh scripts/check.sh` は動く。§5 の「ジョブがコマンドを動かす権限」、G-080。許したあと動くのを確かめるのは YGO-088）、この表には書かない。YGO-076 は受け入れ確認でジョブと CI の両方の主版 18 を求める。YGO-078 のあとに続くチケットは書かない）。
+待つチケットは、その道具がないと直接止まるものだけを書く `[assumed]`（ジョブの `node` は `v26.13.1` で動く。ジョブの `npm` はロックファイルの作成と `prepare.sh` で秘書が動かし、実装のジョブでは動かさない（§5 の「ジョブがコマンドを動かす権限」）。道具の用意で待つチケットはどちらもない。YGO-076 は受け入れ確認でジョブと CI の両方の主版 18 を求める）。
 `tofu` は IaC のコードを書く変更で主版を決めて、この表に足す `[assumed]`。CI の定義の `sh scripts/prepare.sh` の段は道具ではないので、この表に入れず §5 の本文に置く。

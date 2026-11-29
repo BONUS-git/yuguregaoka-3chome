@@ -15,7 +15,7 @@ M: M1
   - YGO-094（範囲の 4。登録の受け付け）・YGO-095（範囲の 5。ログイン）
   - YGO-096（J18 確認のメールを送るジョブ）
 - 待つもの:
-  - YGO-078（`package.json` とロックファイル）。YGO-078 は YGO-088（実装のジョブで `node`・`npm` を動かす権限）を待つ。
+  - YGO-078（`package.json` とロックファイル。`状態: done`）。
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。CI が緑になるのはそのあと。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
 
 ## 範囲

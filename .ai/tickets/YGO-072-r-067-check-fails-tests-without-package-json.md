@@ -9,7 +9,7 @@ M: M1
 
 ## 依存
 - 前提: YGO-078（`.ai/tickets/YGO-078-m1-package-json-lockfile-vitest.md`。`package.json` とロックファイル。YGO-062 から分けた）が `状態: done`、または同じ変更で `package.json` を入れること。どちらも満たさない間は、このチケットの指示を出さない `[assumed]`。
-- 順: YGO-088（G-080。実装のジョブで許すコマンドの一覧が動くのを確かめる）→ YGO-078 → このチケット。YGO-078 は YGO-088 のあとに出し、このチケットは、前提の行のとおり YGO-078 が `状態: done` になってから（または同じ変更で `package.json` を入れる形で）出す。
+- 順: YGO-078 → このチケット。YGO-078 は `状態: done` で、`package.json`・`package-lock.json` がある（変更 20261129-44b8e6）ので、前提は満たした。
 - 理由: この段を入れると、`package.json` がない間は、それ以降のすべての変更で `check.sh` が失敗する。
 
 ## 範囲
@@ -30,33 +30,12 @@ M: M1
 5. `.ai/gaps.md` の G-083 の行の理由の列に「残りはない」があり、出どころの列に `（YGO-072）` がある。
 6. `test/sh/` に、名前に TC の番号を入れたシェルのテストがあり、`scripts/check.sh` から動く。テストは 3 つの組み合わせ（`test/` の `*.test.ts` があり `package.json` がない → 0 以外／`src/` があり `package.json` がない → 0 以外／どちらもない → この段で止まらない）を確かめ、結果を JUnit XML で `test-results/` に書く。ネットワークを使わない。
 
-## 確かめた事実（変更 20261129-08bc6c の時点）
-- 変更 20261128-0ead7e のマージ（9675b6b）で変わったのは、このチケットと `.ai/retros.md` だけ。`scripts/check.sh`・`test/`・`.ai/tests/test-plan.md` は変わっていない（git の履歴で確かめた）。
-- `scripts/check.sh` に、テストかコードがあり `package.json` がないときに止める段はなく、`test/sh/` もない。`.ai/tests/test-plan.md` の表は TC-065 で終わる。
-- 直っていない: `scripts/check.sh` の 1 の段（9 行目）と 6 の段（184 行目）は `if [ -e package.json ]` でテストを飛ばしている。
-- チケットの名前に依る段（t062・t078・t072、163〜180 行目）は残り、`.ai/tickets/` を含む行がある。177〜180 行目の t072 の段は、このチケットが `状態: done` なのに `package.json` がないときに止める（受け入れ確認 3 を固定のコードで確かめる）。行番号は、再開のときに確かめ直す。
-- あるもの: `test/test_TC_033_no_oauth_webauthn_routes.test.ts`・`src/app.ts`・`vitest.config.ts`・`scripts/prepare.sh`。ないもの: `package.json`・`package-lock.json`・`node_modules/`・`test/sh/`（ファイルの一覧で確かめた）。
-- YGO-078 と YGO-088 は `状態: open`。`.ai/gaps.md` の G-082 と G-083 は `暫定`。
-- この作業ツリーで `sh scripts/check.sh` を動かし、`check: ok`・終了コード 0 で終わった（`scripts/check.sh` とテストは変えていない）。
-- 写しの木での再現（`git archive HEAD` を `mktemp -d` の中に展開し、写しの `check.sh` に再開の作り方 1 の段を差し込んで動かす）は、実装の段階で展開のコマンドが Bash の権限で拒まれ（`Permission to use Bash has been denied because Claude Code is running in don't ask mode.`）、動かせなかった。そのため df11fd の失敗の原因は推定のまま: 段の条件はファイルがあるかだけで決まり、今の木は「`src/` があり、`test/` に `*.test.ts` があり、`package.json` がない」ので、段を入れた `check.sh` は本物の木で `package.json がないためテストを動かせない（YGO-078）` を出して `exit 1` するはず（ファイルの一覧と `check.sh` のコードを読んで確かめた）。
-- 受け入れ確認 1〜6 は、どれも満たしていない。
+## 確かめた事実（変更 20261129-44b8e6 の時点）
+- YGO-078 は `状態: done`。`package.json`・`package-lock.json` があり、`sh scripts/check.sh` は Vitest を動かして `test-results/junit.xml` を書き、`check: ok` で終わる（YGO-078 の「確かめた事実」）。依存の節の前提は満たした。
+- 範囲はまだ済んでいない: `scripts/check.sh` に、テストかコードがあり `package.json` がないときに止める段はなく、`test/sh/` もない。チケットの名前に依る段（t062・t078・t072）は残り、`.ai/tickets/` を含む行がある。受け入れ確認 1・2・4・5・6 は満たしていない（3 は満たす）。行番号は、出すときに確かめ直す。
 
-### 満たせない受け入れ確認と前提のチケット
-前提のチケットはどれも YGO-078（`package.json` とロックファイル）。
-- 2: 段を入れると、今の木（テストとコードがあり `package.json` がない）で `check.sh` が失敗する。前提: YGO-078。
-- 3: `package.json` がない。前提: YGO-078（その前に YGO-088）。
-- 4: `package.json`・`package-lock.json`・`test-results/junit.xml` がないので、まとめた段が失敗する。前提: YGO-078。
-- 5: 4 が済むまで G-083 を閉じられない。前提: YGO-078。
-- 6: 確かめる段（2）が `check.sh` にないので、そのテストを置けない。前提: YGO-078。
-- 1: 2〜6 が済むまで done にしない。前提: YGO-078。
-
-## 止まっている理由と再開の条件
-- 理由:
-  - 依存の節の前提が済んでいない。今のレポジトリは、テストもコード（`src/`）もあり `package.json` がない。これは段が失敗にする組み合わせそのもので、段を入れると develop の `sh scripts/check.sh` が 0 以外で終わり、この変更自体もそれ以降のすべての変更もマージできなくなる。
-  - G-083 でまとめる段（受け入れ確認 4）も `package.json`・`package-lock.json` があることを求めるので、同じ理由で今は失敗する。
-  - 受け入れ確認 3（`package.json` がある）は YGO-078 の範囲で、`done` にすると 177〜180 行目の段も失敗にする。そのため `状態: open` のままにする。
-- 再開の条件: 依存の節の前提と同じ（YGO-078 が `状態: done`、または同じ変更で `package.json` を入れる）。
-- 再開のときの作り方 `[assumed]`:
+## 作り方 `[assumed]`
+- 出すときの作り方:
   1. 判定: `scripts/check.sh` の 1 の段の前に、`test/` の下に `*.test.ts` が 1 つ以上あるか `src/` があり、`package.json` がないとき、`package.json がないためテストを動かせない（YGO-078）` と出して `exit 1` する段を足す。注記に `YGO-072` と `R-067` を書く。テストもコードもないときは、今の扱いのまま（この段では止めない）。
   2. テスト: `test/sh/test_TC_NNN_check_requires_package_json.sh`。TC の番号は、再開のときに `.ai/tests/test-plan.md` に TC を足して決める。`mktemp -d` で作った一時ディレクトリに `check.sh` を写して子のプロセスで動かし、3 つの組み合わせを確かめる: テストがあり `package.json` がない（0 以外）／`src/` があり `package.json` がない（0 以外）／どちらもない（この段では止まらない）。
   3. テストの結果と動かし方: 結果は `test-results/sh-junit.xml` に JUnit XML で書く。6 の段の `rm -rf test-results` より後に `check.sh` から動かし、ネットワークは使わない。

@@ -122,7 +122,8 @@
 - [0103 — 最初のロックファイルは依存を足す変更で作る](0103-first-lockfile-in-dependency-change.md)（ADR-0106 で置き換え）
 - [0104 — CI は prepare.sh のあとに check.sh を動かす](0104-ci-runs-prepare-then-check.md)（ADR-0105 で置き換え）
 - [0105 — CI の定義の確かめは YGO-070 が受け持つ](0105-ci-definition-check-in-ygo-070.md)（ADR-0109 で置き換え）
-- [0106 — 依存を足す変更ごとにロックファイルを直す](0106-lockfile-in-every-dependency-change.md)
+- [0106 — 依存を足す変更ごとにロックファイルを直す](0106-lockfile-in-every-dependency-change.md)（ADR-0110 で置き換え）
 - [0107 — 外待ちでもあとにジョブが作るものがあればチケット](0107-follow-up-job-work-gets-ticket.md)（ADR-0108 で置き換え）
 - [0108 — 外待ちの行のチケットと G-081〜G-083 の担い手](0108-gaps-wait-rows-ticket-owners.md)（ADR-0109 で置き換え）
 - [0109 — CI の定義の担い手と外待ちの行のチケット](0109-ci-definition-by-secretary-check-yml.md)
+- [0110 — ロックファイルは実装のあとに秘書が作る](0110-lockfile-made-by-secretary-after-job.md)

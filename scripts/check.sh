@@ -4,7 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-# 1. Node.js とロックファイルを確かめる（YGO-062、.ai/environment.md §4.1 の 1、ADR-0106）。
+# 1. Node.js とロックファイルを確かめる（YGO-062、.ai/environment.md §4.1 の 1、ADR-0110）。
 # package.json があるときだけ。node がない・主版が engines.node と違うときは、要る主版を出して止まる。
 if [ -e package.json ]; then
     need=$(sed -n 's/.*"node"[[:space:]]*:[[:space:]]*"\([0-9][0-9]*\)\..*/\1/p' package.json | head -n 1)
@@ -19,9 +19,28 @@ if [ -e package.json ]; then
         exit 1
     }
     [ -e package-lock.json ] || {
-        echo "package-lock.json がない: 依存を変える変更の中でロックファイルを作ってコミットする（ADR-0106）" >&2
+        echo "package-lock.json がない: 依存を変える変更の中でロックファイルを作ってコミットする（ADR-0110）" >&2
         exit 1
     }
+    # prepare.sh はロックファイルがないときに作らずに止まること（ADR-0110 の D3、YGO-078）。
+    # prepare.sh と package.json だけを置いた一時ディレクトリで動かす。npm に届く前に止まるので、ネットワークは使わない。
+    [ -e scripts/prepare.sh ] || { echo "scripts/prepare.sh がない: 依存はこの台本で入れる（ADR-0110 の D3）" >&2; exit 1; }
+    pt=$(mktemp -d)
+    mkdir "$pt/scripts"
+    cp scripts/prepare.sh "$pt/scripts/prepare.sh"
+    cp package.json "$pt/package.json"
+    if sh "$pt/scripts/prepare.sh" >"$pt/out" 2>&1; then
+        rm -rf "$pt"
+        echo "prepare.sh が package-lock.json のないときに終了コード 0 で終わった（ADR-0110 の D3）" >&2
+        exit 1
+    fi
+    if [ -e "$pt/package-lock.json" ] || ! grep -q 'package-lock.json がない' "$pt/out"; then
+        cat "$pt/out" >&2
+        rm -rf "$pt"
+        echo "prepare.sh が package-lock.json のないときにロックファイルを作らずに止まる形になっていない（ADR-0110 の D3）" >&2
+        exit 1
+    fi
+    rm -rf "$pt"
     # package.json の依存の名前がどれもロックファイルにあり、版に範囲の記号（^・~）がないこと。
     node -e '
 const fs = require("fs");

@@ -1,11 +1,10 @@
 #!/bin/sh
-# 依存の取り込み（ADR-0052 の D3・ADR-0106 の D3、.ai/environment.md §3.2 の 1）。
+# 依存の取り込み（ADR-0052 の D3・ADR-0110 の D3、.ai/environment.md §3.2 の 1）。
 # npm の依存だけを、コミットしたロックファイルのとおりに入れる。OS の道具（PostgreSQL・tofu）は入れない。
-# ロックファイルはここでは作らない（作るのは依存を変える変更の中、ADR-0106 の D1）。
-# ロックファイルの作り方（ADR-0106 の D1）: 依存を変える変更の中で、レポジトリの直下で次を 1 回だけ動かす。
-#   npm_config_cache="$(mktemp -d)" npm install --package-lock-only --ignore-scripts
+# ロックファイルはここでは作らない（ADR-0110 の D3）。作るのは、マニフェストが変わった変更で、実装のあとの秘書（ADR-0110 の D1）:
+#   npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 # できたファイルに絶対パス（"/ で始まる値）と https://registry.npmjs.org/ 以外の resolved がないことを確かめる。
-# 作れなければ（ADR-0106 の D2）ロックファイルを手で書かず、package.json も入れず、止まった段とエラーの行をチケットに書く。
+# 作れなければ（ADR-0110 の D2）ロックファイルを手で書かず、その変更をマージに出さない。
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -14,7 +13,7 @@ if [ ! -e package.json ]; then
     exit 0
 fi
 if [ ! -e package-lock.json ]; then
-    echo "prepare: package-lock.json がない。依存を変える変更の中でロックファイルを作ってコミットする（ADR-0106）" >&2
+    echo "prepare: package-lock.json がない。依存を変える変更の中でロックファイルを作ってコミットする（ADR-0110）" >&2
     exit 1
 fi
 command -v npm >/dev/null 2>&1 || {

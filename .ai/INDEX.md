@@ -33,7 +33,7 @@
 | マスターに聞くこと・決まったこと | — | `.ai/open-questions.md` §2（一覧）・§3（要回答） |
 | 持ち越し・仕分け | — | `.ai/gaps.md`（冒頭: 今の M の行を 1 行 1 チケットで閉じる決まり）、`.ai/triage.md` |
 | 進み具合・振り返り | — | `.ai/status.md`、`.ai/retros.md` |
-| 環境・秘密・費用 | — | `.ai/environment.md` §3・§4・§8（依存の変更ごとのロックファイルとネットワークの例外は §3.1・§3.2 の 1・§5、ADR-0106。CI の順（`prepare.sh` → `check.sh`）と `check.yml` を入れる人（秘書）は §4.1 の 6・§5、ADR-0109。マスターに伝える道具の主版の一覧は §5.1 の表。`check.sh` の流れと JUnit XML の出力先は §4.1）、`.ai/roadmap.md` §9・§4 A-07（M0 の環境の約束の受け入れ条件） |
+| 環境・秘密・費用 | — | `.ai/environment.md` §3・§4・§8（依存の変更ごとのロックファイル（実装のあとに秘書が作る）とネットワークの例外は §3.1・§3.2 の 1・§5、ADR-0110。CI の順（`prepare.sh` → `check.sh`）と `check.yml` を入れる人（秘書）は §4.1 の 6・§5、ADR-0109。マスターに伝える道具の主版の一覧は §5.1 の表。`check.sh` の流れと JUnit XML の出力先は §4.1）、`.ai/roadmap.md` §9・§4 A-07（M0 の環境の約束の受け入れ条件） |
 | デプロイの準備（デプロイしない前提） | — | `.ai/deploy/readiness.md`、`.ai/environment.md` §5〜§10、`.ai/roadmap.md` §9 |
 
 ## 図（`.ai/diagrams/`）
@@ -188,10 +188,11 @@
 - `.ai/adr/0103-first-lockfile-in-dependency-change.md` — 置き換え（→ 0106）
 - `.ai/adr/0104-ci-runs-prepare-then-check.md` — 置き換え（→ 0105）
 - `.ai/adr/0105-ci-definition-check-in-ygo-070.md` — 置き換え（→ 0109）
-- `.ai/adr/0106-lockfile-in-every-dependency-change.md` — 採用
+- `.ai/adr/0106-lockfile-in-every-dependency-change.md` — 置き換え（→ 0110）
 - `.ai/adr/0107-follow-up-job-work-gets-ticket.md` — 置き換え（→ 0108）
 - `.ai/adr/0108-gaps-wait-rows-ticket-owners.md` — 置き換え（→ 0109）
 - `.ai/adr/0109-ci-definition-by-secretary-check-yml.md` — 採用
+- `.ai/adr/0110-lockfile-made-by-secretary-after-job.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 
