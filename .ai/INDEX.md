@@ -200,6 +200,7 @@
 - `.ai/reviews/0003-phase-evaluation-2026-11-26.md` — 段階の評価（2026-11-26、R-060〜R-064）
 - `.ai/reviews/0004-phase-evaluation-2026-11-27.md` — 段階の評価（2026-11-27、R-065〜R-070）
 - `.ai/reviews/0005-phase-evaluation-2026-11-28.md` — 段階の評価（2026-11-28、R-071〜R-076）
+- `.ai/reviews/0006-phase-evaluation-2026-11-29.md` — 段階の評価（2026-11-29、R-077〜R-078）
 
 ## チケット（`.ai/tickets/`）
 
