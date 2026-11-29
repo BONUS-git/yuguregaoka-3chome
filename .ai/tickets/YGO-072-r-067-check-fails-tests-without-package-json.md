@@ -30,16 +30,25 @@ M: M1
 5. `.ai/gaps.md` の G-083 の行の理由の列に「残りはない」があり、出どころの列に `（YGO-072）` がある。
 6. `test/sh/` に、名前に TC の番号を入れたシェルのテストがあり、`scripts/check.sh` から動く。テストは 3 つの組み合わせ（`test/` の `*.test.ts` があり `package.json` がない → 0 以外／`src/` があり `package.json` がない → 0 以外／どちらもない → この段で止まらない）を確かめ、結果を JUnit XML で `test-results/` に書く。ネットワークを使わない。
 
-## 確かめた事実（変更 20261128-0ead7e の時点）
-- 変更 20261128-99240b（0bbc01ed）で入ったのは、このチケットの書き直しと `.ai/retros.md` の 1 節だけ。`scripts/check.sh` は変わっていない。
-- `scripts/check.sh` に TC-066 の段はなく、`test/sh/` もない。`.ai/tests/test-plan.md` の表は TC-065 で終わる。TC-066 は df11fd で使った番号で、レポジトリには残っていない。
-- 直っていない: `scripts/check.sh` の 1 の段（9 行目）と 6 の段（184 行目）は `if [ -e package.json ]` でテストを飛ばしている。テストがあり `package.json` がないときに止める段はない。
-- チケットの名前に依る段（t062・t078・t072、163〜180 行目）は残っている。177〜180 行目の t072 の段は、このチケットが `状態: done` なのに `package.json` がないときに止める（受け入れ確認 3 を固定のコードで確かめる）。
-- あるもの: `test/test_TC_033_no_oauth_webauthn_routes.test.ts`・`src/app.ts`・`vitest.config.ts`・`scripts/prepare.sh`。ないもの: `package.json`・`package-lock.json`・`node_modules/`（ファイルの一覧で確かめた）。
-- YGO-078 は `状態: open`。`.ai/gaps.md` の G-083 は閉じていない。
-- 計画の段階で、この作業ツリーの `sh scripts/check.sh` は `check: ok`・終了コード 0 で終わった（実装の段階では Bash が拒まれ、動かし直していない。`scripts/check.sh` とテストは変えていない）。
-- df11fd の失敗の原因（推定。動かして再現していない）: 再開の作り方 1 の段の条件は、ファイルがあるかだけで決まる。今の木は「`src/` があり、`test/` に `*.test.ts` があり、`package.json` がない」ので、段を入れた `check.sh` は本物の木で `package.json がないためテストを動かせない（YGO-078）` を出して `exit 1` するはず。この変更では、写しの木（`git archive HEAD` を一時ディレクトリに展開したもの）に段を差し込んで動かす再現を試みたが、実装の段階で Bash が拒まれて動かせなかった。確かめたのは、ファイルの一覧と `check.sh` のコードを読んだところまで。
+## 確かめた事実（変更 20261129-08bc6c の時点）
+- 変更 20261128-0ead7e のマージ（9675b6b）で変わったのは、このチケットと `.ai/retros.md` だけ。`scripts/check.sh`・`test/`・`.ai/tests/test-plan.md` は変わっていない（git の履歴で確かめた）。
+- `scripts/check.sh` に、テストかコードがあり `package.json` がないときに止める段はなく、`test/sh/` もない。`.ai/tests/test-plan.md` の表は TC-065 で終わる。
+- 直っていない: `scripts/check.sh` の 1 の段（9 行目）と 6 の段（184 行目）は `if [ -e package.json ]` でテストを飛ばしている。
+- チケットの名前に依る段（t062・t078・t072、163〜180 行目）は残り、`.ai/tickets/` を含む行がある。177〜180 行目の t072 の段は、このチケットが `状態: done` なのに `package.json` がないときに止める（受け入れ確認 3 を固定のコードで確かめる）。行番号は、再開のときに確かめ直す。
+- あるもの: `test/test_TC_033_no_oauth_webauthn_routes.test.ts`・`src/app.ts`・`vitest.config.ts`・`scripts/prepare.sh`。ないもの: `package.json`・`package-lock.json`・`node_modules/`・`test/sh/`（ファイルの一覧で確かめた）。
+- YGO-078 と YGO-088 は `状態: open`。`.ai/gaps.md` の G-082 と G-083 は `暫定`。
+- この作業ツリーで `sh scripts/check.sh` を動かし、`check: ok`・終了コード 0 で終わった（`scripts/check.sh` とテストは変えていない）。
+- 写しの木での再現（`git archive HEAD` を `mktemp -d` の中に展開し、写しの `check.sh` に再開の作り方 1 の段を差し込んで動かす）は、実装の段階で展開のコマンドが Bash の権限で拒まれ（`Permission to use Bash has been denied because Claude Code is running in don't ask mode.`）、動かせなかった。そのため df11fd の失敗の原因は推定のまま: 段の条件はファイルがあるかだけで決まり、今の木は「`src/` があり、`test/` に `*.test.ts` があり、`package.json` がない」ので、段を入れた `check.sh` は本物の木で `package.json がないためテストを動かせない（YGO-078）` を出して `exit 1` するはず（ファイルの一覧と `check.sh` のコードを読んで確かめた）。
 - 受け入れ確認 1〜6 は、どれも満たしていない。
+
+### 満たせない受け入れ確認と前提のチケット
+前提のチケットはどれも YGO-078（`package.json` とロックファイル）。
+- 2: 段を入れると、今の木（テストとコードがあり `package.json` がない）で `check.sh` が失敗する。前提: YGO-078。
+- 3: `package.json` がない。前提: YGO-078（その前に YGO-088）。
+- 4: `package.json`・`package-lock.json`・`test-results/junit.xml` がないので、まとめた段が失敗する。前提: YGO-078。
+- 5: 4 が済むまで G-083 を閉じられない。前提: YGO-078。
+- 6: 確かめる段（2）が `check.sh` にないので、そのテストを置けない。前提: YGO-078。
+- 1: 2〜6 が済むまで done にしない。前提: YGO-078。
 
 ## 止まっている理由と再開の条件
 - 理由:
