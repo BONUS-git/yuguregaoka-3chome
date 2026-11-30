@@ -1,5 +1,5 @@
 # YGO-072 R-067 G-083 package.json がないと check.sh がテストを飛ばして通る
-状態: open
+状態: done
 M: M1
 
 ## 目的
@@ -30,37 +30,18 @@ M: M1
 5. `.ai/gaps.md` の G-083 の行の理由の列に「残りはない」があり、出どころの列に `（YGO-072）` がある。
 6. `test/sh/` に、名前に TC の番号を入れたシェルのテストがあり、`scripts/check.sh` から動く。テストは 3 つの組み合わせ（`test/` の `*.test.ts` があり `package.json` がない → 0 以外／`src/` があり `package.json` がない → 0 以外／どちらもない → この段で止まらない）を確かめ、結果を JUnit XML で `test-results/` に書く。ネットワークを使わない。
 
-## 確かめた事実（変更 20261129-08bc6c の時点）
-- 変更 20261128-0ead7e のマージ（9675b6b）で変わったのは、このチケットと `.ai/retros.md` だけ。`scripts/check.sh`・`test/`・`.ai/tests/test-plan.md` は変わっていない（git の履歴で確かめた）。
-- `scripts/check.sh` に、テストかコードがあり `package.json` がないときに止める段はなく、`test/sh/` もない。`.ai/tests/test-plan.md` の表は TC-065 で終わる。
-- 直っていない: `scripts/check.sh` の 1 の段（9 行目）と 6 の段（184 行目）は `if [ -e package.json ]` でテストを飛ばしている。
-- チケットの名前に依る段（t062・t078・t072、163〜180 行目）は残り、`.ai/tickets/` を含む行がある。177〜180 行目の t072 の段は、このチケットが `状態: done` なのに `package.json` がないときに止める（受け入れ確認 3 を固定のコードで確かめる）。行番号は、再開のときに確かめ直す。
-- あるもの: `test/test_TC_033_no_oauth_webauthn_routes.test.ts`・`src/app.ts`・`vitest.config.ts`・`scripts/prepare.sh`。ないもの: `package.json`・`package-lock.json`・`node_modules/`・`test/sh/`（ファイルの一覧で確かめた）。
-- YGO-078 と YGO-088 は `状態: open`。`.ai/gaps.md` の G-082 と G-083 は `暫定`。
-- この作業ツリーで `sh scripts/check.sh` を動かし、`check: ok`・終了コード 0 で終わった（`scripts/check.sh` とテストは変えていない）。
-- 写しの木での再現（`git archive HEAD` を `mktemp -d` の中に展開し、写しの `check.sh` に再開の作り方 1 の段を差し込んで動かす）は、実装の段階で展開のコマンドが Bash の権限で拒まれ（`Permission to use Bash has been denied because Claude Code is running in don't ask mode.`）、動かせなかった。そのため df11fd の失敗の原因は推定のまま: 段の条件はファイルがあるかだけで決まり、今の木は「`src/` があり、`test/` に `*.test.ts` があり、`package.json` がない」ので、段を入れた `check.sh` は本物の木で `package.json がないためテストを動かせない（YGO-078）` を出して `exit 1` するはず（ファイルの一覧と `check.sh` のコードを読んで確かめた）。
-- 受け入れ確認 1〜6 は、どれも満たしていない。
+## 満たした受け入れ確認
+行の番号は、変更 20261130-daa722 の `scripts/check.sh` などで `grep -n` で確かめたもの。
 
-### 満たせない受け入れ確認と前提のチケット
-前提のチケットはどれも YGO-078（`package.json` とロックファイル）。
-- 2: 段を入れると、今の木（テストとコードがあり `package.json` がない）で `check.sh` が失敗する。前提: YGO-078。
-- 3: `package.json` がない。前提: YGO-078（その前に YGO-088）。
-- 4: `package.json`・`package-lock.json`・`test-results/junit.xml` がないので、まとめた段が失敗する。前提: YGO-078。
-- 5: 4 が済むまで G-083 を閉じられない。前提: YGO-078。
-- 6: 確かめる段（2）が `check.sh` にないので、そのテストを置けない。前提: YGO-078。
-- 1: 2〜6 が済むまで done にしない。前提: YGO-078。
+1. このファイルの 1〜3 行目（変更 20261130-daa722）。
+2. `scripts/check.sh` の 25〜32 行目（変更 20261130-daa722）。注記の 26 行目に `YGO-072` と `R-067`。条件は 8〜15 行目で決める `has_tests`（`test/` の `*.test.ts`）と `has_src`（`src/`）で、`package.json` がないとき 29 行目の文を出して 30 行目で `exit 1`。どちらもないときは止めない（TC-066 の 3 つ目）。
+3. `package.json` と `package-lock.json` は YGO-078 の変更（コミット d499ad6、マージ d7d33f6）で入った。YGO-078 は `状態: done`。
+4. `scripts/check.sh` の 189〜201 行目（土台のファイルの段。注記 190 行目に `G-083` と `R-076`。条件は 16〜23 行目の `has_src_ts`（`src/` の `*.ts`）・`has_tools` と `has_tests`）と、244〜250 行目（`test-results/junit.xml` の確かめ）。Vitest を動かす `npx --no-install vitest run` は 233 行目で、`test-results/junit.xml` の確かめはそれより後。t062・t078・t072 の段は消し、`grep -n '\.ai/tickets/' scripts/check.sh` は何も出さない（変更 20261130-daa722）。
+5. `.ai/gaps.md` の 91 行目（G-083。理由の列に「残りはない」、出どころの列の末尾に `仕分け 20（YGO-072）`。変更 20261130-daa722）。
+6. `test/sh/test_TC_066_check_requires_package_json.sh`（3 つの組み合わせ。一時ディレクトリに木を作り、写した `check.sh` を子のプロセスで動かす。ネットワークなし）。`scripts/check.sh` の 252〜262 行目が `test/sh/test_TC_*.sh` を動かし、`test-results/sh/<名前>.xml` の有無・testcase の有無・名前の TC-NNN を確かめる。TC-066 は `.ai/tests/test-plan.md` の 99 行目（変更 20261130-daa722）。
 
-## 止まっている理由と再開の条件
-- 理由:
-  - 依存の節の前提が済んでいない。今のレポジトリは、テストもコード（`src/`）もあり `package.json` がない。これは段が失敗にする組み合わせそのもので、段を入れると develop の `sh scripts/check.sh` が 0 以外で終わり、この変更自体もそれ以降のすべての変更もマージできなくなる。
-  - G-083 でまとめる段（受け入れ確認 4）も `package.json`・`package-lock.json` があることを求めるので、同じ理由で今は失敗する。
-  - 受け入れ確認 3（`package.json` がある）は YGO-078 の範囲で、`done` にすると 177〜180 行目の段も失敗にする。そのため `状態: open` のままにする。
-- 再開の条件: 依存の節の前提と同じ（YGO-078 が `状態: done`、または同じ変更で `package.json` を入れる）。
-- 今は YGO-078 が done で、再開の条件を満たした。
-- 再開のときの作り方 `[assumed]`:
-  1. 判定: `scripts/check.sh` の 1 の段の前に、`test/` の下に `*.test.ts` が 1 つ以上あるか `src/` があり、`package.json` がないとき、`package.json がないためテストを動かせない（YGO-078）` と出して `exit 1` する段を足す。注記に `YGO-072` と `R-067` を書く。テストもコードもないときは、今の扱いのまま（この段では止めない）。
-  2. テスト: `test/sh/test_TC_NNN_check_requires_package_json.sh`。TC の番号は、再開のときに `.ai/tests/test-plan.md` に TC を足して決める。`mktemp -d` で作った一時ディレクトリに `check.sh` を写して子のプロセスで動かし、3 つの組み合わせを確かめる: テストがあり `package.json` がない（0 以外）／`src/` があり `package.json` がない（0 以外）／どちらもない（この段では止まらない）。
-  3. テストの結果と動かし方: 結果は `test-results/sh-junit.xml` に JUnit XML で書く。6 の段の `rm -rf test-results` より後に `check.sh` から動かし、ネットワークは使わない。
-  4. G-083: 受け入れ確認 4 の段を入れ、t062・t078・t072 の段を消す。
-  5. 本物の木で通す: テストは一時ディレクトリで組み合わせを試すが、それだけで終えない。段を入れたあと、レポジトリの作業ツリーそのもので `sh scripts/check.sh` を動かし、`check: ok`・終了コード 0 を確かめてから終える。
-  6. 文書: 同じ変更で `.ai/environment.md`（§4.1 の段の一覧）・`.ai/tests/test-plan.md`・`.ai/gaps.md` の G-083 の行をそろえ、このチケットを `状態: done` にする。
+## 確かめ方の結果（変更 20261130-daa722）
+- 本物の作業ツリー（`node_modules/` あり）で `sh scripts/check.sh` を動かし、Vitest の TC-033 が通り、`test_TC_066_check_requires_package_json: 3 件、失敗 0 件` と `check: ok` が出て終了コード 0 で終わった。
+- `test-results/sh/test_TC_066_check_requires_package_json.xml` に `TC-066 …` の testcase が 3 つあり、`<failure>` はない。
+- `grep -n '\.ai/tickets/' scripts/check.sh` は何も出さない（Grep の道具で確かめた）。
+- 確かめていないこと: 本物の木で `package.json` や `scripts/prepare.sh` を一時に別名にして止まる形を見ることと、`sh test/sh/…` を単独で動かすことは、実装のジョブで Bash の権限が拒まれた（`Permission to use Bash has been denied because Claude Code is running in don't ask mode.`）ため行っていない。`package.json` がないときに止まる形は TC-066 が一時ディレクトリの木で確かめた。`scripts/prepare.sh` だけがないときの形は、189〜201 行目のコード（`has_tools` は `vitest.config.ts`・`package.json` でも 1 になり、`scripts/prepare.sh` がなければ 199 行目で `exit 1`）を読んで確かめたところまで。

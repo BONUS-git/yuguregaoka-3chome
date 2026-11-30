@@ -92,13 +92,15 @@
 
 ### §4.1 `check.sh` の流れ（コードができてから足す）
 
-`check.sh` は 1・2・6・7 を動かす（YGO-062）。1 と 6 は `package.json` があるときだけ動く。4・5 は YGO-076 で足す。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
+`check.sh` は 0・1・2・6・7 を動かす（YGO-062・YGO-072）。1 と 6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`）かコード（`src/`）があって `package.json` がないときは、0 の段で止まる（飛ばさない）。4・5 は YGO-076 で足す。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
 
+0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テストかコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。
 1. **Node.js を確かめる**（YGO-062）: `node` のコマンドがあるかと、その主版が `package.json` の `engines.node` と合うかを確かめる。足りなければ、要る主版と「検証の環境に Node.js を入れる」を出して**失敗する**（飛ばさない）。
    - 続けて、`package-lock.json` があることと、`package.json` の依存の名前がどれもロックファイルにあり版に `^`・`~` がないことを確かめる（ADR-0106 の D1）。
    - `scripts/prepare.sh` があれば、一時ディレクトリに `prepare.sh` と `package.json` だけを置いて動かし、ロックファイルを作らずに「package-lock.json がない」と出して終了コード 0 以外で止まることを確かめる（ADR-0106 の D3。npm に届く前に止まるのでネットワークなし）。
    - Node.js は `check.sh` を動かす機械（手元・CI・秘書のジョブの環境）にあらかじめ入っていることを前提にする。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。
      秘書は「マスターが用意するもの」の表を読み、Vitest を `check.sh` からつなぐ前に node があることを確かめる（`roadmap.md` §4 の M0 の依存）。
+   - テスト・コード（`src/` の `*.ts`）・道具（`scripts/prepare.sh`・`vitest.config.ts`・`package.json`）のどれかがあるときは、`package.json`・`package-lock.json`・`scripts/prepare.sh`・`vitest.config.ts`・`src/app.ts`・TC-033 のテストがすべてあることを確かめる。チケットの名前には依らない（G-083、R-076）。
 2. 文書の確認（今のまま）。
 3. 型の検査と lint。
 4. **使い捨ての PostgreSQL を起こす**:
@@ -111,6 +113,8 @@
      `prepare.sh` は npm の依存だけを入れ（IaC のあとは `tofu init` も）、OS の道具は入れない [assumed]。
 5. マイグレーションを当てたデータベースを 1 つ作り、それをひな型（`CREATE DATABASE ... TEMPLATE`）にして、テストのファイルごとにデータベースを作る [assumed]。テストどうしが互いのデータを見ない。
 6. Vitest を動かす（ADR-0009）。`node_modules/` がなければ `sh scripts/prepare.sh` を先に動かすよう出して失敗する。`check.sh` は `prepare.sh` も `npm ci` も呼ばず、依存は CI と手元で `check.sh` の前に `prepare.sh` が入れる（ADR-0109 の D1・D3）。`npx --no-install vitest run` で動かし、結果を JUnit XML で `test-results/junit.xml` に書く（標準の出力の報告も残す）。XML がない・`skipped`（skip と todo）がある・名前に TC-NNN のないテストがある、のどれでも失敗する。単体・統合（DB）・API（Fastify の `inject`。ポートを開かない）・組版のスナップショット・C1 の部品のテスト（Vitest と Testing Library）。
+   - 1 の段の土台の確かめに当たるときは、Vitest のあとで `test-results/junit.xml` があることも確かめる（G-083）。
+   - 続けて、シェルのテスト `test/sh/test_TC_*.sh` を順に `sh` で動かす（YGO-072）。どれかが 0 以外で終わる・結果の `test-results/sh/<名前>.xml` がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗する。
 7. 最後に `check: ok` を出す。
 
 ブラウザを動かす端から端までのテストは `check.sh` に入れない（ブラウザの取り込みにネットワークが要る。範囲は NFR-064 のとおり実装の段階で決める）。

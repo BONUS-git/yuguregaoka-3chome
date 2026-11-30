@@ -4,6 +4,33 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# テスト（test/ の下の *.test.ts）・コード（src/）・道具（prepare.sh・vitest.config.ts・package.json）があるか。
+has_tests=0
+if [ -d test ] && [ -n "$(find test -type f -name '*.test.ts' | head -n 1)" ]; then
+    has_tests=1
+fi
+has_src=0
+if [ -d src ]; then
+    has_src=1
+fi
+has_src_ts=0
+if [ -d src ] && [ -n "$(find src -type f -name '*.ts' | head -n 1)" ]; then
+    has_src_ts=1
+fi
+has_tools=0
+if [ -e scripts/prepare.sh ] || [ -e vitest.config.ts ] || [ -e package.json ]; then
+    has_tools=1
+fi
+
+# テストかコードがあり package.json がないときは、1 の段と 6 の段を飛ばさずに止まる
+# （YGO-072、reviews/0004 の R-067）。どちらもないときは、この段では止めない。
+if [ ! -e package.json ]; then
+    if [ "$has_tests" = 1 ] || [ "$has_src" = 1 ]; then
+        echo "package.json がないためテストを動かせない（YGO-072、R-067）: test/ の *.test.ts か src/ がある" >&2
+        exit 1
+    fi
+fi
+
 # 1. Node.js とロックファイルを確かめる（YGO-062、.ai/environment.md §4.1 の 1、ADR-0106）。
 # package.json があるときだけ。node がない・主版が engines.node と違うときは、要る主版を出して止まる。
 if [ -e package.json ]; then
@@ -159,18 +186,18 @@ if [ -e "$idx" ]; then
     done
 fi
 
-# YGO-062 を done にしたなら、その範囲の土台のファイルがそろっていること（retros.md 2026-11-26 の 2 回目）。
-t062=.ai/tickets/YGO-062-m1-test-harness.md
-if [ -e "$t062" ] && grep -qxF '状態: done' "$t062"; then
-    for f in scripts/prepare.sh vitest.config.ts src/app.ts test/test_TC_033_no_oauth_webauthn_routes.test.ts; do
-        [ -e "$f" ] || { echo "$t062 は done なのに $f がない" >&2; exit 1; }
-    done
-fi
-# YGO-078 を done にしたなら、package.json・ロックファイル・prepare.sh がそろっていること（YGO-062 から分けた範囲）。
-t078=.ai/tickets/YGO-078-m1-package-json-lockfile-vitest.md
-if [ -e "$t078" ] && grep -qxF '状態: done' "$t078"; then
-    for f in package.json package-lock.json scripts/prepare.sh; do
-        [ -e "$f" ] || { echo "$t078 は done なのに $f がない" >&2; exit 1; }
+# テスト・コード・道具のどれかがあるなら、土台のファイルがすべてそろっていること
+# （G-083、reviews/0005 の R-076）。チケットの名前に依らずに確かめる。
+# test-results/junit.xml は Vitest が書くので、6 の段のあとで確かめる。
+need_base=0
+if [ "$has_tests" = 1 ] || [ "$has_src_ts" = 1 ] || [ "$has_tools" = 1 ]; then
+    need_base=1
+    for f in package.json package-lock.json scripts/prepare.sh vitest.config.ts src/app.ts \
+        test/test_TC_033_no_oauth_webauthn_routes.test.ts; do
+        [ -e "$f" ] || {
+            echo "$f がない: テスト・コード・道具があるときは土台のファイルがすべて要る（G-083、R-076）" >&2
+            exit 1
+        }
     done
 fi
 # prepare.sh は package.json があり package-lock.json がないとき、ロックファイルを作らずに
@@ -197,11 +224,6 @@ if [ -e scripts/prepare.sh ]; then
     rm -rf "$ptmp"
     trap - EXIT INT TERM HUP
 fi
-# YGO-072 を done にしたなら、package.json があること（reviews/0004 の R-067、受け入れ確認 3）。
-t072=.ai/tickets/YGO-072-r-067-check-fails-tests-without-package-json.md
-if [ -e "$t072" ] && grep -qxF '状態: done' "$t072"; then
-    [ -e package.json ] || { echo "$t072 は done なのに package.json がない" >&2; exit 1; }
-fi
 
 # 6. Vitest を動かす（ADR-0009、.ai/environment.md §4.1 の 6）。ネットワークは使わない。
 # 結果は test-results/junit.xml。skip・todo は通っていないと数え、名前に TC-NNN のないテストも失敗にする。
@@ -219,5 +241,24 @@ if [ -e package.json ]; then
     nontc=$(grep -oE '<testcase[^>]*>' "$xml" | grep -vE ' name="[^"]*TC-[0-9]{3}' || true)
     [ -z "$nontc" ] || { echo "名前に TC-NNN のないテストがある: $nontc" >&2; exit 1; }
 fi
+# G-083 の段の続き: Vitest のあとで、その結果があること（R-076）。
+if [ "$need_base" = 1 ]; then
+    [ -s test-results/junit.xml ] || {
+        echo "test-results/junit.xml がない: テスト・コード・道具があるときは Vitest の結果が要る（G-083、R-076）" >&2
+        exit 1
+    }
+fi
+
+# シェルのテスト（test/sh/test_TC_*.sh）を動かす（YGO-072）。ネットワークは使わない。
+# 結果は test-results/sh/<名前>.xml の JUnit XML。testcase がない・名前に TC-NNN のない testcase があると失敗にする。
+for t in test/sh/test_TC_*.sh; do
+    [ -e "$t" ] || continue
+    sh "$t" || { echo "$t が失敗した" >&2; exit 1; }
+    sx=test-results/sh/$(basename "$t" .sh).xml
+    [ -s "$sx" ] || { echo "$sx ができていない（$t の JUnit XML）" >&2; exit 1; }
+    grep -q '<testcase' "$sx" || { echo "$sx にテストが 1 つもない" >&2; exit 1; }
+    snontc=$(grep -oE '<testcase[^>]*>' "$sx" | grep -vE ' name="[^"]*TC-[0-9]{3}' || true)
+    [ -z "$snontc" ] || { echo "$sx に名前に TC-NNN のないテストがある: $snontc" >&2; exit 1; }
+done
 
 echo "check: ok"
