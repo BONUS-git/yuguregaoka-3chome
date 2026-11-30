@@ -29,6 +29,13 @@ if [ ! -e package.json ]; then
         echo "package.json がないためテストを動かせない（YGO-072、R-067）: test/ の *.test.ts か src/ がある" >&2
         exit 1
     fi
+    # migrations/*.sql があるのに package.json がないと、4・5 の段（使い捨ての PostgreSQL とひな型の DB）を
+    # 飛ばすことになるので止まる（YGO-076、TC-067）。
+    for m in migrations/*.sql; do
+        [ -e "$m" ] || continue
+        echo "package.json がないため migrations/*.sql を当てられない（YGO-076）" >&2
+        exit 1
+    done
 fi
 
 # 1. Node.js とロックファイルを確かめる（YGO-062、.ai/environment.md §4.1 の 1、ADR-0106）。
@@ -68,6 +75,24 @@ for (const [name, ver] of Object.entries(deps)) {
 }
 process.exit(bad);
 '
+    # PostgreSQL のサーバーの道具（initdb・pg_ctl・psql）があり、主版が .ai/environment.md §3.1 の
+    # PostgreSQL の行の主版と同じであること（YGO-076、§4.1 の 1、TC-067）。なければ飛ばさずに止まる。
+    pg_need=$(sed -n 's/^| PostgreSQL | サーバーの主版 \([0-9][0-9]*\).*/\1/p' .ai/environment.md 2>/dev/null | head -n 1)
+    [ -n "$pg_need" ] || {
+        echo ".ai/environment.md §3.1 の PostgreSQL の行（| PostgreSQL | サーバーの主版 N …）から要る主版を読めない" >&2
+        exit 1
+    }
+    for tool in initdb pg_ctl psql; do
+        command -v "$tool" >/dev/null 2>&1 || {
+            echo "$tool がない: 検証の環境に PostgreSQL $pg_need のサーバーの道具を入れる（.ai/environment.md §3.1・§5.1）" >&2
+            exit 1
+        }
+        pg_have=$("$tool" --version | sed -n 's/^.*(PostgreSQL)[[:space:]]*\([0-9][0-9]*\).*$/\1/p' | head -n 1)
+        [ "$pg_have" = "$pg_need" ] || {
+            echo "$tool の PostgreSQL の主版が ${pg_have:-不明} で、要る主版は ${pg_need}（.ai/environment.md §3.1）" >&2
+            exit 1
+        }
+    done
 fi
 
 test -s .ai/brief.md
@@ -180,7 +205,7 @@ if [ -e "$idx" ]; then
         st=$(sed -n '3s/^- 状態: //p' "$af")
         [ -n "$st" ] || { echo "$af の 3 行目が状態の行（- 状態: …）でない" >&2; exit 1; }
         grep -qxF -- "- \`$af\` — $st" "$idx" || {
-            echo "$idx の $af の行の末尾が状態（$st）と合っていない" >&2
+            echo "$idx の $af の行の末尾が状態（${st}）と合っていない" >&2
             exit 1
         }
     done
@@ -192,7 +217,7 @@ fi
 need_base=0
 if [ "$has_tests" = 1 ] || [ "$has_src_ts" = 1 ] || [ "$has_tools" = 1 ]; then
     need_base=1
-    for f in package.json package-lock.json scripts/prepare.sh vitest.config.ts src/app.ts \
+    for f in package.json package-lock.json scripts/prepare.sh vitest.config.ts src/app.ts test/setup.ts \
         test/test_TC_033_no_oauth_webauthn_routes.test.ts; do
         [ -e "$f" ] || {
             echo "$f がない: テスト・コード・道具があるときは土台のファイルがすべて要る（G-083、R-076）" >&2
@@ -225,12 +250,77 @@ if [ -e scripts/prepare.sh ]; then
     trap - EXIT INT TERM HUP
 fi
 
+# 4. 使い捨ての PostgreSQL を起こす（YGO-076、.ai/environment.md §4.1 の 4・§4.4、ADR-0068）。
+# package.json があるときだけ。TCP では待ち受けず（listen_addresses=''）、Unix ソケットは一時ディレクトリの中。
+# 片付け（pg_cleanup）は何度呼んでも同じに動き、成功・失敗・中断のどれでも止めて消す。止められない・消せないときは失敗する。
+pg_dir=""
+pg_cleanup() {
+    [ -n "$pg_dir" ] || return 0
+    if [ -e "$pg_dir/data/postmaster.pid" ] && pg_ctl -D "$pg_dir/data" status >/dev/null 2>&1; then
+        pg_ctl -D "$pg_dir/data" -w -t 60 stop -m fast >/dev/null 2>&1 \
+            || pg_ctl -D "$pg_dir/data" -w -t 60 stop -m immediate >/dev/null 2>&1 \
+            || { echo "使い捨ての PostgreSQL を止められない: ${pg_dir}（ADR-0068、§4.4）" >&2; return 1; }
+    fi
+    rm -rf "$pg_dir" 2>/dev/null || true
+    [ ! -e "$pg_dir" ] || { echo "使い捨ての PostgreSQL の一時ディレクトリを消せない: ${pg_dir}（ADR-0068、§4.4）" >&2; return 1; }
+    pg_dir=""
+}
+pg_finish() {
+    trap - EXIT HUP INT TERM
+    pg_rc=$1
+    if ! pg_cleanup; then
+        [ "$pg_rc" -ne 0 ] || pg_rc=1
+    fi
+    exit "$pg_rc"
+}
+if [ -e package.json ]; then
+    trap 'pg_finish $?' EXIT
+    trap 'pg_finish 129' HUP
+    trap 'pg_finish 130' INT
+    trap 'pg_finish 143' TERM
+    # ソケットのパスが長すぎないよう、短い場所に作る [assumed]。
+    pg_dir=$(mktemp -d /tmp/ygo-pg.XXXXXX)
+    LC_ALL=C initdb -D "$pg_dir/data" -U postgres -A trust -E UTF8 --no-locale > "$pg_dir/initdb.log" 2>&1 || {
+        cat "$pg_dir/initdb.log" >&2
+        echo "initdb が失敗した（使い捨ての PostgreSQL、YGO-076）" >&2
+        exit 1
+    }
+    {
+        echo "listen_addresses=''"
+        echo "unix_socket_directories='$pg_dir'"
+        echo "port=5432"
+    } >> "$pg_dir/data/postgresql.conf"
+    # LC_ALL=C: 地域の設定が無効なまま起こすと、macOS では postmaster が起動の途中で止まる [assumed]。
+    LC_ALL=C pg_ctl -D "$pg_dir/data" -l "$pg_dir/server.log" -w -t 60 start > /dev/null 2>&1 || {
+        cat "$pg_dir/server.log" >&2 2>/dev/null || true
+        echo "pg_ctl start が失敗した（使い捨ての PostgreSQL、YGO-076）" >&2
+        exit 1
+    }
+
+    # 5. ひな型の DB（.ai/environment.md §4.1 の 5）: yuguregaoka_template に migrations/*.sql を名前の順に当てる。
+    # テストの準備（test/setup.ts）がファイルごとに CREATE DATABASE ... TEMPLATE yuguregaoka_template で DB を作る。
+    pg_psql() {
+        psql -X -q -h "$pg_dir" -p 5432 -U postgres -v ON_ERROR_STOP=1 "$@"
+    }
+    pg_psql -d postgres -c 'CREATE DATABASE yuguregaoka_template'
+    for m in migrations/*.sql; do
+        [ -e "$m" ] || continue
+        pg_psql -d yuguregaoka_template --single-transaction -f "$m" || {
+            echo "$m をひな型の DB に当てられない（YGO-076）" >&2
+            exit 1
+        }
+    done
+    # ひな型へ繋がれて複製が失敗しないよう、ひな型への接続を閉じる [assumed]。
+    pg_psql -d postgres -c 'ALTER DATABASE yuguregaoka_template WITH ALLOW_CONNECTIONS false'
+fi
+
 # 6. Vitest を動かす（ADR-0009、.ai/environment.md §4.1 の 6）。ネットワークは使わない。
 # 結果は test-results/junit.xml。skip・todo は通っていないと数え、名前に TC-NNN のないテストも失敗にする。
+# テストに渡すのは、ソケットのディレクトリとひな型の DB の名前の 2 つだけ（export しない。.ai/environment.md §4.2）。
 if [ -e package.json ]; then
     [ -d node_modules ] || { echo "node_modules/ がない: 先に sh scripts/prepare.sh を動かす" >&2; exit 1; }
     rm -rf test-results
-    npx --no-install vitest run
+    YGO_TEST_PG_SOCKET_DIR="$pg_dir" YGO_TEST_PG_TEMPLATE=yuguregaoka_template npx --no-install vitest run
     xml=test-results/junit.xml
     [ -s "$xml" ] || { echo "$xml ができていない（vitest.config.ts の junit の報告を見る）" >&2; exit 1; }
     grep -q '<testcase' "$xml" || { echo "$xml にテストが 1 つもない" >&2; exit 1; }
@@ -240,6 +330,9 @@ if [ -e package.json ]; then
     fi
     nontc=$(grep -oE '<testcase[^>]*>' "$xml" | grep -vE ' name="[^"]*TC-[0-9]{3}' || true)
     [ -z "$nontc" ] || { echo "名前に TC-NNN のないテストがある: $nontc" >&2; exit 1; }
+    # 使い捨ての PostgreSQL をここで片付ける。片付けが失敗したら check: ok を出さずに止まる（§4.4）。
+    pg_cleanup || exit 1
+    trap - EXIT HUP INT TERM
 fi
 # G-083 の段の続き: Vitest のあとで、その結果があること（R-076）。
 if [ "$need_base" = 1 ]; then

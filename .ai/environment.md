@@ -45,7 +45,7 @@
 |------|-----------|------|
 | Node.js | 主版 26（2026-11 の Active LTS）`[assumed]`。`package.json` の `engines.node` に `26.x` と書く（YGO-078）| ADR-0009。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。秘書は「マスターが用意するもの」の表の主版をマスターに伝える |
 | npm | Node.js に付くもの。依存はロックファイルで固定する | 依存を変えるときは `scripts/prepare.sh` とマニフェスト・ロックファイルを同じ変更で直す。ロックファイルは、依存を足す・変える変更ごとに、その変更の中で `npm install --package-lock-only --ignore-scripts` で作り・直し、`package.json` と同じ変更に入れる（最初のロックファイルも同じ。ADR-0106 の D1。作れなければ D2） |
-| PostgreSQL | サーバーの主版 18 `[assumed]`。本番のマネージドサービスでも同じ主版を選ぶ（「マスターが用意するもの」の表） | ADR-0010。手元の OS に入れたもの（`initdb`・`pg_ctl`・`psql` がパスにある）を使う。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定） |
+| PostgreSQL | サーバーの主版 18 `[assumed]`。本番のマネージドサービスでも同じ主版を選ぶ（「マスターが用意するもの」の表） | ADR-0010。手元の OS に入れたもの（`initdb`・`pg_ctl`・`psql` がパスにある）を使う。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。`check.sh` は `initdb`・`pg_ctl`・`psql` の `--version` の主版をこの行の主版と比べ、違えば失敗する（§4.1 の 1、TC-067） |
 
 コンテナの実行環境（コンテナのエンジンや Compose）は要らない（ADR-0052 の D2）。手元に入れた PostgreSQL を、レポジトリが管理する場所で動かす。
 
@@ -92,26 +92,29 @@
 
 ### §4.1 `check.sh` の流れ（コードができてから足す）
 
-`check.sh` は 0・1・2・6・7 を動かす（YGO-062・YGO-072）。1 と 6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`）かコード（`src/`）があって `package.json` がないときは、0 の段で止まる（飛ばさない）。4・5 は YGO-076 で足す。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
+`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。1・4・5・6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
 
-0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テストかコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。
+0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テストかコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。`migrations/*.sql` があり `package.json` がないときも、「package.json がないため migrations/*.sql を当てられない」を出して**失敗する**（YGO-076、TC-067）。
 1. **Node.js を確かめる**（YGO-062）: `node` のコマンドがあるかと、その主版が `package.json` の `engines.node` と合うかを確かめる。足りなければ、要る主版と「検証の環境に Node.js を入れる」を出して**失敗する**（飛ばさない）。
    - 続けて、`package-lock.json` があることと、`package.json` の依存の名前がどれもロックファイルにあり版に `^`・`~` がないことを確かめる（ADR-0106 の D1）。
+   - 続けて、`initdb`・`pg_ctl`・`psql` があることと、それぞれの `--version` の主版が §3.1 の PostgreSQL の行の主版（18）と同じことを確かめる（YGO-076、TC-067）。ない・主版が違うときは、要る主版を出して**失敗する**（飛ばさない）。
    - `scripts/prepare.sh` があれば、一時ディレクトリに `prepare.sh` と `package.json` だけを置いて動かし、ロックファイルを作らずに「package-lock.json がない」と出して終了コード 0 以外で止まることを確かめる（ADR-0106 の D3。npm に届く前に止まるのでネットワークなし）。
    - Node.js は `check.sh` を動かす機械（手元・CI・秘書のジョブの環境）にあらかじめ入っていることを前提にする。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。
      秘書は「マスターが用意するもの」の表を読み、Vitest を `check.sh` からつなぐ前に node があることを確かめる（`roadmap.md` §4 の M0 の依存）。
-   - テスト・コード（`src/` の `*.ts`）・道具（`scripts/prepare.sh`・`vitest.config.ts`・`package.json`）のどれかがあるときは、`package.json`・`package-lock.json`・`scripts/prepare.sh`・`vitest.config.ts`・`src/app.ts`・TC-033 のテストがすべてあることを確かめる。チケットの名前には依らない（G-083、R-076）。
+   - テスト・コード（`src/` の `*.ts`）・道具（`scripts/prepare.sh`・`vitest.config.ts`・`package.json`）のどれかがあるときは、`package.json`・`package-lock.json`・`scripts/prepare.sh`・`vitest.config.ts`・`src/app.ts`・`test/setup.ts`・TC-033 のテストがすべてあることを確かめる。チケットの名前には依らない（G-083、R-076）。
 2. 文書の確認（今のまま）。
 3. 型の検査と lint。
-4. **使い捨ての PostgreSQL を起こす**:
-   - `mktemp -d` で一時ディレクトリを作り、`initdb` でデータを置く。
-   - `pg_ctl start` で起こす。`listen_addresses = ''`（TCP で待ち受けない）にし、Unix ソケットは一時ディレクトリの中に置く。ネットワークを使わない。
+4. **使い捨ての PostgreSQL を起こす**（YGO-076）:
+   - `mktemp -d /tmp/ygo-pg.XXXXXX` で一時ディレクトリを作る（Unix ソケットのパスが長すぎないよう短い場所 `[assumed]`）。`initdb -U postgres -A trust -E UTF8 --no-locale` でデータを置く。
+   - `postgresql.conf` に `listen_addresses=''`（TCP で待ち受けない）・`unix_socket_directories='<一時ディレクトリ>'`・`port=5432` を足し、`pg_ctl -w -t 60 start` で起こす。起きなければログを出して失敗する。ネットワークを使わない。`initdb` と `pg_ctl start` は `LC_ALL=C` で動かす（地域の設定が無効なまま起こすと macOS では postmaster が起動の途中で止まる `[assumed]`）。
    - 片付けの `trap` を EXIT・INT・TERM・HUP に掛け、成功・失敗・中断のどれでも PostgreSQL を止めて一時ディレクトリを消す。止められない・消せないときは失敗する（§4.4）。
-   - `initdb`・`pg_ctl` が見つからないときは、理由を出して**失敗する**（飛ばさない）。DB を使うテストは受け入れ条件（`roadmap.md` A-01〜A-19）なので、飛ばすと通ったように見えてしまう。
+   - `initdb`・`pg_ctl`・`psql` が見つからない・主版が違うときは、1 の段で理由を出して**失敗する**（飛ばさない）。DB を使うテストは受け入れ条件（`roadmap.md` A-01〜A-19）なので、飛ばすと通ったように見えてしまう。
    - そのため、PostgreSQL のサーバーの道具は、`check.sh` を動かす機械（手元・CI・秘書のジョブの環境）にあらかじめ入っていることを前提にする。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定、2026-11-21）。
      秘書は「マスターが用意するもの」の表を読み、DB のテストを足す前に道具があることを確かめる（`roadmap.md` §4 の M0 の依存）。
      `prepare.sh` は npm の依存だけを入れ（IaC のあとは `tofu init` も）、OS の道具は入れない [assumed]。
-5. マイグレーションを当てたデータベースを 1 つ作り、それをひな型（`CREATE DATABASE ... TEMPLATE`）にして、テストのファイルごとにデータベースを作る [assumed]。テストどうしが互いのデータを見ない。
+5. **ひな型のデータベース**（YGO-076）: `yuguregaoka_template` を作り、`migrations/*.sql` を名前の順に `psql -X -q -v ON_ERROR_STOP=1 --single-transaction -f` で当てる [assumed]。当てたあと `ALTER DATABASE yuguregaoka_template WITH ALLOW_CONNECTIONS false` で、ひな型へ繋がれて複製が失敗するのを防ぐ [assumed]。マイグレーションの道具は依存に足さない [assumed]。
+   - テストの準備 `test/setup.ts`（`vitest.config.ts` の `setupFiles`）が、テストのファイルごとに `CREATE DATABASE ygo_test_<uuid> TEMPLATE yuguregaoka_template` で DB を作り、その DB を指す `DATABASE_URL`（`postgresql://postgres@localhost:5432/<名前>?host=<ソケットのディレクトリ>`）を組み立てる [assumed]。テストどうしが互いのデータを見ない。作った DB は消さず、クラスタごと 4 の片付けで消える [assumed]。
+   - `check.sh` が Vitest に渡すのは `YGO_TEST_PG_SOCKET_DIR`（ソケットのディレクトリ）と `YGO_TEST_PG_TEMPLATE`（ひな型の DB の名前）の 2 つだけ（`export` しない）。どちらかがなければ `test/setup.ts` は「sh scripts/check.sh から動かす」を出して失敗する。
 6. Vitest を動かす（ADR-0009）。`node_modules/` がなければ `sh scripts/prepare.sh` を先に動かすよう出して失敗する。`check.sh` は `prepare.sh` も `npm ci` も呼ばず、依存は CI と手元で `check.sh` の前に `prepare.sh` が入れる（ADR-0109 の D1・D3）。`npx --no-install vitest run` で動かし、結果を JUnit XML で `test-results/junit.xml` に書く（標準の出力の報告も残す）。XML がない・`skipped`（skip と todo）がある・名前に TC-NNN のないテストがある、のどれでも失敗する。単体・統合（DB）・API（Fastify の `inject`。ポートを開かない）・組版のスナップショット・C1 の部品のテスト（Vitest と Testing Library）。
    - 1 の段の土台の確かめに当たるときは、Vitest のあとで `test-results/junit.xml` があることも確かめる（G-083）。
    - 続けて、シェルのテスト `test/sh/test_TC_*.sh` を順に `sh` で動かす（YGO-072）。どれかが 0 以外で終わる・結果の `test-results/sh/<名前>.xml` がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗する。
@@ -125,6 +128,7 @@
   （`.env*` はこのレポジトリでは秘書の変更の外で、レポジトリにも置かない。CLAUDE.md・NFR-091）
 - 偽の値: 鍵は `EXAMPLE_KEY_DO_NOT_USE`、メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、URL は `https://example.invalid/`、プッシュの送り先は `https://push.example.invalid/`（NFR-066・`security.md` §6.2）。
 - テストの準備で、ループバックと Unix ソケットのほかへの接続を失敗させる [assumed]。間違えて外へ出る呼び出しは、テストの失敗として見つかる。
+  `test/setup.ts` が `net.Socket.prototype.connect` と `tls.connect` を包み、接続を開く前に、Unix ソケットのパスと `localhost`・`127.0.0.1`・`::1` のほかへの接続で「テストの中から外への接続は許していない」を投げる（依存は足さない。YGO-076）。
 
 ### §4.3 開発の変数の置き場
 
@@ -136,8 +140,8 @@
 - **片付けるもの** [assumed]: `check.sh` とジョブが自分で起こしたプロセス（使い捨ての PostgreSQL・`dev-db.sh` の開発の DB・web・worker・Vite の開発サーバー）と、
   作った一時のもの（`mktemp` のディレクトリ・ソケット・ログ・レポジトリの外のファイル）。コンテナを使うときは、作ったコンテナ・イメージ・ボリューム・ネットワークも。
 - **いつ**: 遅くとも `check.sh` の 1 回、ジョブの 1 回の終わりまで。成功・失敗・中断（INT・TERM・HUP）のどれでも。
-- **`check.sh`** [assumed]: 片付けの関数を `trap` で EXIT・INT・TERM・HUP に掛ける。`pg_ctl stop -m fast` で止め、止まらなければ `-m immediate` で止めてから一時ディレクトリを消す。
-  関数は何度呼んでも同じに動く。止められない・消せないときは理由を出して失敗する。
+- **`check.sh`** [assumed]: 片付けの関数 `pg_cleanup` を `trap` で EXIT・INT・TERM・HUP に掛ける（`pg_finish` が trap を外してから片付け、終了コードを返す）。`postmaster.pid` があり動いていれば `pg_ctl stop -m fast` で止め、止まらなければ `-m immediate` で止めてから一時ディレクトリを消す。
+  関数は何度呼んでも同じに動く。止められない・消せないときは理由を出して失敗する。成功のときは Vitest の結果を確かめたあとで片付けてから trap を外すので、`check: ok` を出したあとに片付けが失敗することはない。
 - **ジョブ** [assumed]: 開発の DB やプロセスを起こしたら、ジョブの終わりまでに止め、`sh scripts/dev-db.sh clean` を動かす（§3.2）。
 - **片付けないもの**: マスターが入れた道具（NFR-091。使い終わっても置いたままにする、OQ-090 → 決定）・ジョブの間の `node_modules/` [assumed]・`check.sh` の結果の `test-results/`（次の `check.sh` の始めに消して作り直す。コミットしない）[assumed]・マスターの手元の `.local/pg/` [assumed]。
 - 受け入れ確認は `roadmap.md` の A-01。
@@ -473,5 +477,5 @@ infra/
 
 主版は §3.1 の決定（`[assumed]`）。npm の 11 は Node.js 26 に付くものとした `[assumed]` で、違えばこの行を直す。
 道具を入れるのも、使い終わったあと置いたままにするのもマスター（OQ-086・OQ-090 → 決定）。
-待つチケットは、その道具がないと直接止まるものだけを書く `[assumed]`（ジョブの `node` は主版 26 で動き、ジョブの `npm` は計画の段階で `11.20.0` を返した。道具の用意で待つチケットはどちらもない。YGO-076 は受け入れ確認でジョブと CI の両方の主版 18 を求める）。
+待つチケットは、その道具がないと直接止まるものだけを書く `[assumed]`（ジョブの `node` は主版 26 で動き、ジョブの `npm` は計画の段階で `11.20.0` を返した。道具の用意で待つチケットはどちらもない。`check.sh` は動く機械ごとに `initdb`・`pg_ctl`・`psql` の主版を確かめ、違えば失敗する。ジョブの道具は 18.7 を返した）。
 `tofu` は IaC のコードを書く変更で主版を決めて、この表に足す `[assumed]`。CI の定義の `sh scripts/prepare.sh` の段は道具ではないので、この表に入れず §5 の本文に置く。

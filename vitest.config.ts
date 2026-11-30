@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
+    // 外への接続を失敗させ、ファイルごとの DB と DATABASE_URL を用意する（YGO-076、.ai/environment.md §4.2）。
+    setupFiles: ['test/setup.ts'],
     reporters: ['default', 'junit'],
     outputFile: { junit: 'test-results/junit.xml' },
     allowOnly: false,
