@@ -53,12 +53,12 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | `age_base_date` date NOT NULL | 年齢を進める起点の日。登録した日の JST の日付（ADR-0093 の D3）。登録のあとは書き換えない |
 | `birthday_month` smallint NOT NULL | 誕生日の月（FR-127、ADR-0093 の D3・D5）。CHECK(`birthday_month BETWEEN 1 AND 12`)。架空でよい。登録のあとは書き換えない（D2） |
 | `birthday_day` smallint NOT NULL | 誕生日の日。CHECK(`birthday_day BETWEEN 1 AND 31`)。月日の組み合わせを CHECK で確かめる: `birthday_day <= CASE WHEN birthday_month = 2 THEN 29 WHEN birthday_month IN (4, 6, 9, 11) THEN 30 ELSE 31 END`（2/29 は許し、2/30・4/31 などは許さない）。登録のあとは書き換えない |
-
-今の年齢 = `age_at_registration` + 「`age_base_date` より後で、今日（JST）以前に来た誕生日の回数」（ADR-0093 の D3）。登録の日が誕生日でも、その日には上がらない。誕生日が 2/29 の住民は、うるう年でない年は 3/1 に上がる。C2 が読むときに時計のアダプタで計算し、列は書き換えない。
-誕生日で行を引く索引（今日が誕生日の住民を J3 が探すため）は、組 1・2 と誕生日の欄（ADR-0074 の D9）を作るときに足す `[assumed]`。MVP では誕生日で引く処理がないので置かない。
 | `last_login_at` timestamptz | 最終ログイン日時（住民の側に置く。下の注） |
 | `created_at` timestamptz | 登録日時 |
 | `deleted_at` timestamptz | 論理削除フラグ代わりに使用（即時物理削除への橋渡し用） |
+
+今の年齢 = `age_at_registration` + 「`age_base_date` より後で、今日（JST）以前に来た誕生日の回数」（ADR-0093 の D3）。登録の日が誕生日でも、その日には上がらない。誕生日が 2/29 の住民は、うるう年でない年は 3/1 に上がる。C2 が読むときに時計のアダプタで計算し、列は書き換えない。
+誕生日で行を引く索引（今日が誕生日の住民を J3 が探すため）は、組 1・2 と誕生日の欄（ADR-0074 の D9）を作るときに足す `[assumed]`。MVP では誕生日で引く処理がないので置かない。
 
 年齢と誕生日の 4 列は平文で持ち、退去で行ごと即時に消す（ADR-0093 の D8・ADR-0091）。年齢と誕生日を変える UPDATE は C2 のどの経路にも書かない（ADR-0093 の D2）。
 
@@ -91,9 +91,8 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 
 - 一意: UNIQUE(`email_hmac_key_version`, `email_hmac`)。
 - CHECK: `totp_secret_encrypted` と `totp_key_version` は、どちらも NULL か、どちらも値がある。`totp_enabled_at` は秘密があるときだけ値を持てる（ADR-0102 の D3）。二要素認証の作り直しと解除（運用者の CLI）は TOTP の 4 列を NULL にする。HMAC の鍵の入れ替えのあいだは、ログインと登録の重複の確かめで、鍵輪の新旧の両方の版の HMAC を (版, 値) の組で引く（`environment.md` §8.3）。
-- 索引: (`email_key_version`) と (`email_hmac_key_version`)。再暗号化と HMAC の作り直しが、古い版の残りの行を 1,000 件ずつ引くため。
+- 索引: (`email_key_version`)・(`email_hmac_key_version`)・(`totp_key_version`)（NULL の行は引かない部分索引）。再暗号化と HMAC の作り直しが、古い版の残りの行を 1,000 件ずつ引くため。
 - 退去で行ごと消す（J7 の最初の手順、`security.md` §2.4・ADR-0091）。バックアップから戻したときは `erasure.replay` が消す（§6）。
-- 索引: (`totp_key_version`)（再暗号化が古い版の残りの行を引くため。NULL の行は引かない部分索引）。
 
 #### `sessions` — セッション（ADR-0102 の D1・ADR-0090）
 
