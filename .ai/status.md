@@ -5,7 +5,7 @@
 - 段階: 実装
 - 今の M: M1
 - 点検 0
-- チケット 65/83
+- チケット 66/83
 - TC 3/65
 - FR の TC 18/18
 - gaps のチケットなし 0
@@ -84,6 +84,7 @@
 - YGO-078 G-082 M1 の package.json とロックファイルで Vitest を動かす
 - YGO-079 roadmap.md にすべてのマイルストーンの行を書く
 - YGO-082 M1 の環境変数の読み込みと MAIL_ADAPTER の選択
+- YGO-086 M1 の pg-boss を依存に足す
 - YGO-087 R-075 YGO-078の6回の空振りがretrosにない
 - YGO-088 G-080 実装のジョブで許すコマンドの一覧が動くのを確かめる
 - YGO-099 K-020 外待ちの行のチケットを ADR-0108 で決める
@@ -99,7 +100,6 @@
 - YGO-083 M1 のモックのメールのアダプタ（open）
 - YGO-084 M1 の worker のジョブの実行（open）
 - YGO-085 M1 の KeyProvider の偽の鍵（open）
-- YGO-086 M1 の pg-boss を依存に足す（open）
 - YGO-089 M1 FR-002 住所のプールの静的な定義（open）
 - YGO-090 M1 FR-010 候補の取得と使われたことのない住所の登録（open）
 - YGO-091 M1 FR-007 候補から空き家を除く（open）
