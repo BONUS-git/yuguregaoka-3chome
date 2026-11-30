@@ -169,7 +169,7 @@ flowchart TB
 | API | Fastify + JSON Schema バリデーション [inferred] | ADR-0009 |
 | クライアント | React + Vite（SPA）[inferred] | ADR-0009 |
 | DB | PostgreSQL [inferred] | ADR-0010 |
-| ジョブキュー | PostgreSQL の上のキュー（pg-boss 相当）+ JST の cron [inferred] | ADR-0010 |
+| ジョブキュー | PostgreSQL の上のキュー（pg-boss。版と置き場所は `async.md` §5）+ JST の cron [inferred] | ADR-0010 |
 | 組版 | TSX → 静的 HTML（スナップショットテストで冪等性確認）[inferred] | ADR-0011 |
 | 記事の文字 | 外部 LLM（モデルは OQ-062、テストはモック）。保存した文字から組む | ADR-0039 |
 | 画像加工 | libvips 系ライブラリ（段階 2、`[assumed]`） | — |

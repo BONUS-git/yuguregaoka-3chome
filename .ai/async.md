@@ -13,7 +13,7 @@
 1. **非同期処理はすべて worker で動かす** [inferred]（ADR-0100）: cron スケジュールとジョブの
    実行は `worker` プロセスのみが担う。`web` プロセスはジョブを積むだけで、実行しない。
 
-2. **キューは PostgreSQL の上の pg-boss 相当** [inferred]（ADR-0010）: Redis 等の別ブローカは
+2. **キューは PostgreSQL の上の pg-boss（版と置き場所は §5）** [inferred]（ADR-0010）: Redis 等の別ブローカは
    使わない。トランザクションの中でジョブを積めるため、保存とキューの不整合が起きない。
 
 3. **ジョブのペイロードは ID だけ** [inferred]（db.md §1 原則 6）: 本文など大きなデータは
@@ -858,6 +858,13 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 ---
 
 ## §5 pg-boss の設定 [assumed]
+
+pg-boss は `package.json` の `dependencies` に固定の版 `10.1.6`（範囲の記号なし）で置き、`package-lock.json` の
+`node_modules/pg-boss` も同じ版にする（ADR-0106 の D1）[assumed]。版は `environment.md` §5.1 の Node.js と
+PostgreSQL の主版で動き、内部で使う `pg` が `package.json` の `pg`（8 系）とそろうものを選ぶ [assumed]。
+web がジョブを積み、worker が取り出して動かすので、`devDependencies` ではなく `dependencies` に置く [assumed]。
+キューの表は pg-boss が作って管理する（`db.md` の pg-boss の節）。積む口とテストの DB の用意は YGO-081、
+worker が取り出して動かすことは YGO-084。
 
 worker が 2 台あっても実行は 1 回分になる。`singletonKey` と DB の条件による。
 
