@@ -143,14 +143,14 @@ M1 の TC が依存する M0 の土台は、次の `M: M1` のチケットが作
 | YGO-103 | `addresses`・`tenancies` の 2 表 | TC-005 | YGO-076 |
 | YGO-077 | 残りの 6 表と `tenancies.resident_id` の外部キー | TC-016・TC-018・TC-020・TC-023 など | YGO-103 |
 | YGO-080 | 差し替えられる時計 | TC-016・TC-017 | YGO-103 |
-| YGO-082 | 環境変数の読み込みと `MAIL_ADAPTER` の選択 | TC-020 | YGO-103 |
+| YGO-082 | 環境変数の読み込みと `MAIL_ADAPTER` の選択 | TC-020 | YGO-062・YGO-078 |
 | YGO-086 | pg-boss を固定の版で依存に足し、ロックファイルを直す | TC-017・TC-019 | YGO-103 |
 | YGO-081 | `jobs` のキューに積む口 | TC-017・TC-019 | YGO-086 |
-| YGO-083 | モックのメールのアダプタ | TC-020 | YGO-082 |
-| YGO-085 | KeyProvider の偽の鍵 | TC-018・TC-019・TC-020・TC-023・TC-001 | YGO-082 |
+| YGO-083 | モックのメールのアダプタ | TC-020 | YGO-103・YGO-082 |
+| YGO-085 | KeyProvider の偽の鍵 | TC-018・TC-019・TC-020・TC-023・TC-001 | YGO-103・YGO-082 |
 | YGO-084 | worker のジョブの実行 | TC-017・TC-020 | YGO-080・YGO-081・YGO-083・YGO-085 |
 
-依存の順: YGO-062 → YGO-075 と YGO-078（並んで進む）→ YGO-076 → YGO-103 → YGO-077、YGO-103 → YGO-080・YGO-082・YGO-086 → YGO-081・YGO-083・YGO-085 → YGO-084。M1 の FR のチケットが前に要る土台のチケットは、下の「M1 の FR のチケット」の表のとおり（YGO-084 を待たない FR のチケットもある）。YGO-103 より後のどのチケットの実装も YGO-062 と YGO-078 の両方の done を待つ。
+依存の順: YGO-062 → YGO-075 と YGO-078（並んで進む）→ YGO-076 → YGO-103 → YGO-077、YGO-103 → YGO-080・YGO-086、YGO-062・YGO-078 → YGO-082（DB を使わないので YGO-103 を待たない）、YGO-080・YGO-082・YGO-086 → YGO-081・YGO-083・YGO-085 → YGO-084（YGO-083・YGO-085 は YGO-082 と YGO-103 の両方を待つ）。M1 の FR のチケットが前に要る土台のチケットは、下の「M1 の FR のチケット」の表のとおり（YGO-084 を待たない FR のチケットもある）。YGO-103 より後のどのチケットの実装も YGO-062 と YGO-078 の両方の done を待つ。
 M0 のうち M1 の TC が使わない残り（`scripts/dev-db.sh`・`APP_ENV` の起動の検査・`CLOCK_OFFSET`・ローカルの SMTP・web の入口と開発の起動のコマンドなど）は、M1 のチケットにせず、使う TC のチケットを切るときに扱う `[assumed]`。
 
 ### M1 の FR のチケット
