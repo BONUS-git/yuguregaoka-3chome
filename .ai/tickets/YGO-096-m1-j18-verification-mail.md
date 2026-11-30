@@ -14,7 +14,7 @@ TC-020 は「モックのメールのアダプタが受けたリンクのトー�
   - YGO-082（環境変数の読み込みと `MAIL_ADAPTER`）・YGO-083（モックのメールのアダプタ）・YGO-084（worker のジョブの実行）・YGO-085（KeyProvider の偽の鍵。復号）
   - YGO-094（範囲の 4。J18 を積む）
 - 待つもの:
-  - YGO-078（`package.json` とロックファイル）。YGO-078 は YGO-088（実装のジョブで `node`・`npm` を動かす権限）を待つ。
+  - YGO-078（`package.json` とロックファイル）。
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。CI が緑になるのはそのあと。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
 
 ## 範囲

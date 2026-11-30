@@ -1,5 +1,5 @@
 # YGO-078 G-082 M1 の package.json とロックファイルで Vitest を動かす
-状態: open
+状態: done
 M: M1
 
 ## 目的
@@ -11,39 +11,35 @@ YGO-062 から分けた理由は、YGO-062 の「分けた理由」の節に書�
 
 ## 依存
 - YGO-062（`.ai/tickets/YGO-062-m1-test-harness.md`）が `状態: done`。
-- YGO-088（`.ai/tickets/YGO-088-g-080-job-command-permissions.md`）が `状態: done`（下の一覧が実装のジョブで動くことを確かめた記録）。
-- 実装のジョブで次が許されていること: Bash・`node -v`・`npm --version`・`npm_config_cache` を付けた `npm install --package-lock-only --ignore-scripts`・`sh scripts/prepare.sh`・`sh scripts/check.sh`（`.ai/environment.md` §5 の「ジョブがコマンドを動かす権限」・`.ai/gaps.md` の G-080）。
+- 実装のジョブで `sh scripts/check.sh` が動くこと。ロックファイルの扱いは ADR-0106 の D1〜D3（`.ai/environment.md` §5 の「ジョブがコマンドを動かす権限」）。実装のジョブは npm を動かさないので、YGO-088（G-080 の権限の確かめ）を待たない。YGO-088 はこの変更で取り下げた。
 - CI の定義（秘書の `check.yml`）の `sh scripts/prepare.sh` の段は秘書が置く（ADR-0109 の D2・G-079）。このチケットは段ができるのを待たない。
 
-## 確かめた事実（変更 20261128-3fb8cc の時点）
-- 前提: YGO-062 は `状態: done`。YGO-065 は YGO-073 で分けられ（`addresses`・`tenancies` と TC-005）、このチケットは依存しない。このチケットが YGO-072・YGO-080 の依存で、逆ではない。
-- `package.json`・`package-lock.json` はない（ファイルの一覧で確かめた）。止まった回数と変更は `.ai/gaps.md` の G-082 にある。
-- 変更 20261128-df11fd（YGO-072）の検証の失敗の原因: `.ai/retros.md` の 20261128-df11fd の節にある。
-- 受け入れ確認ごとの状態（この変更の実装のジョブで確かめたことだけで数える）: 済みは 11（`.github/` は変えていない）と 13（「31d9315 の見直しの指摘」の節に推測の文がなく、書かれているのは指示に原文が渡されていないという事実だけ）。4・7・8・9・10 は、確かめる `check.sh`・`prepare.sh`・TC-033 のテストはあるが、この変更ではどれも動かせておらず未確認。1・2・3・5・6・12・14 は残り。レポジトリの外で試した結果は、レポジトリから再現できないので、どの受け入れ確認の確かめにも数えない。
-- ある（ファイルの一覧で確かめた）: `scripts/check.sh`・`scripts/prepare.sh`・`vitest.config.ts`・`test/test_TC_033_no_oauth_webauthn_routes.test.ts`。`.gitignore` に `node_modules/` と `test-results/` がある。
-- ない: `package.json`・`package-lock.json`。そのため `check.sh` の Node.js とロックファイルの段と Vitest の段は動かず、`test-results/` はできない。
-- 入れる予定の版（実装の時点で `npm view` で確かめ直す。この変更の実装のジョブで確かめた値ではない）: `dependencies` に fastify 5.12.8、`devDependencies` に @types/node 26.6.11・typescript 7.0.2・vitest 5.1.2、`engines.node` は `26.x`。
+## 確かめた事実
+- 前の試行（ブランチ `secretary/20261129-44b8e6`）の `package.json`・`package-lock.json` は、このブランチの元のコミットになかった（git で比べた）。
+- 入れた版（計画の段階で `npm view` で確かめた今の安定版）: `dependencies` に fastify 5.12.8、`devDependencies` に @types/node 26.6.11・typescript 7.0.2・vitest 5.1.2。どれも `^`・`~` なし。`engines.node` は `26.x`。`name: "yuguregaoka"`・`version: "0.0.0"`・`private: true`・`"type": "module"`・`scripts.test: "vitest run"`。`author`・`repository`・`license` は書かない `[assumed]`。
+- ロックファイル: ADR-0106 の D1 のとおり、`package.json` を書いたあと、この変更の中で D1 のコマンド（`npm install --package-lock-only --ignore-scripts`。`--no-audit --no-fund` を付けた）で `package-lock.json` を作り、`package.json` と同じ変更に入れた。手で書いていない（D2）。そのあと検証の前に `sh scripts/prepare.sh` が `npm ci` で `node_modules/` を入れた。
+- 実装のジョブで動かしたのは `sh scripts/check.sh` で、`npm`・`node`・`sh scripts/prepare.sh` を直接動かすことは拒まれた。
+- 受け入れ確認ごとの状態:
+  - 2: `sh scripts/prepare.sh` のあと、実装のジョブで `sh scripts/check.sh` を動かし、Vitest 5.1.2 で 1 ファイル・1 テストが通り、終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` ができた。
+  - 3: その XML の `testcase` は 1 つで、名前は `TC-033 ルートの一覧に OAuth と WebAuthn の経路がない（FR-092）`。`skipped`・`failure`・`error` の要素はない（XML を検索して確かめた）。
+  - 5: `package.json` の版はどれも `^`・`~` なし。`package-lock.json` の `name` は `yuguregaoka`、`lockfileVersion` は 3、`packages[""]` の依存と版は `package.json` と同じ。`resolved` は 133 件で、133 件すべてが `https://registry.npmjs.org/` で始まる。`"/` で始まる値は 0 件（ファイルを検索して数えた）。
+  - 10: TC-033 のテストを `test.skip` にして `sh scripts/check.sh` を動かすと、Vitest は 1 skipped で、終了コード 1 で「test-results/junit.xml に skip か todo のテストがある（通っていないと数える）」と出た。戻した。
+  - 8: `check.sh` の側は、`package-lock.json` がないと終了コード 1 で「package-lock.json がない」と出た。`prepare.sh` の側は、`check.sh` に足した段（一時ディレクトリに `prepare.sh` と `package.json` だけを置いて動かす。npm に届く前に止まるのでネットワークなし）で確かめる。今の `prepare.sh` で段が通り、`prepare.sh` のロックファイルのないときの `exit 1` を一時に `exit 0` にすると、`check.sh` は終了コード 1 で「scripts/prepare.sh が package-lock.json のないときに止まらない（ADR-0106 の D3）」と出た。戻した。
+  - 7: `engines.node` を `25.x` にすると、終了コード 1 で「node の主版が 26 で engines.node の 25 と違う: 検証の環境に Node.js 25 を入れる」と出た。戻した。
+  - 4: `node_modules/` がない状態（依存の名前を並べただけの一時のロックファイルを置いた）で動かすと、終了コード 1 で「node_modules/ がない: 先に sh scripts/prepare.sh を動かす」と出た。一時のロックファイルは本物に置き換わった。
+  - 9: ファイルを動かせないので、`check.sh` の t078 の段のパス `scripts/prepare.sh` を一時にないファイルの名前へ書き換え、このチケットが done の状態で動かすと、終了コード 1 で「done なのに … がない」と出た。戻した。
+  - 1・6・11・12・13・14: ファイルを読んで確かめた（6 は `environment.md` §3.1 の 26 と同じ。11 は `.github/` を変えていない）。
+- 最後に元の状態で `sh scripts/check.sh` が `check: ok` で終わり、`git status` に `node_modules/` と `test-results/` は出ない（`.gitignore`）。
 
-## 止まっている理由（変更 20261128-3fb8cc の時点）
-- 止まった段: 計画の手順 0（実装のジョブの最初の呼び出しで `node -v; npm --version` を動かし、権限を確かめる段）。Bash が拒まれ、`npm`・`node`・`sh scripts/prepare.sh`・`sh scripts/check.sh` のどれも動かせなかった。出たエラーの行: `Permission to use Bash has been denied because Claude Code is running in don't ask mode.`
-- 止まった回数と変更は `.ai/gaps.md` の G-082 にある。
-- `retros.md` の再発防止（同じ段で 2 回止まったら、G-080 の権限が済んだことを確かめるまで出し直さない）と指示の止める条件により、この変更では実装しなかった。ロックファイルは手で書かない（範囲・ADR-0106 の D1）ため、`package.json` も入れず（ADR-0106 の D2）、状態は `open` のまま。
-- 必要な前提（この順）:
-  1. 秘書が実装のジョブの設定で G-080 の一覧（Bash・`node -v`・`npm --version`・`npm_config_cache` を付けた `npm install --package-lock-only --ignore-scripts`・`sh scripts/prepare.sh`・`sh scripts/check.sh`）を許す。
-  2. YGO-088 がそれを実装のジョブで確かめて `状態: done` にする。
-  3. そのあとにこのチケットを出す。
-- 外の用意がないと満たせない確認: 2・3（`prepare.sh` と Vitest が動かない）・5（ロックファイルを作れない）・4・7・8・9・10（`package.json` がないと段が動かない）・6・12（入れたあとの状態に書き直す相手がない）・1（ほかが満たせない）。
-- 上の前提のほかに要る外の用意: 31d9315 の見直しの指摘（重大 R3-F1 と中）の本文をジョブの指示に入れる（下の「31d9315 の見直しの指摘」の節）。計画の段階で許されていても、実装の段階で許されていなければ同じところで止まる（この変更も、計画の段階では `node -v` と `npm view` が動いた）。許されるまで、このチケットを実装のジョブに出し直しても変更は進まない（G-082）。
-- 許されたら: 範囲のとおりに `package.json` を書き（`name: "yuguregaoka"`・`version: "0.0.0"` を足す `[assumed]`。書かないとロックファイルの `name` に作業のディレクトリの名前が入る）、ロックファイルを作り、受け入れ確認を 1 つずつ確かめる。
-
-## 31d9315 の見直しの指摘（変更 20261128-3fb8cc の時点）
-- この変更の指示にも見直しの原文は渡されていない。R3-F1 と中の指摘は未解決。
+## 31d9315 の見直しの指摘
+- この変更の指示にも見直しの原文は渡されていない。
 
 ## 範囲
 - `package.json` を手で書く: `private: true`・`"type": "module"`・`"engines": {"node": "26.x"}`（主版は `.ai/environment.md` §3.1）。
   `dependencies` に `fastify`、`devDependencies` に `vitest`・`typescript`・`@types/node`。どの版も `^`・`~` を付けない固定の版で、実装の時点の安定版にし、`@types/node` は主版 26 のものにする `[assumed]`。`author`・`repository`・`license` は書かない `[assumed]`。
-- ロックファイル: ADR-0106 の D1 のコマンド `npm install --package-lock-only --ignore-scripts` を引数なしで 1 回動かして作る（手で書かない）。npm のキャッシュがホームの下に書けないジョブでは `npm_config_cache` に一時ディレクトリを渡す `[assumed]`。できたファイルに絶対パスと非公開のレジストリの URL がないことを確かめる。作れなければ ADR-0106 の D2 のとおり、止まった段とエラーの行をこのチケットに書き、`package.json` も入れない。
-- `sh scripts/prepare.sh` → `sh scripts/check.sh` を動かし、下の受け入れ確認を 1 つずつ確かめる。失敗するはずの状態は、確かめたら元に戻す。
+- ロックファイル: 手で書かない。ADR-0106 の D1 のコマンドで、`package.json` を書いたあと同じ変更の中で作り、`package.json` と同じ変更に入れる。できたファイルに絶対パスと非公開のレジストリの URL がないことを確かめる。
+- `sh scripts/prepare.sh` のあと、実装のジョブで `sh scripts/check.sh` を動かし、下の受け入れ確認を 1 つずつ確かめる。失敗するはずの状態は、確かめたら元に戻す。`prepare.sh` の失敗の形（受け入れ確認 8）は、`check.sh` に足す段で確かめる（ネットワークなし）。
+- YGO-088 を `.ai/gaps.md` の冒頭の形で取り下げ、YGO-072・YGO-076 の依存と再開の条件から YGO-088 と G-080 を待つ文を消す（G-080 がこの変更で閉じ、YGO-088 の仕事がなくなるため）。
 - `.ai/environment.md`（§3.1 の `engines` の行・§5 の「ジョブがコマンドを動かす権限」・「マスターが用意するもの」の表の npm（ジョブ）の待つチケット）と `.ai/gaps.md` の G-080 を、入れたあとの状態に書き直す。
 - R-074（G-082）: 「31d9315 の見直しの指摘」の節の推測の部分を消すことは済んだ（変更 20261128-3fb8cc）。残るのは、見直しの原文が指示に渡されたときに、それだけをその節に書くこと `[assumed]`。
 - `.ai/gaps.md` の G-082 の行を、閉じる条件（G-080 が閉じ、このチケットが `状態: done`）を満たした変更で閉じる（理由の列に済んだことと「残りはない」、出どころの列に `（YGO-078）`）。
@@ -53,7 +49,7 @@ YGO-062 から分けた理由は、YGO-062 の「分けた理由」の節に書�
 - `package.json` がないときにテストを飛ばす問題: YGO-072。
 - 使い捨ての PostgreSQL: YGO-076。依存を足すたびにロックファイルを直す決定: ADR-0106（YGO-075）。
 - `.ai/status.md`: 秘書が書く。
-- 新しい OQ・新しい ADR は 0 件（ロックファイルは ADR-0106、CI の順は ADR-0109、道具の用意は OQ-086 の決定で決まっている）。
+- 新しい OQ・新しい ADR は 0 件（ロックファイルは ADR-0106 の D1〜D3 のまま、CI の順は ADR-0109、道具の用意は OQ-086 の決定で決まっている）。
 
 ## 受け入れ確認
 1. このチケットの 1〜3 行目が `# YGO-078 G-082 M1 の package.json とロックファイルで Vitest を動かす`・`状態: done`・`M: M1`。

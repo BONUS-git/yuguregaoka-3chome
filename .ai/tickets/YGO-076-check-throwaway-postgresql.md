@@ -56,13 +56,13 @@ YGO-073 で YGO-065 から分けた 2 枚目（道具の追加）。範囲は `c
 
 ## 確かめた事実（変更 20261129-b83ed6 の時点）
 - 範囲はまだ済んでいない: `scripts/check.sh` に使い捨ての PostgreSQL の段（`initdb`・`pg_ctl`・`listen_addresses=''`）とひな型の DB の段がない。`test/setup.ts` がなく、`vitest.config.ts` に `setupFiles` がない。
-- 依存: YGO-062・YGO-075 は `状態: done`。YGO-078 は `状態: open` で、`package.json`・`package-lock.json` はない（ファイルの一覧で確かめた）。YGO-078 を止めている G-080 を確かめる YGO-088 も `状態: open`（`.ai/gaps.md` の G-080・G-082）。
+- 依存: YGO-062・YGO-075・YGO-078 は `状態: done`。`package.json`・`package-lock.json` は YGO-078 で入り、`sh scripts/check.sh` から Vitest が動く（`.ai/gaps.md` の G-080・G-082 は閉じた）。
 - 受け入れ確認ごとの状態: 済みは 11（`scripts/` に `ADR-0103` がない）と 8（`scripts/check.sh` に `npm ci`・`npm install`・`curl`・`wget` がない。この変更では check.sh を変えていない）。2・7・9・12 は `package.json` と Vitest がないと満たせない。3・4・5・6・10 は段を入れる変更で確かめる。1 は残り。
 - 計画の段階の道具の版（実装のジョブで確かめた値ではない）: `initdb --version` は主版 18。CI の環境の主版は、レポジトリにある記録では確かめられていない（依存の節の 2）。
 
 ## 止まっている理由と再開の条件
-- 止まった段: 依存の確かめ。YGO-078 が `状態: done` でなく `package.json` がないため、段・`test/setup.ts`・`pg` の依存を入れられない。ロックファイルは手で書かない（ADR-0106 の D1・D2）。段を `package.json` なしで動かす形にするのは範囲を変えるので、しない。
-- 再開の条件（この順）: G-080 が閉じる（YGO-088 が `状態: done`）→ YGO-078 が `状態: done` で `package.json`・`package-lock.json` がある → 依存の節の 2（CI と秘書のジョブの環境で `initdb`・`pg_ctl`・`psql` が主版 18 を返す）がそろう → このチケットを出す。
+- 止まった段: 依存の確かめ。変更 20261129-b83ed6 の時点では YGO-078 が `状態: done` でなく、段・`test/setup.ts`・`pg` の依存を入れられなかった。ロックファイルは手で書かない（ADR-0106 の D1・D2）。
+- 再開の条件（この順）: YGO-078 が `状態: done` で `package.json`・`package-lock.json` がある（満たした）→ 依存の節の 2（CI と秘書のジョブの環境で `initdb`・`pg_ctl`・`psql` が主版 18 を返す）がそろう → このチケットを出す。`pg`・`@types/pg` を足すときのロックファイルは、`.ai/environment.md` §5 の「ジョブがコマンドを動かす権限」の流れ（ADR-0106 の D1〜D3）で作る。
 - 再開のときの指示との食い違い: 変更 20261129-b83ed6 の指示は「この段を確かめるテストを足し、名前に TC-NNN を入れる」としたが、範囲は「このチケットはテストを足さない」で、`tests/test-plan.md` にこの段だけを確かめる TC はない。
   - 段がうまく動くこと（起きて、ひな型の DB に繋げること）を確かめるのは、DB に繋ぐ最初の TC の TC-005（YGO-103）が `check.sh` で通ることだけ。TC-033 は DB に触れない単体のテストなので、この段の根拠にしない（受け入れ確認 2 の TC-033 は、段を足しても既存のテストが通ったままであることだけを見る）。
   - 段の失敗の動き（道具がない・主版が合わない・`package.json` がなく `migrations/*.sql` がある）を確かめる TC は足さないと決める `[assumed]`。理由: `tests/test-plan.md` の TC は FR に対応させる形で、`check.sh` 自身の動きは FR ではない。Vitest のテストから `check.sh` を動かすと、`check.sh` の中で `check.sh` を入れ子に動かすことになる。
