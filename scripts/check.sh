@@ -173,6 +173,30 @@ if [ -e "$t078" ] && grep -qxF '状態: done' "$t078"; then
         [ -e "$f" ] || { echo "$t078 は done なのに $f がない" >&2; exit 1; }
     done
 fi
+# prepare.sh は package.json があり package-lock.json がないとき、ロックファイルを作らずに
+# 終了コード 1 で止まること（ADR-0106 の D3、YGO-078 の受け入れ確認 8）。一時ディレクトリに
+# prepare.sh と package.json だけを置いて動かす。npm に届く前に止まるので、ネットワークは使わない。
+if [ -e scripts/prepare.sh ]; then
+    ptmp=$(mktemp -d)
+    trap 'rm -rf "$ptmp"' EXIT INT TERM HUP
+    mkdir "$ptmp/scripts"
+    cp scripts/prepare.sh "$ptmp/scripts/prepare.sh"
+    printf '{"name":"example-no-lockfile","private":true}\n' > "$ptmp/package.json"
+    if sh "$ptmp/scripts/prepare.sh" > "$ptmp/out" 2>&1; then
+        echo "scripts/prepare.sh が package-lock.json のないときに止まらない（ADR-0106 の D3）" >&2
+        exit 1
+    fi
+    grep -qF 'package-lock.json がない' "$ptmp/out" || {
+        echo "scripts/prepare.sh がロックファイルのないときに「package-lock.json がない」を出さない" >&2
+        exit 1
+    }
+    [ ! -e "$ptmp/package-lock.json" ] || {
+        echo "scripts/prepare.sh がロックファイルを作った（ADR-0106 の D3）" >&2
+        exit 1
+    }
+    rm -rf "$ptmp"
+    trap - EXIT INT TERM HUP
+fi
 # YGO-072 を done にしたなら、package.json があること（reviews/0004 の R-067、受け入れ確認 3）。
 t072=.ai/tickets/YGO-072-r-067-check-fails-tests-without-package-json.md
 if [ -e "$t072" ] && grep -qxF '状態: done' "$t072"; then

@@ -9,7 +9,7 @@ M: M1
 
 ## 依存
 - 前提: YGO-078（`.ai/tickets/YGO-078-m1-package-json-lockfile-vitest.md`。`package.json` とロックファイル。YGO-062 から分けた）が `状態: done`、または同じ変更で `package.json` を入れること。どちらも満たさない間は、このチケットの指示を出さない `[assumed]`。
-- 順: YGO-088（G-080。実装のジョブで許すコマンドの一覧が動くのを確かめる）→ YGO-078 → このチケット。YGO-078 は YGO-088 のあとに出し、このチケットは、前提の行のとおり YGO-078 が `状態: done` になってから（または同じ変更で `package.json` を入れる形で）出す。
+- 順: YGO-078 → このチケット。YGO-078 は `状態: done`（`package.json`・`package-lock.json` がある）で、前提は満たしている。
 - 理由: この段を入れると、`package.json` がない間は、それ以降のすべての変更で `check.sh` が失敗する。
 
 ## 範囲
@@ -56,6 +56,7 @@ M: M1
   - G-083 でまとめる段（受け入れ確認 4）も `package.json`・`package-lock.json` があることを求めるので、同じ理由で今は失敗する。
   - 受け入れ確認 3（`package.json` がある）は YGO-078 の範囲で、`done` にすると 177〜180 行目の段も失敗にする。そのため `状態: open` のままにする。
 - 再開の条件: 依存の節の前提と同じ（YGO-078 が `状態: done`、または同じ変更で `package.json` を入れる）。
+- 今は YGO-078 が done で、再開の条件を満たした。
 - 再開のときの作り方 `[assumed]`:
   1. 判定: `scripts/check.sh` の 1 の段の前に、`test/` の下に `*.test.ts` が 1 つ以上あるか `src/` があり、`package.json` がないとき、`package.json がないためテストを動かせない（YGO-078）` と出して `exit 1` する段を足す。注記に `YGO-072` と `R-067` を書く。テストもコードもないときは、今の扱いのまま（この段では止めない）。
   2. テスト: `test/sh/test_TC_NNN_check_requires_package_json.sh`。TC の番号は、再開のときに `.ai/tests/test-plan.md` に TC を足して決める。`mktemp -d` で作った一時ディレクトリに `check.sh` を写して子のプロセスで動かし、3 つの組み合わせを確かめる: テストがあり `package.json` がない（0 以外）／`src/` があり `package.json` がない（0 以外）／どちらもない（この段では止まらない）。
