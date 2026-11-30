@@ -1,6 +1,6 @@
 # テスト項目書（M1）
 
-- 対象: `.ai/roadmap.md` §4 の `- M1:` の行の FR 18 件（FR-001, FR-002, FR-003, FR-007, FR-008, FR-009, FR-010, FR-091, FR-092, FR-094, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127）。
+- 対象: `.ai/roadmap.md` §4 の `- M1:` の行の FR 18 件（FR-001, FR-002, FR-003, FR-007, FR-008, FR-009, FR-010, FR-091, FR-092, FR-094, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127）と、`scripts/check.sh` の振る舞い（NFR-063。シェルのテストで確かめ、結果は `test-results/sh/`）。
 - 根拠: `.ai/requirements.md`、`.ai/api.md` §5・§7 の F-01・F-02・F-19、`.ai/db.md` §2、`.ai/async.md` の J14・J18・§7、`.ai/security.md` §3・§4.2、各 ADR、M1 の図（`.ai/diagrams/m1-*.md`）。
 - roadmap §4 の受け入れ条件 A-xx にかかわる TC は、確かめることの末尾に括弧で番号を書く。
 
@@ -8,7 +8,7 @@
 
 - テストの名前に TC-NNN を入れる。Vitest の `test` / `it` の名前の頭に `TC-001 …` と書く。関数やファイルの名前にするときは `test_TC_001_…` の形にする `[assumed]`。
 - `skip`・`todo` のテストは通っていないと数える。`check.sh` は JUnit XML に `skipped` があると失敗し、名前に TC-NNN のないテストも失敗にする（YGO-062）。
-- テストの結果は JUnit XML で `test-results/junit.xml` に書く（`vitest.config.ts`。`test-results/` はコミットしない）。
+- テストの結果は JUnit XML で `test-results/junit.xml` に書く（`vitest.config.ts`。`test-results/` はコミットしない）。シェルのテスト（`test/sh/test_TC_NNN_….sh`）は `test-results/sh/<名前>.xml` に書き、testcase の名前の頭に `TC-NNN` を入れる。`check.sh` は、XML がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗にする（YGO-072）。
 - M1 の FR を確かめるテストは、どれもこの表の TC を持つ。1 つの TC を複数のテストに分けるときは、どのテストにも同じ ID を入れる。
 - ID は `TC-` と 3 桁で、使い回さない。FR を足したら表の末尾に続きの番号で足す。
 - どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備で、外への接続を失敗させる。
@@ -25,6 +25,7 @@
 | API | Fastify の `inject` で経路を呼ぶ（DB あり） |
 | ジョブ | worker のジョブ J14・J18 を、差し替えた時計で動かす |
 | 部品 | C1 の画面の部品。Vitest と Testing Library で、`fetch` は差し替える |
+| シェル | `check.sh` そのものの振る舞い。`test/sh/test_TC_*.sh` が一時ディレクトリに木を作り、写した `check.sh` を子のプロセスで動かす |
 
 ## 表
 
@@ -95,6 +96,7 @@
 | TC-063 | FR-127 | API | 登録の誕生日: なし・`13-01`・`02-30`・`04-31`・`4-1`・`""`・`401` は 400。`02-29` と `12-31` は 201（A-18） |
 | TC-064 | FR-127 | API | `birthday` を返すのは `GET /me` だけ（本人の住所のプロフィールにも出ない）。目印の誕生日 `11-23` `[assumed]` が、ほかの応答・ログ・メールに出ない |
 | TC-065 | FR-127 | 部品 | 登録の画面に誕生日の注意書きと「年齢と誕生日はあとから変えられません」が出る |
+| TC-066 | NFR-063 | シェル | `scripts/check.sh` は、`test/` に `*.test.ts` があり `package.json` がないとき、`src/` があり `package.json` がないときに、「package.json がないためテストを動かせない」を出して 0 以外で終わる。どちらもないときは、その段で止まらない（YGO-072、R-067） |
 
 ## M1 の外の TC
 
