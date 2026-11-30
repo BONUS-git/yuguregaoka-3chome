@@ -11,7 +11,7 @@
 - テストの結果は JUnit XML で `test-results/junit.xml` に書く（`vitest.config.ts`。`test-results/` はコミットしない）。シェルのテスト（`test/sh/test_TC_NNN_….sh`）は `test-results/sh/<名前>.xml` に書き、testcase の名前の頭に `TC-NNN` を入れる。`check.sh` は、XML がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗にする（YGO-072）。
 - M1 の FR を確かめるテストは、どれもこの表の TC を持つ。1 つの TC を複数のテストに分けるときは、どのテストにも同じ ID を入れる。
 - ID は `TC-` と 3 桁で、使い回さない。FR を足したら表の末尾に続きの番号で足す。
-- どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備で、外への接続を失敗させる。
+- どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備（`test/setup.ts`）で、外への接続を失敗させる。
 - メールは ADR-0033 のモックのアダプタで確かめる（外の SMTP には送らない）。
 - 偽の値は `.ai/environment.md` §4.2 のとおり: メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、存在しない住所は `夕暮ヶ丘三丁目 99-1`、鍵は `EXAMPLE_KEY_DO_NOT_USE`、漏れを探す目印の文字列は `EXAMPLE_MARKER_DO_NOT_USE` `[assumed]`。
 - TC-033 のテストは YGO-062 が土台の例として書く。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
@@ -97,6 +97,7 @@
 | TC-064 | FR-127 | API | `birthday` を返すのは `GET /me` だけ（本人の住所のプロフィールにも出ない）。目印の誕生日 `11-23` `[assumed]` が、ほかの応答・ログ・メールに出ない |
 | TC-065 | FR-127 | 部品 | 登録の画面に誕生日の注意書きと「年齢と誕生日はあとから変えられません」が出る |
 | TC-066 | NFR-063 | シェル | `scripts/check.sh` は、`test/` に `*.test.ts` があり `package.json` がないとき、`src/` があり `package.json` がないときに、「package.json がないためテストを動かせない」を出して 0 以外で終わる。どちらもないときは、その段で止まらない（YGO-072、R-067） |
+| TC-067 | NFR-063 | シェル | `scripts/check.sh` は、`migrations/*.sql` があり `package.json` がないとき、`initdb` がないとき、`initdb` の主版が `.ai/environment.md` §3.1 の PostgreSQL の行の主版（18）と違うときに、理由を出して 0 以外で終わる。`initdb`・`pg_ctl`・`psql` の主版がどれも 18 なら、道具と主版の段で止まらない（YGO-076） |
 
 ## M1 の外の TC
 
