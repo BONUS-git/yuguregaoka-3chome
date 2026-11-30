@@ -13,15 +13,6 @@ YGO-073 で YGO-065 から分けた 4 枚目（機能の実装）。範囲はこ
   - YGO-103 が `状態: done` であること。`migrations/0001_addresses_tenancies.sql` があり、`tenancies.resident_id` が外部キーのない `uuid NULL` で作られていること、TC-005 のテストが `tenancies` の行を `resident_id` NULL で入れること（外部キーを足しても TC-005 を直さずに通る）を前提にする。
   - YGO-076 が `状態: done` であること（`check.sh` がひな型の DB にマイグレーションを当てる）。
 
-## YGO-103 の前提（未充足のため止めている）
-- YGO-103 は `状態: open` で、`migrations/0001_addresses_tenancies.sql` も `tenancies` の表もない（`migrations/` のディレクトリがない）。
-- そのため次の 3 つが満たせない。
-  1. 範囲の `ALTER TABLE tenancies ADD ... FOREIGN KEY (resident_id) REFERENCES residents` は、`tenancies` がないため `check.sh` の `psql -v ON_ERROR_STOP=1 --single-transaction` で失敗する。
-  2. 受け入れ確認 2 は `check.sh` が `0001` と `0002` の 2 つを当てることを求めるが、`0001` は YGO-103 が作る。
-  3. 受け入れ確認 3 は TC-005 の passed を求めるが、TC-005 のテストは YGO-103 が作る。
-- 6 表だけを先に作り外部キーを後に回す分け方はとらない。とると YGO-103 の範囲（`tenancies.resident_id` を外部キーのない `uuid NULL` で作り、外部キーはこのチケットで足す）と食い違い、依存の順（YGO-076 → YGO-103 → YGO-077）を変えることになる。
-- 再開の条件: YGO-103 が `状態: done` になり、`migrations/0001_addresses_tenancies.sql` と TC-005 のテストが develop に入ったら、範囲のとおりに `migrations/0002_residents_auth.sql` を足す。
-
 ## 範囲
 - **マイグレーション** `migrations/0002_residents_auth.sql`: 6 表 `residents`・`credentials`・`sessions`・`auth_tokens`・`staff_roles`・`rate_limit_buckets` を、`.ai/db.md` §2 の列・一意・外部キー・CHECK・索引のとおりに作る。
   - CHECK: `residents` の年齢・誕生日の月・日と月日の組み合わせ、`credentials` の TOTP の列の組み、`auth_tokens` の `purpose` と対の列、`staff_roles` の `role` など、db.md §2 のこの 6 表に書かれたものすべて。

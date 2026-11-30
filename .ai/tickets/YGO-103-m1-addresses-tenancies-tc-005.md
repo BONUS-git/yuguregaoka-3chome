@@ -1,5 +1,5 @@
 # YGO-103 M1 の addresses・tenancies の 2 表と TC-005
-状態: open
+状態: done
 M: M1
 種類: 持ち越しの整理
 
