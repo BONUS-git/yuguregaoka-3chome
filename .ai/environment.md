@@ -347,6 +347,11 @@ infra/
 
 - 各プロセスは、自分の列にある変数だけを読む。どちらのプロセスも、自分の列にない秘密が設定されていたら起動に失敗する [assumed]。
   web は `LLM_API_KEY`・`VAPID_PRIVATE_KEY`・`NEWS_SOURCE_CREDENTIALS`・`MAIL_SERVICE_CREDENTIALS` で（A-07 を設定の側でも守る）、worker は `SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING` で失敗する。
+- 読み込みは `src/config.ts`（web は `loadWebConfig`、worker は `loadWorkerConfig`）。表の自分の列の名前だけを 1 つずつ読み、型のある設定の値にする。テストは env のオブジェクトを渡し、環境変数を書き換えない。
+- 必須・既定・任意の区分と値の形 [assumed]: 両方の必須は `APP_ENV`・`DATABASE_URL`・`LETTER_KEYRING`・`LETTER_KEY_CURRENT_VERSION`・`EMAIL_KEYRING`・`EMAIL_KEY_CURRENT_VERSION`。
+  web だけの必須は `SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING`・`EMAIL_HMAC_KEY_CURRENT_VERSION`、worker だけの必須は `PUBLIC_BASE_URL`（`http`・`https` の URL）。
+  既定は `MAIL_ADAPTER=mock`・`LOG_LEVEL=info`（`fatal`・`error`・`warn`・`info`・`debug`・`trace`）。ほかは任意。`APP_ENV` は §2 の 4 値、版の番号は 1 以上の整数、`CLOCK_OFFSET` は整数の秒、`SMTP_PORT` は 1〜65535、`PUSH_ALLOWED_HOSTS` はカンマで分けた一覧。空文字は設定なしと同じ。
+- 必須の変数がない・値が決まった形の外なら、変数の名前と受け付ける値を出して起動に失敗する（問題をすべて集めて 1 回で出す）。秘密の値はエラーに出さない。
 - 運用者の CLI（§6.1）は、作業ごとに要る秘密だけを、その作業の間だけ読む（`security.md` §6.1 の注記）。ふだんの CLI（ロールの付与・商店のアカウントを作る）は worker と同じ秘密で動き、HMAC の鍵の入れ替え（§8.3）のときだけ HMAC の鍵を読む。
 - 手紙に当てる成人向けの言葉の一覧（`security.md` §6.1）の置き場は OQ-065 で決める。ここには足さない。
 

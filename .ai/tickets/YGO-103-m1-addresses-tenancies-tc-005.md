@@ -41,7 +41,7 @@ YGO-065 の範囲のうち、YGO-073（`reviews/0004-phase-evaluation-2026-11-27
 - YGO-073 で分けたほかの項目: YGO-075（ADR-0106）・YGO-076（使い捨ての PostgreSQL・ドライバ・`test/setup.ts`）・YGO-077（残りの 6 表と `tenancies.resident_id` の外部キー）で。
 - 型の検査と lint（`.ai/environment.md` §4.1 の 3）: M1 の TC はどれも型の検査と lint の結果を確かめないため、M1 のチケットにせず、§4.1 の 3 として残す `[assumed]`（YGO-062・YGO-076 と同じ）。
 - 経路・登録のトランザクション・409 の応答（TC-006 ほか）: 時計とメールのアダプタが要るため、M1 の FR のチケット（`roadmap.md` §4「M1 の FR のチケット」。登録の経路とトランザクションは YGO-090、TC-006 は YGO-090 のあとに FR-003 のチケットとして切る）で。
-- `roadmap.md` §4 の M0 の行の残りのうち M1 の TC が使う部品: YGO-080（差し替えられる時計）・YGO-086（pg-boss の依存）・YGO-081（`jobs` のキューに積む口）・YGO-082（環境変数の読み込みと `MAIL_ADAPTER` の選択）・YGO-083（モックのメールのアダプタ）・YGO-084（worker のジョブの実行）・YGO-085（KeyProvider の偽の鍵）。どれもこのチケットのあとに並べる。
+- `roadmap.md` §4 の M0 の行の残りのうち M1 の TC が使う部品: YGO-080（差し替えられる時計）・YGO-086（pg-boss の依存）・YGO-081（`jobs` のキューに積む口）・YGO-082（環境変数の読み込みと `MAIL_ADAPTER` の選択）・YGO-083（モックのメールのアダプタ）・YGO-084（worker のジョブの実行）・YGO-085（KeyProvider の偽の鍵）。YGO-082 のほかは、このチケットのあとに並べる（YGO-082 は DB を使わないので待たない）。
 - `scripts/dev-db.sh`（開発の DB の台本。`check.sh` は使い捨ての PostgreSQL を使い、TC はこの台本を使わない）と `APP_ENV` の起動の検査（M1 の TC はどれも確かめない）: M1 の TC が使わないため M1 のチケットにせず、使う TC のチケットを切るときに扱う `[assumed]`。
 - 「住民・住所」より後の表（手紙・配達回・新聞など）: 使う M のチケットで足す。
 - CI の workflow（`.github/`）・`.ai/status.md`: ジョブは書かない（CLAUDE.md）。
