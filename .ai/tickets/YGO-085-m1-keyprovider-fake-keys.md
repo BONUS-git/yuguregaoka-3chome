@@ -11,7 +11,6 @@ M: M1
 - YGO-062（M1 のテストの土台）と YGO-078（`package.json` とロックファイル）の両方が `状態: done` であること。
 - YGO-103 のあとに並べる。依存の順: YGO-062 → YGO-075 と YGO-078（並んで進む）→ YGO-076 → YGO-103 → **YGO-085（このチケット）**。YGO-103 が `状態: done` であること。
 - 部品どうしの順: YGO-080・YGO-082・YGO-086 → YGO-081・YGO-083・YGO-085 → YGO-084。このチケットは YGO-082（環境変数の読み込み）の `状態: done` を待つ。YGO-084 がこのチケットを待つ（J18 が `EMAIL_KEYRING` で復号するため）。
-- 待っている前提: YGO-103（`addresses`・`tenancies` の 2 表と TC-005）の 2 行目が `状態: open`。YGO-103 が `状態: done` になるまで、このチケットは実装しない（受け入れ確認 2）。ほかの前提（YGO-062・YGO-078・YGO-082）は `状態: done`。
 
 ## 範囲
 - KeyProvider（C9、ADR-0006・ADR-0021）の偽の鍵のアダプタ（`src/adapters/keys/` など）`[assumed]`: 鍵の変数の文字列 `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` の SHA-256 から、版ごとの 32 バイトの鍵を作る（`environment.md` §3.3）。
