@@ -2,7 +2,8 @@ import { afterEach, expect, test } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.js';
 import { FakeClock, jstDateOf, systemClock } from '../src/clock.js';
-import type { JobHandler } from '../src/job.js';
+import { MockMailAdapter } from '../src/adapters/mail/index.js';
+import type { JobDeps, JobHandler, JobMeta } from '../src/job.js';
 
 // TC-069（部品）: 差し替えられる時計（YGO-080）。DB もネットワークも使わない。
 // 時計を使う FR の TC（TC-016・TC-017）はここでは確かめない（YGO-092）。
@@ -87,9 +88,17 @@ test('TC-069 ジョブのハンドラは JobDeps で受け取った時計で時�
   const handler: JobHandler<{ label: string }> = async (payload, deps) => {
     seen.push(`${payload.label}@${deps.clock.now().toISOString()}`);
   };
-  await handler({ label: 'example-run' }, { clock });
+  // 時計のほかの依存はこのテストでは読まないので、形だけの値を渡す（DB を開かない）。
+  const deps = {
+    clock,
+    db: {} as JobDeps['db'],
+    mail: new MockMailAdapter(),
+    keys: {} as JobDeps['keys'],
+  } satisfies JobDeps;
+  const job: JobMeta = { id: 'example-job', name: 'example-run', retryCount: 0, retryLimit: 0 };
+  await handler({ label: 'example-run' }, deps, job);
   clock.advance(24 * HOUR + 1);
-  await handler({ label: 'example-run' }, { clock });
+  await handler({ label: 'example-run' }, deps, job);
   expect(seen).toEqual([
     'example-run@2026-11-30T00:00:00.000Z',
     'example-run@2026-12-01T00:00:00.001Z',
