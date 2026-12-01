@@ -14,7 +14,7 @@
 - どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備（`test/setup.ts`）で、外への接続を失敗させる。
 - メールは ADR-0033 のモックのアダプタで確かめる（外の SMTP には送らない）。
 - 偽の値は `.ai/environment.md` §4.2 のとおり: メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、存在しない住所は `夕暮ヶ丘三丁目 99-1`、鍵は `EXAMPLE_KEY_DO_NOT_USE`、漏れを探す目印の文字列は `EXAMPLE_MARKER_DO_NOT_USE` `[assumed]`。
-- TC-033 のテストは YGO-062 が土台の例として書く。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
+- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
 
 ## 種類
 
@@ -98,6 +98,7 @@
 | TC-065 | FR-127 | 部品 | 登録の画面に誕生日の注意書きと「年齢と誕生日はあとから変えられません」が出る |
 | TC-066 | NFR-063 | シェル | `scripts/check.sh` は、`test/` に `*.test.ts` があり `package.json` がないとき、`src/` があり `package.json` がないときに、「package.json がないためテストを動かせない」を出して 0 以外で終わる。どちらもないときは、その段で止まらない（YGO-072、R-067） |
 | TC-067 | NFR-063 | シェル | `scripts/check.sh` は、`migrations/*.sql` があり `package.json` がないとき、`initdb` がないとき、`initdb` の主版が `.ai/environment.md` §3.1 の PostgreSQL の行の主版（18）と違うときに、理由を出して 0 以外で終わる。`initdb`・`pg_ctl`・`psql` の主版がどれも 18 なら、道具と主版の段で止まらない（YGO-076） |
+| TC-068 | FR-092, FR-113, FR-127 | 結合 | 住民と認証の 6 表（`migrations/0002_residents_auth.sql`）が `.ai/db.md` §2 のとおり: `residents` の年齢 0〜999・月 1〜12・日 1〜31 と月日の組み合わせ（2/29 は入り、2/30・4/31 は 23514）と 4 列の NOT NULL（23502）、`credentials` の (版, HMAC) の一意と TOTP の列の組の CHECK、`sessions`・`auth_tokens` の `token_hash` の一意、`auth_tokens` の `purpose` と対の列の CHECK、`staff_roles` の `role` の CHECK と PK、`rate_limit_buckets` の `ON CONFLICT` の数え、住民を指す外部キー（`tenancies.resident_id` を含む。ない住民は 23503、指す行のある住民の DELETE も 23503）、7 つの索引（TOTP の版は部分索引）。`sessions` に IP と端末の列がない（YGO-077） |
 
 ## M1 の外の TC
 

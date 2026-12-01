@@ -1,5 +1,5 @@
 # YGO-077 M1 の住民と認証の 6 表のマイグレーション
-状態: open
+状態: done
 M: M1
 
 ## 目的
@@ -20,9 +20,11 @@ YGO-073 で YGO-065 から分けた 4 枚目（機能の実装）。範囲はこ
   - 同じファイルで `ALTER TABLE tenancies ADD ... FOREIGN KEY (resident_id) REFERENCES residents` を足す（db.md §2 の `tenancies.resident_id` は FK→residents NULL、外部キーは既定。§2「住民を指す外部キー」）`[assumed]`。YGO-103 の時点では `residents` がないため、外部キーはこのチケットで足す。
   - db.md に NOT NULL・既定が書かれていない列は、SQL のコメントにその箇所ごとに `[assumed]` と書く。
   - 当て方は YGO-076 の `check.sh` のひな型の DB の段（`psql -v ON_ERROR_STOP=1 --single-transaction -f`）。
+- **テスト** `test/test_TC_068_resident_auth_tables.test.ts`（結合）: `.ai/tests/test-plan.md` の TC-068（6 表の CHECK・一意・外部キー・索引を経路なしで確かめる）。どのテストの名前も `TC-068` で始める。
 
 ## 直さないところと理由
-- TC のテスト: `.ai/tests/test-plan.md` に、経路を通さずにこの 6 表だけで確かめる TC がない。6 表を使う TC（TC-016・TC-018・TC-020・TC-023 など）は、FR のチケット（YGO-092・YGO-094・YGO-097・YGO-095）が書く。
+- 6 表を使う経路の TC（TC-016・TC-018・TC-020・TC-023 など）のテスト: FR のチケット（YGO-092・YGO-094・YGO-097・YGO-095）が書く。このチケットのテストは表の制約だけの TC-068。
+- `migrations/0001_addresses_tenancies.sql` と TC-005 のテスト: 当て済み。`tenancies` の行は `resident_id` NULL で入れるので、外部キーを足しても直さずに通る。
 - 経路・登録のトランザクション・J14・J18: M1 の FR のチケット YGO-089〜YGO-098（`roadmap.md` §4「M1 の FR のチケット」）と、M0 の部品のチケット YGO-080〜YGO-086。
 - 「住民・住所」より後の表（手紙・配達回・新聞など）: 使う M のチケットで足す。
 - 新しい OQ・要回答は 0 件（列の型と NOT NULL の細部は db.md と `[assumed]`）。
@@ -30,7 +32,7 @@ YGO-073 で YGO-065 から分けた 4 枚目（機能の実装）。範囲はこ
 ## 受け入れ確認
 1. このチケットの 1〜3 行目が `# YGO-077 M1 の住民と認証の 6 表のマイグレーション`・`状態: done`・`M: M1`。
 2. `sh scripts/prepare.sh` のあと `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わる（`check.sh` が `0001` と `0002` の 2 つのマイグレーションをひな型の DB に当てる）。
-3. `test-results/junit.xml` の名前に `TC-005` を含む `testcase` と `TC-033` を含む `testcase` が、どちらも passed（`skipped`・`failure`・`error` の要素がない）のまま。
+3. `test-results/junit.xml` の名前に `TC-005` を含む `testcase` と `TC-033` を含む `testcase` と `TC-068` を含む `testcase` が、どれも passed（`skipped`・`failure`・`error` の要素がない）。
 4. `migrations/0002_residents_auth.sql` があり、`residents`・`credentials`・`sessions`・`auth_tokens`・`staff_roles`・`rate_limit_buckets` の 6 つの `CREATE TABLE` があり、`addresses`・`tenancies` の `CREATE TABLE` がない。
 5. そのマイグレーションに、`tenancies` の `resident_id` から `residents` への外部キーを足す `ALTER TABLE` がある。
 6. マイグレーションの列・一意・外部キー・CHECK・索引が `.ai/db.md` §2「住民・住所」の 6 表と食い違わない。db.md に書かれていない NOT NULL・既定には、その箇所に `[assumed]` のコメントがある。

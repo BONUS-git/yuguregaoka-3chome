@@ -25,6 +25,7 @@ erDiagram
         smallint birthday_day "月日の CHECK・書き換えない"
         timestamptz last_login_at
         timestamptz created_at
+        timestamptz deleted_at
     }
     credentials {
         uuid resident_id PK "FK → residents"
@@ -39,6 +40,7 @@ erDiagram
         timestamptz totp_enabled_at
         bigint totp_last_step
         timestamptz created_at "確認の期限の起点"
+        timestamptz updated_at
     }
     sessions {
         uuid id PK "一覧で見せる識別子"
@@ -91,6 +93,7 @@ erDiagram
         timestamptz started_at
         timestamptz ended_at "NULL = 居住中"
         bool is_current "UNIQUE(address_id) where is_current"
+        timestamptz resident_erased_at "住民の退去の時刻（M6）"
     }
 ```
 
