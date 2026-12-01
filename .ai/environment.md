@@ -84,6 +84,8 @@
 | C11 Web Push（ADR-0076）| モックのプッシュ送信（送った中身を記録する）。プッシュサービスに送らない | 許可したホストだけに送る（§6.4）|
 | 時計 | 差し替えられる時計 | 実時間（JST に固定して扱う）|
 
+メールのモックは `src/adapters/mail/mock.ts`（`MockMailAdapter`）で、外へ接続せず送った文面をメモリーに記録し、テストが読む。worker は `src/adapters/mail/index.ts` の `createMailAdapter` で `MAIL_ADAPTER`（§8.1）から選ぶ `[assumed]`。
+
 ローカルの SMTP のサーバーそのものは、レポジトリに含めない。使う人が手元に入れたものを、ループバックで待ち受けさせる。受け入れ条件はモックで確かめる（ADR-0033 の D4）。
 
 ---
