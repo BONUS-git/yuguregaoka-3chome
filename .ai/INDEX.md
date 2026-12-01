@@ -10,7 +10,7 @@
 | M1 で誰が何をできるか | `.ai/diagrams/m1-usecases.md` | `.ai/mvp.md` (a)・(b)、`.ai/roadmap.md` §4 の M1 の行、`.ai/features.md` §2 の F-01・F-02・F-19 |
 | M1 で動くコンポーネントと呼び出し | `.ai/diagrams/m1-components.md` | `.ai/architecture.md` §2・§3・§5、`.ai/api.md` §2.5 |
 | 地図で住所を選んで登録し、ログインするまで | `.ai/diagrams/m1-registration-sequence.md` | `.ai/api.md` §7 F-01・F-02・F-19、`.ai/security.md` §3.1〜§3.5 |
-| 住所の状態・入居の読み方・確認とセッションの状態 | `.ai/diagrams/m1-address-account-states.md` | `.ai/db.md` §2 の `addresses`・§4 の状態遷移図、`.ai/security.md` §3.3・§3.4 |
+| 住所の状態・入居の読み方・確認とセッションの状態 | `.ai/diagrams/m1-address-account-states.md` | `.ai/db.md` §2 の `addresses`（住所のプールの範囲は ADR-0110）・§4 の状態遷移図、`.ai/security.md` §3.3・§3.4 |
 | M1 の表と列 | `.ai/diagrams/m1-er.md` | `.ai/db.md` §2 の住民・住所、`.ai/security.md` §3.3 |
 | 架空の街の地図（画像・印・入居の層） | `.ai/diagrams/m1-components.md`・`.ai/diagrams/m1-usecases.md` | `.ai/architecture.md` §2 の C1、`.ai/api.md` §7 F-19、ADR-0061・0083・0084 |
 | 住所の列挙と探り（入居の一覧・プロフィールの 404・流量の制限） | `.ai/diagrams/m1-components.md` | `.ai/security.md` §3.5 の規則の表・§7 の T-05、`.ai/api.md` §7 F-01・F-19、`.ai/roadmap.md` A-12、ADR-0084 の D16・ADR-0088 |
@@ -18,7 +18,7 @@
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b) |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
-| M1 の FR のチケットと TC の対応・依存の順・チケットに入らない TC の行き先 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098 の表と、行き先の表） |
+| M1 の FR のチケットと TC の対応・依存の順・チケットに入らない TC の行き先 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108 の表と、行き先の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
 | 要回答で止まる M・FR があるか | — | `.ai/roadmap.md` §8、ADR-0099 の D6、`.ai/open-questions.md` §2（一覧） |
 | M1 の受け入れ条件 | — | `.ai/roadmap.md` §4 の受け入れ条件（A-01〜A-18） |
@@ -192,6 +192,7 @@
 - `.ai/adr/0107-follow-up-job-work-gets-ticket.md` — 置き換え（→ 0108）
 - `.ai/adr/0108-gaps-wait-rows-ticket-owners.md` — 置き換え（→ 0109）
 - `.ai/adr/0109-ci-definition-by-secretary-check-yml.md` — 採用
+- `.ai/adr/0110-address-pool-static-ban-gou-range.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 
@@ -313,3 +314,4 @@
 - `.ai/tickets/YGO-105-r-080-cut-m1-fr-tickets.md`
 - `.ai/tickets/YGO-106-r-081-component-tc-for-config-test.md`
 - `.ai/tickets/YGO-107-r-082-client-foundation-tickets.md`
+- `.ai/tickets/YGO-108-m1-fr-002-registration-400.md`
