@@ -1,12 +1,15 @@
 // FR-010 使われたことのない住所の登録（YGO-090、ADR-0082 の D3・ADR-0102 の D8、api.md §7 F-02）。
 // 1 つのトランザクションで residents・credentials・addresses（active）・tenancies（is_current）を書く。
-// 確かめる順: パスワードのハッシュ（トランザクションの前に必ず計算）→ 住所（409）→ メールアドレス。
-// まだ作らないもの: 期限切れの登録の削除（YGO-092）・auth_tokens と J18 と流量の制限（YGO-093・YGO-094）。
+// 確かめる順: パスワードのハッシュ（トランザクションの前に必ず計算）→ 期限切れの登録の削除 → 住所（409）→ メールアドレス。
+// 期限切れの確認が済まない登録（要求の住所か要求のメールアドレスに当たるもの）は、割り当ての前に同じトランザクションで
+// 消す（YGO-092、ADR-0087 の D5）。時刻は時計の値で比べる（ADR-0112）。
+// まだ作らないもの: auth_tokens と J18 と流量の制限（YGO-094）。
 import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
 import { type Clock, jstDateOf } from '../../clock.js';
 import { emailHmac, encryptEmail } from '../auth/email.js';
 import { hashPassword } from '../auth/password.js';
+import { purgeExpiredUnverifiedRegistrations } from './expired.js';
 
 export interface RegistrationInput {
   /** プールにある住所（経路が parseAddress で確かめた文字列）。 */
@@ -37,6 +40,9 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
   const client = await deps.db.connect();
   try {
     await client.query('BEGIN');
+    // 期限を過ぎた確認が済まない登録が要求の住所かメールアドレスを持っていれば、先に消す（ADR-0087 の D5）。
+    // 期限の前の登録は残るので、その住所は下の INSERT で 409 になる。
+    await purgeExpiredUnverifiedRegistrations(client, now, { address: input.address, emailHmac: hmac });
     // 住所を押さえる。行があれば（同時の登録で先に入った行を含む）何も返らず 409（ADR-0082 の D3）。
     const a = await client.query<{ id: string }>(
       `INSERT INTO addresses (address_text, status, created_at) VALUES ($1, 'active', $2)

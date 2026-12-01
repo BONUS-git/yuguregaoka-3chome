@@ -127,3 +127,5 @@
 - [0108 — 外待ちの行のチケットと G-081〜G-083 の担い手](0108-gaps-wait-rows-ticket-owners.md)（ADR-0109 で置き換え）
 - [0109 — CI の定義の担い手と外待ちの行のチケット](0109-ci-definition-by-secretary-check-yml.md)
 - [0110 — 住所のプールを番と号の範囲で静的に定める](0110-address-pool-static-ban-gou-range.md)
+- [0111 — パスワードは node:crypto の Argon2id で持つ](0111-argon2id-via-node-crypto.md)
+- [0112 — DB で時刻を比べるときは時計の値を引数で渡す](0112-db-time-comparison-uses-clock-parameter.md)

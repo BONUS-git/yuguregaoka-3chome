@@ -4,7 +4,7 @@
 - 日付: 2026-11-19
 - チケット: YGO-006
 - 根拠: `.ai/brief.md`・`.ai/requirements.md`・`.ai/architecture.md`・`.ai/db.md`・`.ai/api.md`
-- 関連 ADR: 0002・0004・0005・0006・0007・0010・0011・0012・0014・0015・0017・0033・0035・0039・0070・0072・0076・0080・0085・0087・0090・0094・0100・0102
+- 関連 ADR: 0002・0004・0005・0006・0007・0010・0011・0012・0014・0015・0017・0033・0035・0039・0070・0072・0076・0080・0085・0087・0090・0094・0100・0102・0112
 
 ---
 
@@ -39,6 +39,10 @@
    新聞は定時（07:00 / 17:00）に全住民へ、手紙は午前（08:00〜12:00）・午後（18:00〜21:00）の時間帯の中の受取人ごとの時刻に届ける（OQ-042 → 決定、ADR-0035）。
    配達の通知（OQ-002・OQ-042 → 決定、ADR-0076・ADR-0035）は、新聞の通知を J5 の公開のあとに、手紙の通知を受取人の手紙の枠の時刻のあとに、
    J15 が配達回ごと・購読ごとに 1 回ずつ送る。手紙が届くたびには送らない。それぞれの時刻から 30 分を過ぎたら送らず、`skipped` の便では送らない。休刊の回も新聞の通知は送る（郵便受けには休刊の印が届く。ADR-0035 の D11）。
+
+8. **ジョブの時刻は時計から読み、引数で渡す** [assumed]（ADR-0112、`db.md` §1 の 8）: ジョブはハンドラの依存の時計（`deps.clock`）から
+   実行の始めに 1 回だけ時刻を読み、DB で比べる・書く時刻はその値を SQL の引数で渡す。この文書の条件と SQL に書いた `now()` はその値を指す
+   （DB の `now()` は使わない）。テストは偽の時計で期限の前後を確かめる。
 
 ---
 
@@ -673,7 +677,7 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 | `letters`（`state IN ('returned', 'suppressed')`）と、その `letter_recipients` | `settled_at < now() - interval '30 days'`（ADR-0091 の D2 [assumed]）。`reports` に `content_kind = 'letter'`・`content_id` がその手紙の行があれば消さない（D4）。`erasure_log` に記録しない（D6） |
 | `letters`（`state = 'delivered'`）と、その `letter_recipients`・`mailbox_items`（`kind = 'letter'`・`item_id` がその手紙の行） | `settled_at < now() - interval '30 days'`（送信済みに出す期間を過ぎた、ADR-0091 の D5 [assumed]）で、かつその手紙の `mailbox_items` に `deleted_at IS NULL` の行が 1 つもない（受取人全員が削除した。受取人の退去で行が消えたものを含む、ADR-0091 の D3）。3 つの表を同じトランザクションで消す。`reports` の行があれば消さない（D4）。`erasure_log` に記録しない（D6） |
 | `sessions`（期限切れ）と、それを指す `push_subscriptions`・`delivery_notifications` | `expires_at < now()`（ADR-0091 の保持期間 [assumed]）。外部キーを CASCADE にしないので、同じトランザクションで `delivery_notifications` → `push_subscriptions` → `sessions` の順に消す。`erasure_log` に記録しない（D6）。ログアウトしたセッションの行は API が消す（`security.md` §2.1） |
-| メールの確認が済まない登録（`auth_tokens`・`resident_interests`・`tenancies`・`addresses`・`credentials`・`residents`） | `credentials.email_verified_at IS NULL AND credentials.created_at < now() - interval '24 hours'`（ADR-0087 の D1・D4・ADR-0091 の D14 [assumed]。OQ-046 → 決定）。登録ごとに 1 つのトランザクションで、`auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に消す（外部キーを CASCADE にしないので指す側から。`address_book_daily_counts` は `residents` の削除の CASCADE）。確認が済まない登録はログインできないので、ほかに指す行はない。`erasure_log` に記録しない。行が消えた住所は使われたことのない住所として候補に戻る（D6）。J14 は毎日 1 回なので、期限を過ぎた登録の住所は最長で登録から約 48 時間、入居と出る（D7）。同じ住所か同じメールアドレスの登録の要求は、J14 を待たずに同じ順で消す（D5、`api.md` §7 F-02） |
+| メールの確認が済まない登録（`auth_tokens`・`resident_interests`・`tenancies`・`addresses`・`credentials`・`residents`） | `credentials.email_verified_at IS NULL AND credentials.created_at < $1`（`$1` は実行の始めに時計から読んだ時刻 − 24 時間、§1 の 8・ADR-0112。ちょうど 24 時間の登録は残す。ADR-0087 の D1・D4・ADR-0091 の D14 [assumed]。OQ-046 → 決定）。1,000 件ずつ住民の ID を引き、登録ごとに 1 つのトランザクションで `credentials` の行を `FOR UPDATE` でロックして条件を確かめ直してから（登録の経路と同じ関数 `src/domain/registrations/expired.ts`）、`auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に消す（外部キーを CASCADE にしないので指す側から。`address_book_daily_counts` は `residents` の削除の CASCADE）。確認が済まない登録はログインできないので、ほかに指す行はない。`erasure_log` に記録しない。行が消えた住所は使われたことのない住所として候補に戻る（D6）。J14 は毎日 1 回なので、期限を過ぎた登録の住所は最長で登録から約 48 時間、入居と出る（D7）。同じ住所か同じメールアドレスの登録の要求は、J14 を待たずに同じ順で消す（D5、`api.md` §7 F-02） |
 | `rate_limit_buckets` | `window_start < now() - interval '1 day'`（ADR-0102 の D4・ADR-0091 の D14。いちばん長い窓が 1 日、ADR-0088）。`erasure_log` に記録しない |
 | `auth_tokens`（期限切れ） | `expires_at < now()`（ADR-0102 の D6・ADR-0091 の D14 [assumed]）。使った行も期限まで残す。J18 が送れずに残った `mail_token_*`・`old_email_*` も行と一緒に消える（ADR-0102 の D7）。`erasure_log` に記録しない |
 | `moderation_queue` | `coalesce(processed_at, created_at) < now() - interval '1 year'`（1 年は ADR-0091、起点は ADR-0095 の D4 [assumed]）。持ち越した行は持ち越した時刻から、`processed_at` が NULL のまま残った行は入れた時刻から数える |
