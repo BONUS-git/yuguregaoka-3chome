@@ -1,6 +1,6 @@
 # テスト項目書（M1）
 
-- 対象: `.ai/roadmap.md` §4 の `- M1:` の行の FR 18 件（FR-001, FR-002, FR-003, FR-007, FR-008, FR-009, FR-010, FR-091, FR-092, FR-094, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127）と、`scripts/check.sh` の振る舞い（NFR-063。シェルのテストで確かめ、結果は `test-results/sh/`）。
+- 対象: `.ai/roadmap.md` §4 の `- M1:` の行の FR 18 件（FR-001, FR-002, FR-003, FR-007, FR-008, FR-009, FR-010, FR-091, FR-092, FR-094, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127）と、`scripts/check.sh` の振る舞い（NFR-063。シェルのテストで確かめ、結果は `test-results/sh/`）と、M1 の TC が使うサーバーの部品（差し替えられる時計、NFR-048・NFR-061）。
 - 根拠: `.ai/requirements.md`、`.ai/api.md` §5・§7 の F-01・F-02・F-19、`.ai/db.md` §2、`.ai/async.md` の J14・J18・§7、`.ai/security.md` §3・§4.2、各 ADR、M1 の図（`.ai/diagrams/m1-*.md`）。
 - roadmap §4 の受け入れ条件 A-xx にかかわる TC は、確かめることの末尾に括弧で番号を書く。
 
@@ -14,7 +14,7 @@
 - どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備（`test/setup.ts`）で、外への接続を失敗させる。
 - メールは ADR-0033 のモックのアダプタで確かめる（外の SMTP には送らない）。
 - 偽の値は `.ai/environment.md` §4.2 のとおり: メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、存在しない住所は `夕暮ヶ丘三丁目 99-1`、鍵は `EXAMPLE_KEY_DO_NOT_USE`、漏れを探す目印の文字列は `EXAMPLE_MARKER_DO_NOT_USE` `[assumed]`。
-- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
+- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
 
 ## 種類
 
@@ -24,7 +24,7 @@
 | 結合 | 使い捨ての PostgreSQL を使い、DB の行を直接読む |
 | API | Fastify の `inject` で経路を呼ぶ（DB あり） |
 | ジョブ | worker のジョブ J14・J18 を、差し替えた時計で動かす |
-| 部品 | C1 の画面の部品。Vitest と Testing Library で、`fetch` は差し替える |
+| 部品 | C1 の画面の部品は Vitest と Testing Library で、`fetch` は差し替える。サーバーの部品（時計など）は Vitest だけで、DB とネットワークを使わずに動かす。部品の TC は、その部品を使う FR の TC には数えない（FR の TC の番号を部品のテストに付けない） |
 | シェル | `check.sh` そのものの振る舞い。`test/sh/test_TC_*.sh` が一時ディレクトリに木を作り、写した `check.sh` を子のプロセスで動かす |
 
 ## 表
@@ -99,6 +99,7 @@
 | TC-066 | NFR-063 | シェル | `scripts/check.sh` は、`test/` に `*.test.ts` があり `package.json` がないとき、`src/` があり `package.json` がないときに、「package.json がないためテストを動かせない」を出して 0 以外で終わる。どちらもないときは、その段で止まらない（YGO-072、R-067） |
 | TC-067 | NFR-063 | シェル | `scripts/check.sh` は、`migrations/*.sql` があり `package.json` がないとき、`initdb` がないとき、`initdb` の主版が `.ai/environment.md` §3.1 の PostgreSQL の行の主版（18）と違うときに、理由を出して 0 以外で終わる。`initdb`・`pg_ctl`・`psql` の主版がどれも 18 なら、道具と主版の段で止まらない（YGO-076） |
 | TC-068 | FR-092, FR-113, FR-127 | 結合 | 住民と認証の 6 表（`migrations/0002_residents_auth.sql`）が `.ai/db.md` §2 のとおり: `residents` の年齢 0〜999・月 1〜12・日 1〜31 と月日の組み合わせ（2/29 は入り、2/30・4/31 は 23514）と 4 列の NOT NULL（23502）、`credentials` の (版, HMAC) の一意と TOTP の列の組の CHECK、`sessions`・`auth_tokens` の `token_hash` の一意、`auth_tokens` の `purpose` と対の列の CHECK、`staff_roles` の `role` の CHECK と PK、`rate_limit_buckets` の `ON CONFLICT` の数え、住民を指す外部キー（`tenancies.resident_id` を含む。ない住民は 23503、指す行のある住民の DELETE も 23503）、7 つの索引（TOTP の版は部分索引）。`sessions` に IP と端末の列がない（YGO-077） |
+| TC-069 | NFR-048, NFR-061 | 部品 | 差し替えられる時計（`src/clock.ts`）: 偽の時計は決まった時刻を返し、`advance` と `set` で動かせ、返した `Date` を変えても時計は変わらない。負の量・NaN・Infinity・正しくない時刻は `RangeError` で断り、時刻を変えない。本物の時計は実時間を返す。JST の日付は UTC 15:00 で変わる。web の経路は `buildApp` に渡した時計で時刻を読み（省くと本物の時計）、ジョブのハンドラは `JobDeps` で受け取った時計で時刻を読む（YGO-080） |
 
 ## M1 の外の TC
 

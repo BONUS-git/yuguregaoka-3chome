@@ -15,7 +15,7 @@ M: M1
 ## 範囲
 - pg-boss を固定の版（範囲の記号なし）で `package.json` の依存に足し、同じ変更で `package-lock.json` を直す（ADR-0106）。`scripts/prepare.sh` で入る形にする。
 - 版は、`environment.md` §5.1 の Node.js と PostgreSQL の主版で動くもの `[assumed]`。
-- 部品だけを確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない `[assumed]`。
+- 依存を足すことを確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない `[assumed]`（部品の TC は test-plan にあるが、pg-boss の依存を確かめるものはない）。
 
 ## 直さないところと理由
 - ジョブを積む口とキューの表の用意: YGO-081。
@@ -35,5 +35,5 @@ M: M1
 - 入れた版: `pg-boss` `10.1.6` を `dependencies` に固定の版で置いた `[assumed]`（Node.js 20 以上・PostgreSQL 13 以上が対象で、`environment.md` §5.1 の主版で動き、内部の `pg` 8 系が `package.json` の `pg` とそろう）。web が積み worker が動かすので `dependencies`。版と置き場所は `async.md` §5 に書いた。
 - ロックファイル: `package-lock.json` に `node_modules/pg-boss` 10.1.6 があり（`resolved` は `https://registry.npmjs.org/`、integrity 付き）、`package.json` の版と同じ。`pg` は入れ子にならず `node_modules/pg` 8.16.3 の 1 つにそろっている。受け入れ確認 3・4 はこのロックファイルで `scripts/check.sh` の 1 の段（名前がロックファイルにあり、版に範囲の記号がない）が確かめる。
 - `scripts/prepare.sh`（`npm ci`）と `.gitignore`（`node_modules/`）は入れ方が変わらないので直していない。
-- テスト: 部品だけを確かめる TC は `test-plan.md` になく、TC-017・TC-019 は YGO-081・YGO-084 のあとに書くので、このチケットではテストを足していない。
+- テスト: pg-boss の依存を確かめる TC は `test-plan.md` になく、TC-017・TC-019 は YGO-081・YGO-084 のあとに書くので、このチケットではテストを足していない。
 - `src/` に差分はない。
