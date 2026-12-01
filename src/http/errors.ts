@@ -1,0 +1,36 @@
+// エラーの応答（api.md §5 の形 { error: { code, message, details } }）。
+import type { FastifyReply } from 'fastify';
+
+const JSON_TYPE = 'application/json; charset=utf-8';
+
+function errorBody(code: string, message: string): string {
+  return JSON.stringify({ error: { code, message, details: {} } });
+}
+
+/**
+ * 登録で選んだ住所を割り当てられないときの 409 の本文（ADR-0082 の D3）。行のある住所と、
+ * 同じ住所の同時の登録で負けた側（TC-006）を分けないため、本文はこの 1 つの定数だけから作る [assumed]。
+ */
+export const ADDRESS_CONFLICT_BODY = errorBody(
+  'conflict',
+  'この住所は選べません。候補を取り直して、ほかの住所を選んでください。',
+);
+
+/** 409 `conflict` を送る。住所の 409 はどの経路でもこの関数だけを通す。 */
+export function sendAddressConflict(reply: FastifyReply): FastifyReply {
+  return reply.code(409).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(ADDRESS_CONFLICT_BODY);
+}
+
+export const VALIDATION_FAILED_BODY = errorBody('validation_failed', '入力の内容が正しくありません。');
+
+/** 400 `validation_failed` を送る。どの項目が違ったかは返さない [assumed]。 */
+export function sendValidationFailed(reply: FastifyReply): FastifyReply {
+  return reply.code(400).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(VALIDATION_FAILED_BODY);
+}
+
+export const INTERNAL_BODY = errorBody('internal', 'サーバーで問題が起きました。');
+
+/** 500 `internal` を送る。スタックトレースや内部の ID は返さない（api.md §5）。 */
+export function sendInternal(reply: FastifyReply): FastifyReply {
+  return reply.code(500).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(INTERNAL_BODY);
+}

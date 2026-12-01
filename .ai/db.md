@@ -76,11 +76,11 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | カラム | 説明 |
 |--------|------|
 | `resident_id` UUID PK FK→residents | 住民 1 人に 1 行 |
-| `email_encrypted` bytea | 暗号化したメールアドレス（AES-256-GCM、ADR-0080。AAD は `resident_id`）。平文は持たない |
+| `email_encrypted` bytea | 暗号化したメールアドレス（AES-256-GCM、ADR-0080。AAD は `resident_id`）。保存値は nonce（12 バイト）‖ 暗号文 ‖ 認証タグ（16 バイト）[assumed]。平文は持たない |
 | `email_key_version` int NOT NULL | `email_encrypted` を暗号化した鍵の版（ADR-0021）。`keys.reencrypt`（`kind: 'email'`）が版 `from_version` の行を選ぶ（`environment.md` §8.3） |
 | `email_hmac` bytea NOT NULL | 検索用の HMAC（ADR-0080）。メールアドレスは小文字にそろえてから計算する [assumed] |
 | `email_hmac_key_version` int NOT NULL | `email_hmac` を計算した HMAC の鍵の版。HMAC の鍵の入れ替え（`environment.md` §8.3）で、どの行を作り直し済みかを示す |
-| `password_hash` text NOT NULL | Argon2id のハッシュ（パラメータを含む文字列、`security.md` §3.2） |
+| `password_hash` text NOT NULL | Argon2id のハッシュ（パラメータを含む PHC の文字列、`security.md` §3.2・ADR-0111） |
 | `email_verified_at` timestamptz NULL | メールアドレスを確かめた日時。NULL = まだ。NULL のまま `created_at` から 24 時間を過ぎた登録は J14 が行ごと消す（ADR-0087） |
 | `totp_secret_encrypted` bytea NULL | モデレーターの二要素認証（TOTP）の秘密（ADR-0102 の D3・ADR-0090 の D6）。AES-256-GCM で、鍵はメールアドレスと同じ鍵輪（`EMAIL_KEYRING`）、AAD は `resident_id` と用途 `totp` を合わせたもの。平文は持たない。モデレーターでない住民は NULL |
 | `totp_key_version` int NULL | `totp_secret_encrypted` を暗号化した鍵の版。`keys.reencrypt`（`kind: 'email'`）が版 `from_version` の行を選ぶ（`environment.md` §8.3） |
