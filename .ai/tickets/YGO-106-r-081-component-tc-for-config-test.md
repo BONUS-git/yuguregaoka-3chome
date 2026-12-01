@@ -11,12 +11,12 @@ TC-020（確認の前のログインが 401、`POST /api/v1/email-verifications`
 - なし（YGO-082 は `状態: done` で、対象のテストのファイルはある）。
 
 ## 範囲
-- **テスト項目書** `.ai/tests/test-plan.md`: 部品の TC として **TC-070** を足す。既定は `| TC-070 | NFR-016 | 部品 | web と worker の設定の読み込みが、要る環境変数がないと止まり、`MAIL_ADAPTER` の値を決まった一覧からだけ選び、秘密の値を既定に持たない |` `[assumed]`（NFR の番号と文は、テストの中身を読んで合わせてよい）。対応の表など、TC の数を書いた箇所があればそろえる。
-- **テスト**: `test/test_TC_020_config_mail_adapter.test.ts` を `test/test_TC_070_config_mail_adapter.test.ts` に名前を変え、`describe`・`test` の名前の `TC-020` を `TC-070` にする。冒頭のコメントの「名前に TC-020 を入れるのは…」の段を消し、TC-070 を確かめる部品のテストであることを書く。テストの中身は変えない。
+- **テスト項目書** `.ai/tests/test-plan.md`: 部品の TC として **TC-071** を足す（TC-070 は YGO-085 の KeyProvider の偽の鍵の部品の TC）。既定は `| TC-071 | NFR-016 | 部品 | web と worker の設定の読み込みが、要る環境変数がないと止まり、`MAIL_ADAPTER` の値を決まった一覧からだけ選び、秘密の値を既定に持たない |` `[assumed]`（NFR の番号と文は、テストの中身を読んで合わせてよい）。対応の表など、TC の数を書いた箇所があればそろえる（`.ai/INDEX.md` の `TC-001〜TC-070` は `TC-001〜TC-071` にする）。
+- **テスト**: `test/test_TC_020_config_mail_adapter.test.ts` を `test/test_TC_071_config_mail_adapter.test.ts` に名前を変え、`describe`・`test` の名前の `TC-020` を `TC-071` にする。冒頭のコメントの「名前に TC-020 を入れるのは…」の段を消し、TC-071 を確かめる部品のテストであることを書く。テストの中身は変えない。
 - **文書をそろえる**（同じ変更で今の状態に書き直す）:
-  - `.ai/tickets/YGO-082-m1-env-loading-mail-adapter.md` の範囲・受け入れ確認で、このテストを TC-020 に対応させている箇所を TC-070 に直す。範囲の「`.ai/tests/test-plan.md` に部品だけを確かめる TC はなく、新しい TC は作らない」も、TC-070 を足した今の状態に書き直す。
-  - `.ai/roadmap.md` §4 で YGO-082 を TC-020 に対応させている記述を TC-070 に直す。
-  - open の部品のチケット（YGO-083・YGO-084・YGO-085・YGO-096）の「直さないところ」にある「部品だけを確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない」の行は、部品の TC があると事実と合わなくなる。YGO-084・YGO-085・YGO-096 は YGO-080 で「この部品を確かめる TC は `.ai/tests/test-plan.md` にないため、…」に直してある。4 枚とも、この行が TC-070 を足したあとの状態と合うかを確かめ、合わなければ書き直す。既定は「`.ai/tests/test-plan.md` に、この部品を確かめる TC はない。部品の TC を足さず、使う FR のチケットの TC（各チケットに書いてある番号のまま）で確かめるため、このチケットはテストを足さない `[assumed]`」 `[assumed]`。部品のテストを足すと決めたチケットは、代わりにテスト項目書に部品の TC を足し、その番号をテストに付ける形に書く（TC-020 の名前は付けない）。
+  - `.ai/tickets/YGO-082-m1-env-loading-mail-adapter.md` の範囲・受け入れ確認で、このテストを TC-020 に対応させている箇所を TC-071 に直す。範囲の「`.ai/tests/test-plan.md` に部品だけを確かめる TC はなく、新しい TC は作らない」も、TC-071 を足した今の状態に書き直す。
+  - `.ai/roadmap.md` §4 で YGO-082 を TC-020 に対応させている記述を TC-071 に直す。
+  - 部品のチケット（YGO-083・YGO-084・YGO-096）の「直さないところ」にある「部品だけを確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない」の行は、部品の TC があると事実と合わなくなる。YGO-084・YGO-096 は YGO-080 で「この部品を確かめる TC は `.ai/tests/test-plan.md` にないため、…」に直してある。YGO-085 は `状態: done` で、部品の TC-070 を足してテスト `test/test_TC_070_keyprovider_fake_keys.test.ts` に付けているため、この対象に入れない。3 枚とも、この行が TC-070・TC-071 を足したあとの状態と合うかを確かめ、合わなければ書き直す。既定は「`.ai/tests/test-plan.md` に、この部品を確かめる TC はない。部品の TC を足さず、使う FR のチケットの TC（各チケットに書いてある番号のまま）で確かめるため、このチケットはテストを足さない `[assumed]`」 `[assumed]`。部品のテストを足すと決めたチケットは、代わりにテスト項目書に部品の TC を足し、その番号をテストに付ける形に書く（TC-020 の名前は付けない）。
 
 ## 直さないところと理由
 - TC-020 の結合のテストそのもの: YGO-097 で。
@@ -26,9 +26,9 @@ TC-020（確認の前のログインが 401、`POST /api/v1/email-verifications`
 
 ## 受け入れ確認
 1. このチケットの 1〜4 行目が `# YGO-106 R-081 TC-020 を確かめない部品のテストに TC-020 の名`・`状態: done`・`M: M1`・`種類: 指摘の対応`。
-2. `.ai/tests/test-plan.md` に `| TC-070 |` で始まり、種類が `部品` の行がある。
-3. `test/test_TC_020_config_mail_adapter.test.ts` がなく、`test/test_TC_070_config_mail_adapter.test.ts` がある。そのファイルに `TC-020` の文字列がない。
+2. `.ai/tests/test-plan.md` に `| TC-071 |` で始まり、種類が `部品` の行がある。
+3. `test/test_TC_020_config_mail_adapter.test.ts` がなく、`test/test_TC_071_config_mail_adapter.test.ts` がある。そのファイルに `TC-020` の文字列がない。
 4. `test/` の中で `TC-020` を名前に持つテストは、YGO-097 のテスト（TC-020 の API の流れを確かめるもの）だけ。YGO-097 がまだ実装されていなければ 0 件。
 5. `.ai/tickets/YGO-082-m1-env-loading-mail-adapter.md` と `.ai/roadmap.md` §4 に、YGO-082 のテストを TC-020 に対応させる記述がない。
-6. `.ai/tickets/YGO-083-m1-mock-mail-adapter.md`・`YGO-084-m1-worker-job-runner.md`・`YGO-085-m1-keyprovider-fake-keys.md`・`YGO-096-m1-j18-verification-mail.md` のどれにも「部品だけを確かめる TC は `.ai/tests/test-plan.md` にない」の文字列がない。4 枚のそれぞれが、TC-070 があることを前提にテストを足さない理由を書いているか、テスト項目書にある部品の TC の番号をテストに付けると書いている。
-7. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` に名前に `TC-070` を含む passed の `testcase` があり、名前に `TC-020` を含む `testcase` が YGO-097 のテストのほかにない。
+6. `.ai/tickets/YGO-083-m1-mock-mail-adapter.md`・`YGO-084-m1-worker-job-runner.md`・`YGO-096-m1-j18-verification-mail.md` のどれにも「部品だけを確かめる TC は `.ai/tests/test-plan.md` にない」の文字列がない。3 枚のそれぞれが、TC-070・TC-071 があることを前提にテストを足さない理由を書いているか、テスト項目書にある部品の TC の番号をテストに付けると書いている。
+7. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` に名前に `TC-071` を含む passed の `testcase` があり、名前に `TC-020` を含む `testcase` が YGO-097 のテストのほかにない。

@@ -76,13 +76,15 @@
 
 | 要素 | 開発・テストのアダプタ | 本番（設計だけ）|
 |------|------------------------|-----------------|
-| C9 KeyProvider（ADR-0006・ADR-0021）| 偽の鍵。鍵の変数には文字列 `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をそのまま置き、KeyProvider がその SHA-256 から版ごとの 32 バイトの鍵を作る（変数の値が `EXAMPLE_` で始まるので、§2 の起動の検査で見分けられる） | 鍵管理のサービスで包んだデータ鍵（§8.3） |
+| C9 KeyProvider（ADR-0006・ADR-0021）| 偽の鍵。鍵輪の変数には項目 `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をカンマで並べて置き、KeyProvider が項目ごとの SHA-256 をその版の 32 バイトの鍵にする（変数の値が `EXAMPLE_` で始まるので、§2 の起動の検査で見分けられる） | 鍵管理のサービスで包んだデータ鍵（§8.3） |
 | C8 オブジェクトストレージ | ファイルのアダプタ（`.local/storage/`）。テストは一時ディレクトリ | S3 互換の非公開のバケット |
 | メール（ADR-0033）| モック（送った文面を記録する）か、ローカルの SMTP（宛先は `localhost`・`127.0.0.1`・`::1` だけ。ほかを設定すると起動に失敗）| 承認のあとに作る（OQ-049）|
 | C5 の LLM の分類器・C12 の文章アダプタ（ADR-0086・ADR-0039）| モック。決まった答え・失敗・打ち切りを返せる | 承認のあとに作る（OQ-047・OQ-062）|
 | C13 外のニュース | 偽の記事のアダプタ（`EXAMPLE_NEWS_DO_NOT_USE`）| OQ-060 のあと |
 | C11 Web Push（ADR-0076）| モックのプッシュ送信（送った中身を記録する）。プッシュサービスに送らない | 許可したホストだけに送る（§6.4）|
 | 時計 | 差し替えられる時計 | 実時間（JST に固定して扱う）|
+
+偽の鍵は `src/adapters/keys/`（YGO-085）。鍵輪の変数（`EMAIL_KEYRING`・`EMAIL_HMAC_KEYRING`）の値は `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をカンマで並べたもの（用途は `email`・`email_hmac`。例 `EXAMPLE_KEY_DO_NOT_USE:email:1,EXAMPLE_KEY_DO_NOT_USE:email:2`）で、各項目の SHA-256 をその版の鍵にする `[assumed]`。`EXAMPLE_KEY_DO_NOT_USE:` で始まらない項目・用途の違う項目・版の重複・いま使う版（`*_CURRENT_VERSION`）が鍵輪にないときは、KeyProvider を作るときに `KeyringError` で断る（メッセージに鍵の材料を書かない）。web は `createWebKeyProvider`（メールアドレスの暗号化と検索の HMAC）、worker は `createWorkerKeyProvider`（暗号化だけ、`security.md` §6.1）で、`src/config.ts` が読んだ値から作る。手紙の鍵輪は M2 で足す。
 
 メールのモックは `src/adapters/mail/mock.ts`（`MockMailAdapter`）で、外へ接続せず送った文面をメモリーに記録し、テストが読む。worker は `src/adapters/mail/index.ts` の `createMailAdapter` で `MAIL_ADAPTER`（§8.1）から選ぶ `[assumed]`。
 
@@ -128,7 +130,7 @@
 
 - テストの設定（`DATABASE_URL`・偽の鍵・モックの選択）は、テストの準備のコード（`test/setup.ts` など）が組み立てて渡す。`.env.test` のファイルは使わない。
   （`.env*` はこのレポジトリでは秘書の変更の外で、レポジトリにも置かない。CLAUDE.md・NFR-091）
-- 偽の値: 鍵は `EXAMPLE_KEY_DO_NOT_USE`、メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、URL は `https://example.invalid/`、プッシュの送り先は `https://push.example.invalid/`（NFR-066・`security.md` §6.2）。
+- 偽の値: 鍵は `EXAMPLE_KEY_DO_NOT_USE`（鍵輪の変数だけは `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` の形をカンマで並べる。例 `EXAMPLE_KEY_DO_NOT_USE:email:1`、§3.3）、メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、URL は `https://example.invalid/`、プッシュの送り先は `https://push.example.invalid/`（NFR-066・`security.md` §6.2）。
 - テストの準備で、ループバックと Unix ソケットのほかへの接続を失敗させる [assumed]。間違えて外へ出る呼び出しは、テストの失敗として見つかる。
   `test/setup.ts` が `net.Socket.prototype.connect` と `tls.connect` を包み、接続を開く前に、Unix ソケットのパスと `localhost`・`127.0.0.1`・`::1` のほかへの接続で「テストの中から外への接続は許していない」を投げる（依存は足さない。YGO-076）。
 
