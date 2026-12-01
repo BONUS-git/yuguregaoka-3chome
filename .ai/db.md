@@ -178,6 +178,7 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | `vacated_at` timestamptz | 空き家化した日時 |
 
 `addresses` の行は、住所を初めて割り当てたときに作る（使われたことのない住所には行がない。街のすべての住所は C3 の住所のプールの静的な定義が持つ `[assumed]`、ADR-0084 の D15）。
+プールの定義は `src/domain/addresses/pool.ts` の定数で、`夕暮ヶ丘三丁目` の番 1〜90・号 1〜120 の 10,800 戸（`[assumed]`、ADR-0110）。DB に表を持たない。
 登録の要求の住所は、提示した候補か地図の空き家の印から選ばれたもので、候補かどうかは確かめない。MVP で割り当てるのは `addresses` に行のない住所だけで、行を作る `INSERT` が `address_text` の UNIQUE に当たったとき（行のある住所・同じ住所を同時に選んだ登録の負けた側）は、登録のトランザクションを戻して 409（`conflict`）にする（ADR-0082 の D3・ADR-0062 の D3・D4、`[assumed]`）。表・列・索引は足さない。
 
 **確認が済まない登録の期限**（ADR-0087。OQ-046 → 決定、2026-11-25）: メールの確認が済まない登録（`credentials.email_verified_at IS NULL`）が住所を押さえるのは `credentials.created_at` から 24 時間 `[assumed]`。

@@ -126,3 +126,4 @@
 - [0107 — 外待ちでもあとにジョブが作るものがあればチケット](0107-follow-up-job-work-gets-ticket.md)（ADR-0108 で置き換え）
 - [0108 — 外待ちの行のチケットと G-081〜G-083 の担い手](0108-gaps-wait-rows-ticket-owners.md)（ADR-0109 で置き換え）
 - [0109 — CI の定義の担い手と外待ちの行のチケット](0109-ci-definition-by-secretary-check-yml.md)
+- [0110 — 住所のプールを番と号の範囲で静的に定める](0110-address-pool-static-ban-gou-range.md)
