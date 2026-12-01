@@ -11,7 +11,7 @@ TC-020（確認の前のログインが 401、`POST /api/v1/email-verifications`
 - なし（YGO-082 は `状態: done` で、対象のテストのファイルはある）。
 
 ## 範囲
-- **テスト項目書** `.ai/tests/test-plan.md`: 部品の TC として **TC-072** を足す（TC-070 は YGO-085 の KeyProvider の偽の鍵、TC-071 は YGO-081 のジョブを積む口の部品の TC）。既定は `| TC-072 | NFR-016 | 部品 | web と worker の設定の読み込みが、要る環境変数がないと止まり、`MAIL_ADAPTER` の値を決まった一覧からだけ選び、秘密の値を既定に持たない |` `[assumed]`（NFR の番号と文は、テストの中身を読んで合わせてよい）。対応の表など、TC の数を書いた箇所があればそろえる（`.ai/INDEX.md` の `TC-001〜TC-071・TC-073` は `TC-001〜TC-073` にする）。
+- **テスト項目書** `.ai/tests/test-plan.md`: 部品の TC として **TC-072** を足す（TC-070 は YGO-085 の KeyProvider の偽の鍵、TC-071 は YGO-081 のジョブを積む口の部品の TC）。既定は `| TC-072 | NFR-016 | 部品 | web と worker の設定の読み込みが、要る環境変数がないと止まり、`MAIL_ADAPTER` の値を決まった一覧からだけ選び、秘密の値を既定に持たない |` `[assumed]`（NFR の番号と文は、テストの中身を読んで合わせてよい）。対応の表など、TC の数を書いた箇所があればそろえる（`.ai/INDEX.md` の `TC-001〜TC-071・TC-073・TC-074` は `TC-001〜TC-074` にする）。
 - **テスト**: `test/test_TC_020_config_mail_adapter.test.ts` を `test/test_TC_072_config_mail_adapter.test.ts` に名前を変え、`describe`・`test` の名前の `TC-020` を `TC-072` にする。冒頭のコメントの「名前に TC-020 を入れるのは…」の段を消し、TC-072 を確かめる部品のテストであることを書く。テストの中身は変えない。
 - **文書をそろえる**（同じ変更で今の状態に書き直す）:
   - `.ai/tickets/YGO-082-m1-env-loading-mail-adapter.md` の範囲・受け入れ確認で、このテストを TC-020 に対応させている箇所を TC-072 に直す。範囲の「`.ai/tests/test-plan.md` に部品だけを確かめる TC はなく、新しい TC は作らない」も、TC-072 を足した今の状態に書き直す。

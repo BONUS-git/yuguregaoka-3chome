@@ -158,11 +158,11 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | カラム | 説明 |
 |--------|------|
 | `key` bytea | `HMAC-SHA-256(RATE_LIMIT_HMAC_KEY, <規則の名前> ":" <主体>)`（ADR-0088 の D3）。主体（IP・メールアドレス・住民 ID）の平文は持たない |
-| `window_start` timestamptz | 窓の始まり（要求の時刻を窓の幅で切り下げたもの） |
+| `window_start` timestamptz | 窓の始まり（要求の時刻を、UNIX 時刻 0 から窓の幅で切り下げたもの。1 日の窓は UTC の 0 時で区切る `[assumed]`） |
 | `count` int NOT NULL | その窓で数えた回数 |
-| `updated_at` timestamptz NOT NULL | 最後に数えた日時 |
+| `updated_at` timestamptz NOT NULL | 最後に数えた日時（数えるたびに要求の時刻で書き換える） |
 
-- PK (`key`, `window_start`)。数えは `INSERT … ON CONFLICT (key, window_start) DO UPDATE SET count = rate_limit_buckets.count + 1 RETURNING count` で、本来の処理とは別のトランザクションで先に書く。
+- PK (`key`, `window_start`)。数えは `INSERT … ON CONFLICT (key, window_start) DO UPDATE SET count = rate_limit_buckets.count + 1, updated_at = EXCLUDED.updated_at RETURNING key, count` で、本来の処理とは別のトランザクションで先に書く。1 つの要求に当たる規則は、複数行の VALUES の 1 文でまとめて数え、行は `key` の順に並べる `[assumed]`（部品は `src/rate-limit/`、YGO-093）。
 - 住民を指す外部キーを持たない。J14 が `window_start < now() - interval '1 day'` の行を消す。退去の J7 では消さない。
 
 #### `addresses` — 架空の住所
