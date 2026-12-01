@@ -15,7 +15,7 @@ TC-019 は「429 では `auth_tokens` の行も J18 もできない」を確か�
 
 ## 範囲
 - `rate_limit_buckets` で数え、上限を超えたら 429（`rate_limited`）を返す部品。値と対象の経路は `security.md` §3.5・ADR-0088 のとおり。経路につなぐのは使う FR のチケット（YGO-094 ほか）。
-- 部品だけを確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない `[assumed]`（`check.sh` は名前に TC-NNN のない `testcase` で失敗する）。使う FR のチケット YGO-094 の TC-019（429 の場合）で確かめる。
+- この部品を確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない `[assumed]`（`check.sh` は名前に TC-NNN のない `testcase` で失敗する）。使う FR のチケット YGO-094 の TC-019（429 の場合）で確かめる。
 
 ## 直さないところ
 - FR を持たない（部品）。ほかの経路の 429 の TC（TC-011・TC-031・TC-059 など）: `.ai/roadmap.md` §4 の行き先の表のチケットから、その FR のチケットとして切る。
