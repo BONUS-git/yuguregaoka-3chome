@@ -5,7 +5,7 @@ M: M1
 ## 目的
 目標の受け入れ条件 1（今の M の TC のテストがすべて `scripts/check.sh` で通り、CI が緑）を進める。
 `roadmap.md` §4 の M0 の行の「アダプタ」のうち、M1 の TC が使う「モックのメール」を作る。YGO-074 で切った M0 の部品のチケットの 1 枚。
-使う M1 の TC: TC-020（モックのメールのアダプタが受けたトークンで確認を完了する）。
+確かめる TC: TC-075（部品）。この部品を使う M1 の TC: TC-020（YGO-097 で確かめる。モックのメールのアダプタが受けたトークンで確認を完了する）。
 
 ## 依存
 - YGO-062（M1 のテストの土台）と YGO-078（`package.json` とロックファイル）の両方が `状態: done` であること。
@@ -18,7 +18,7 @@ M: M1
 - メールのアダプタの口 `src/adapters/mail/types.ts` `[assumed]`: 宛先・件名・本文（平文）を受け取って送る。J18 が使う（`async.md` §4 J18 の送り先）。
 - モックのアダプタ `src/adapters/mail/mock.ts` の `MockMailAdapter`（`MAIL_ADAPTER=mock`、ADR-0033・`environment.md` §3.3）: 外に送らず、送った文面をメモリーに記録し、テストが記録を読める。
 - 選択 `src/adapters/mail/index.ts` の `createMailAdapter`: YGO-082 の `MAIL_ADAPTER` の値（`loadWorkerConfig().mailAdapter`）が `mock` のときにこのアダプタを返す。`smtp_local` は失敗させる。
-- テスト `test/test_TC_020_mock_mail_adapter.test.ts`: 名前の頭は `TC-020 の前提の単体（YGO-083・TC-020 の達成に数えない）`。部品の単体で、TC-020 の達成は YGO-097 で確かめる。新しい TC は作らない。
+- 部品のテスト `test/test_TC_075_mock_mail_adapter.test.ts`: `.ai/tests/test-plan.md` の部品の TC-075（NFR-061・FR-091）を確かめる。名前の頭は `TC-075 モックのメールのアダプタ（YGO-083、部品）`。TC-020 は YGO-097 で確かめる。
 
 ## 直さないところと理由
 - ローカルの SMTP のアダプタ（`smtp_local`）: M1 の TC が使わないため、使う TC のチケットを切るときに扱う。
