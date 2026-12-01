@@ -2,7 +2,15 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { ADDRESS_POOL } from '../src/domain/addresses/pool.js';
 import { decryptEmail, emailHmac } from '../src/domain/auth/email.js';
 import { verifyPassword } from '../src/domain/auth/password.js';
-import { TEST_START, type TestApp, buildTestApp, countRows, newPassword, registrationBody } from './helpers/app.js';
+import {
+  TEST_START,
+  type TestApp,
+  buildTestApp,
+  countRows,
+  newPassword,
+  postRegistration,
+  registrationBody,
+} from './helpers/app.js';
 
 // TC-014（FR-010、API）: 候補に含まれない、使われたことのない住所（addresses に行がない住所）を選ぶと 201（YGO-090）。
 // 4 表の行を DB で直接読み、メールアドレスの平文がないこと・パスワードが Argon2id であることも確かめる。
@@ -27,7 +35,7 @@ describe('TC-014 使われたことのない住所の登録', () => {
 
     const body = registrationBody(address, { age: 41, birthday: '02-29' });
     const before = await countRows(t.db);
-    const res = await t.app.inject({ method: 'POST', url: '/api/v1/registrations', payload: body });
+    const res = await postRegistration(t, body);
     expect(res.statusCode).toBe(201);
     expect(res.json()).toEqual({ status: 'accepted' });
     expect(res.headers['set-cookie']).toBeUndefined();

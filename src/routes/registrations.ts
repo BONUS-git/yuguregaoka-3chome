@@ -1,13 +1,28 @@
 // POST /api/v1/registrations（api.md §7 F-02、FR-010）。認証なし。ハンドラは入力を確かめて登録の関数を呼ぶだけ。
 // 受け取る項目: address・email・password・age・birthday。interests（FR-109）は M5 で足すので、まだ読まない。
 // 期限切れの確認が済まない登録の削除（ADR-0087 の D5）は登録の関数の中（YGO-092）。
-// 漏えいの辞書との照合（FR-092）・J18・流量の制限は、それぞれの FR のチケットで足す。
+// 確かめる順（YGO-094）: 流量の制限（429、認証なしの経路は最初、ADR-0088）→ 本文（400）→ 依存の有無（500）→ 登録の関数。
+// 確認のトークンと J18 は登録の関数が同じトランザクションで書く（ADR-0102 の D6・D7）。400・409・429 では何も作らない。
+// 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
+// 漏えいの辞書との照合（FR-092）は YGO-119 で足す。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../adapters/keys/index.js';
 import { parseAddress } from '../domain/addresses/pool.js';
 import { type RegistrationInput, register } from '../domain/registrations/register.js';
 import { sendAddressConflict, sendInternal, sendValidationFailed } from '../http/errors.js';
+import type { Enqueue } from '../jobs/enqueue.js';
+import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
+
+const ROUTE = 'POST /api/v1/registrations';
+
+export interface RegistrationRouteDeps {
+  db?: pg.Pool;
+  keys?: WebKeyProvider;
+  rateLimiter?: RateLimiter;
+  enqueue?: Enqueue;
+  resetTokenSigningKey?: string;
+}
 
 // 長さの上限 [assumed]。パスワードの下限 12 文字は security.md §3.2。
 const EMAIL_MAX_LENGTH = 254;
@@ -52,15 +67,17 @@ export function parseRegistrationBody(body: unknown): RegistrationInput | undefi
   };
 }
 
-export function registerRegistrationRoutes(
-  app: FastifyInstance,
-  deps: { db?: pg.Pool; keys?: WebKeyProvider },
-): void {
+export function registerRegistrationRoutes(app: FastifyInstance, deps: RegistrationRouteDeps): void {
   app.post('/api/v1/registrations', async (request, reply) => {
+    // 流量の制限がないと数えられないので、本文を見る前に 500（依存の欠け）[assumed]。
+    if (!deps.rateLimiter) return sendInternal(reply);
+    const limited = await deps.rateLimiter.hit(ROUTE, { ip: request.ip });
+    if (limited.limited) return replyRateLimited(reply);
     const input = parseRegistrationBody(request.body);
     if (input === undefined) return sendValidationFailed(reply);
-    if (!deps.db || !deps.keys) return sendInternal(reply);
-    const result = await register({ db: deps.db, keys: deps.keys, clock: app.clock }, input);
+    const { db, keys, enqueue, resetTokenSigningKey } = deps;
+    if (!db || !keys || !enqueue || !resetTokenSigningKey) return sendInternal(reply);
+    const result = await register({ db, keys, clock: app.clock, enqueue, resetTokenSigningKey }, input);
     if (result.kind === 'conflict') return sendAddressConflict(reply);
     // 新しい登録も使用中のメールアドレスも同じ 201 と同じ本文（ADR-0102 の D8）。住所・ID・Set-Cookie を返さない。
     return reply.code(201).header('cache-control', 'no-store').send({ status: 'accepted' });

@@ -3,6 +3,8 @@ import type pg from 'pg';
 import type { WebKeyProvider } from './adapters/keys/index.js';
 import { type Clock, systemClock } from './clock.js';
 import { sendInternal, sendValidationFailed } from './http/errors.js';
+import type { Enqueue } from './jobs/enqueue.js';
+import type { RateLimiter } from './rate-limit/limiter.js';
 import { registerAddressRoutes } from './routes/addresses.js';
 import { registerRegistrationRoutes } from './routes/registrations.js';
 
@@ -19,6 +21,12 @@ export interface AppDeps {
   db?: pg.Pool;
   // KeyProvider（YGO-085）。省くと、鍵を使う経路は 500 `internal` を返す。
   keys?: WebKeyProvider;
+  // 流量の制限（YGO-093）。省くと、制限をつないだ経路は 500 `internal` を返す。
+  rateLimiter?: RateLimiter;
+  // ジョブを積む口（YGO-081）。省くと、ジョブを積む経路は 500 `internal` を返す。
+  enqueue?: Enqueue;
+  // config.resetTokenSigningKey（RESET_TOKEN_SIGNING_KEY）。省くと、トークンを作る経路は 500 `internal` を返す。
+  resetTokenSigningKey?: string;
 }
 
 // web のアプリを組み立てる（ADR-0009）。経路は M1 の FR のチケットで 1 つずつ足す。
@@ -37,6 +45,12 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
   });
 
   registerAddressRoutes(app, { db: deps.db });
-  registerRegistrationRoutes(app, { db: deps.db, keys: deps.keys });
+  registerRegistrationRoutes(app, {
+    db: deps.db,
+    keys: deps.keys,
+    rateLimiter: deps.rateLimiter,
+    enqueue: deps.enqueue,
+    resetTokenSigningKey: deps.resetTokenSigningKey,
+  });
   return app;
 }

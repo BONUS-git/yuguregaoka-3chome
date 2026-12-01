@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { ADDRESS_POOL } from '../src/domain/addresses/pool.js';
-import { TEST_START, type TestApp, buildTestApp, countRows, registrationBody } from './helpers/app.js';
-import { hasAddressRow, insertVerificationToken, residentAt, rowsOfResident } from './helpers/registrations.js';
+import { TEST_START, type TestApp, buildTestApp, countRows, postRegistration, registrationBody } from './helpers/app.js';
+import { hasAddressRow, residentAt, rowsOfResident } from './helpers/registrations.js';
 
 // TC-016（FR-010、API）: 時計を差し替える。確認が済まない登録の住所は 24 時間の中（23 時間 59 分・ちょうど 24 時間）では
 // 409。24 時間を過ぎると、登録の経路が期限切れの登録の行を消してから割り当て、201（YGO-092、ADR-0087 の D1・D5、ADR-0112）。
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 async function post(body: object): Promise<number> {
-  const res = await t.app.inject({ method: 'POST', url: '/api/v1/registrations', payload: body });
+  const res = await postRegistration(t, body);
   return res.statusCode;
 }
 
@@ -37,7 +37,8 @@ describe('TC-016 期限切れの確認が済まない登録の住所の登録し
     expect(await post(registrationBody(address))).toBe(201);
     const old = (await residentAt(t.db, address))!;
     expect(old).toEqual(expect.any(String));
-    await insertVerificationToken(t.db, old, t.clock.now());
+    // 登録が確認のトークンの行を 1 つ書いている（YGO-094）。
+    expect((await rowsOfResident(t.db, old)).auth_tokens).toBe(1);
 
     t.clock.set(at(DAY - MINUTE));
     const before = await countRows(t.db);

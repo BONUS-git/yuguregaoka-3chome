@@ -3,12 +3,17 @@
 // 確かめる順: パスワードのハッシュ（トランザクションの前に必ず計算）→ 期限切れの登録の削除 → 住所（409）→ メールアドレス。
 // 期限切れの確認が済まない登録（要求の住所か要求のメールアドレスに当たるもの）は、割り当ての前に同じトランザクションで
 // 消す（YGO-092、ADR-0087 の D5）。時刻は時計の値で比べる（ADR-0112）。
-// まだ作らないもの: auth_tokens と J18 と流量の制限（YGO-094）。
+// 新しい登録は同じトランザクションで確認のトークン（auth_tokens と送る前のトークンの列）を書き、J18 `mail.send` を
+// `{kind: 'email_verification', auth_token_id}` で積む（YGO-094、ADR-0102 の D6・D7、async.md §4 J18）。
+// email_verified_at は NULL のまま。流量の制限は経路（routes/registrations.ts）が先に確かめる。
+import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
 import { type Clock, jstDateOf } from '../../clock.js';
+import type { Enqueue } from '../../jobs/enqueue.js';
 import { emailHmac, encryptEmail } from '../auth/email.js';
 import { hashPassword } from '../auth/password.js';
+import { EMAIL_VERIFICATION_TTL_MS, encryptMailToken, newToken, tokenHash } from '../auth/tokens.js';
 import { purgeExpiredUnverifiedRegistrations } from './expired.js';
 
 export interface RegistrationInput {
@@ -27,6 +32,10 @@ export interface RegistrationDeps {
   db: pg.Pool;
   keys: WebKeyProvider;
   clock: Clock;
+  /** J18 を積む口（YGO-081）。登録のトランザクションの接続で積む。 */
+  enqueue: Enqueue;
+  /** config.resetTokenSigningKey（RESET_TOKEN_SIGNING_KEY）。token_hash の鍵。 */
+  resetTokenSigningKey: string;
 }
 
 const EMAIL_IN_USE_CONSTRAINT = 'credentials_email_hmac_key';
@@ -36,6 +45,8 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
   const passwordHash = await hashPassword(input.password);
   const now = deps.clock.now();
   const hmac = emailHmac(input.email, deps.keys.emailHmac);
+  const token = newToken();
+  const hash = tokenHash(token, deps.resetTokenSigningKey);
 
   const client = await deps.db.connect();
   try {
@@ -73,6 +84,26 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
       `INSERT INTO tenancies (resident_id, address_id, started_at, is_current) VALUES ($1, $2, $3, true)`,
       [residentId, addressId, now],
     );
+    // 確認のトークン。期限は credentials.created_at（= now）から 24 時間（ADR-0087 の D1）。
+    // AAD に行の id を使うので、id は先に作って入れる。
+    const authTokenId = randomUUID();
+    const mailToken = encryptMailToken(token, authTokenId, deps.keys.email);
+    await client.query(
+      `INSERT INTO auth_tokens (id, token_hash, resident_id, purpose, created_at, expires_at,
+                                mail_token_encrypted, mail_token_key_version)
+       VALUES ($1, $2, $3, 'email_verification', $4, $5, $6, $7)`,
+      [
+        authTokenId,
+        hash,
+        residentId,
+        now,
+        new Date(now.getTime() + EMAIL_VERIFICATION_TTL_MS),
+        mailToken.value,
+        mailToken.version,
+      ],
+    );
+    // 中身は ID だけ（トークンとメールアドレスを含めない、security.md §2.5）。
+    await deps.enqueue(client, { name: 'mail.send', data: { kind: 'email_verification', auth_token_id: authTokenId } });
     await client.query('COMMIT');
     return { kind: 'accepted' };
   } catch (e) {
