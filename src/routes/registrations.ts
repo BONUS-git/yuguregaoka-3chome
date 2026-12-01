@@ -1,6 +1,7 @@
 // POST /api/v1/registrations（api.md §7 F-02、FR-010）。認証なし。ハンドラは入力を確かめて登録の関数を呼ぶだけ。
 // 受け取る項目: address・email・password・age・birthday。interests（FR-109）は M5 で足すので、まだ読まない。
-// 漏えいの辞書との照合（FR-092）・期限切れの登録・J18・流量の制限は、それぞれの FR のチケットで足す。
+// 期限切れの確認が済まない登録の削除（ADR-0087 の D5）は登録の関数の中（YGO-092）。
+// 漏えいの辞書との照合（FR-092）・J18・流量の制限は、それぞれの FR のチケットで足す。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../adapters/keys/index.js';

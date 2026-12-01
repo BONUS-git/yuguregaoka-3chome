@@ -12,7 +12,7 @@ export interface JobPayloads {
   'mail.send': MailSendPayload;
 }
 
-// M1 のキュー名ごとに任意で 1 つ。中身は FR のチケットが登録する（YGO-092・YGO-096）。
+// M1 のキュー名ごとに任意で 1 つ。中身は src/jobs/handlers/ の M1_HANDLERS（J14 は YGO-092、J18 は YGO-096 が足す）。
 export type JobHandlers = { [N in M1QueueName]?: JobHandler<JobPayloads[N]> };
 
 // pg-boss のジョブの行のうち、ここで読むもの（includeMetadata のときの JobWithMetadata）。

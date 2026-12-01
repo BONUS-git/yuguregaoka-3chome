@@ -4,7 +4,7 @@
 - 日付: 2026-11-19
 - 根拠: `.ai/brief.md`・`.ai/requirements.md`・`.ai/features.md`・`.ai/architecture.md`
 - チケット: YGO-004
-- 関連 ADR: 0001〜0012, 0039, 0069, 0070, 0072, 0076, 0078, 0080, 0085, 0087, 0088, 0090, 0102
+- 関連 ADR: 0001〜0012, 0039, 0069, 0070, 0072, 0076, 0078, 0080, 0085, 0087, 0088, 0090, 0102, 0112
 
 ---
 
@@ -32,6 +32,11 @@
 
 7. **パーティショニングなし** [inferred]（ADR-0012）: 住民 1 万人・1 配達回最大約 20 万通の
    規模（ADR-0012）では、テーブルパーティショニングは不要。将来の規模変更は ADR を置き換えて対応する。
+
+8. **DB で比べる時刻は時計の値を引数で渡す** [assumed]（ADR-0112）: コードは DB の `now()` を使わず、
+   差し替えられる時計（`Clock.now()`）の値を SQL の引数で渡して比べ・書く。この文書と `async.md` の条件に書いた
+   `now()` はその時計の値を指し、期限は時計の値から引いた時刻（例: `created_at < $1`、`$1` = 時計の時刻 − 24 時間）を渡す。
+   1 つの要求・1 つのジョブの中では、始めに読んだ同じ時刻を使う。
 
 ---
 
@@ -184,7 +189,8 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 **確認が済まない登録の期限**（ADR-0087。OQ-046 → 決定、2026-11-25）: メールの確認が済まない登録（`credentials.email_verified_at IS NULL`）が住所を押さえるのは `credentials.created_at` から 24 時間 `[assumed]`。
 期限を過ぎた登録は、J14 が登録ごとに 1 つのトランザクションで `auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に行を消す（`address_book_daily_counts` は `residents` の削除の CASCADE。`erasure_log` には記録しない）。
 登録のトランザクションも、割り当ての前に、要求の住所（`addresses.address_text`）か要求のメールアドレスの `email_hmac` に当たる期限切れの登録を同じ順に消す（D5）。行が消えた住所は「`addresses` に行がない住所」に戻り、候補と空き家に戻る（D6）。
-期限切れの登録は `credentials` の `email_verified_at IS NULL AND created_at < now() - interval '24 hours'` で引く。列・索引は足さない（確認が済まない行は少なく、J14 は毎日 1 回）。
+期限切れの登録は `credentials` の `email_verified_at IS NULL AND created_at < $1` で引く。`$1` は時計の時刻から 24 時間を引いた時刻で、コードが引数で渡す（§1 の 8、ADR-0112）。ちょうど 24 時間の登録はまだ住所を押さえる。
+消す前に当たった `credentials` の行を `FOR UPDATE` でロックして条件を確かめ直し、同時に確認が済んだ登録・先に消された登録は消さない。登録の経路と J14 は同じ関数（`src/domain/registrations/expired.ts`）を呼ぶ。列・索引は足さない（確認が済まない行は少なく、J14 は毎日 1 回）。
 
 **入居の読み方**（FR-115、ADR-0084 の D13。OQ-079 → 決定、2026-11-21）: 地図の入居の一覧（`GET /api/v1/addresses/occupancy`、`api.md` §7 F-19）は、家ごとに次のとおり読む。
 入居（`occupied = true`）は `status` が `active` か `dormant`（休眠は空き家にしない）。空き家（`false`）は、`addresses` に行がない住所と、`status` が `vacant_deleted`・`vacant_expired`・`vacant_forwarded` の住所。
