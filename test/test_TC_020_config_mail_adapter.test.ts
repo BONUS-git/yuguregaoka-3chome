@@ -17,15 +17,19 @@ import {
 // 値はすべて偽の値（environment.md §4.2・§8.1）。
 
 const KEY = 'EXAMPLE_KEY_DO_NOT_USE';
+// 鍵輪の変数は `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をカンマで並べた形（environment.md §3.3・§4.2）。
+const LETTER_RING = `${KEY}:letter:1,${KEY}:letter:2`;
+const EMAIL_RING = `${KEY}:email:1`;
+const EMAIL_HMAC_RING = `${KEY}:email_hmac:1`;
 const DB_URL = 'postgres://yuguregaoka:EXAMPLE_DB_PASSWORD_DO_NOT_USE@127.0.0.1:5432/yuguregaoka_dev';
 
 function commonEnv(): Record<string, string> {
   return {
     APP_ENV: 'test',
     DATABASE_URL: DB_URL,
-    LETTER_KEYRING: KEY,
+    LETTER_KEYRING: LETTER_RING,
     LETTER_KEY_CURRENT_VERSION: '1',
-    EMAIL_KEYRING: KEY,
+    EMAIL_KEYRING: EMAIL_RING,
     EMAIL_KEY_CURRENT_VERSION: '1',
   };
 }
@@ -36,7 +40,7 @@ function webEnv(over: Record<string, string | undefined> = {}): Env {
     SESSION_SIGNING_KEY: KEY,
     RESET_TOKEN_SIGNING_KEY: KEY,
     RATE_LIMIT_HMAC_KEY: KEY,
-    EMAIL_HMAC_KEYRING: KEY,
+    EMAIL_HMAC_KEYRING: EMAIL_HMAC_RING,
     EMAIL_HMAC_KEY_CURRENT_VERSION: '1',
     ...over,
   };
@@ -147,7 +151,7 @@ describe('環境変数の読み込みと MAIL_ADAPTER の選択', () => {
     expect(worker.pushAllowedHosts).toEqual(['push.example.invalid', 'push2.example.invalid']);
     expect(worker.clockOffsetSeconds).toBe(-3600);
     expect(worker.publicBaseUrl).toBe('https://town.example.com');
-    expect(worker.letterKeyring).toBe(KEY);
+    expect(worker.letterKeyring).toBe(LETTER_RING);
 
     const web = loadWebConfig(webEnv());
     expect(web.logLevel).toBe('info');
