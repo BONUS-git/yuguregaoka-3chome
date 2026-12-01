@@ -145,6 +145,7 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 - 索引: (`resident_id`) と (`expires_at`)。J14 が `expires_at < now()` の行を消す。退去では J7 の手順 0 が消す（ADR-0091 の D8・D14）。`mail_token_*`・`old_email_*` は行と一緒に消える（ADR-0102 の D7。CASCADE も別の手順も使わない）。
 - 行を作るのと同じトランザクションで `mail_token_*` を書き、J18 `mail.send` を積む（`async.md` §4 J18）。`token_hash` の鍵は web だけが持つので、worker はトークンを作れず、この列を復号して読む。
 - `keys.reencrypt`（`kind: 'email'`）は、`mail_token_key_version`・`old_email_key_version` が版 `from_version` の行も暗号化し直す。
+- 値の形（`src/domain/auth/tokens.ts`）: リンクに載せるトークンは 32 バイトの乱数の base64url（`=` なし、43 文字）で、`token_hash` はその文字列の HMAC-SHA-256 `[assumed]`。`mail_token_encrypted` の AAD は文字列 `<id>:auth_token_mail`、保存値は nonce（12 バイト）‖ 暗号文 ‖ 認証タグ（16 バイト）で、`credentials.email_encrypted` と同じ形 `[assumed]`。AAD に `id` を使うので、`id` は API が先に作って INSERT に入れる。
 
 #### `staff_roles` — ロールの付与（ADR-0102 の D2・ADR-0020）
 

@@ -1,5 +1,4 @@
-// 期限切れの登録のテストの補助（YGO-092）。トークンの値は randomBytes で実行時に作り、ファイルに書かない。
-import { randomBytes } from 'node:crypto';
+// 期限切れの登録のテストの補助（YGO-092）。確認のトークンの行は登録の経路が書く（YGO-094）。
 import type pg from 'pg';
 
 /** 住所の今の住民の ID。いなければ undefined。 */
@@ -10,15 +9,6 @@ export async function residentAt(db: pg.Pool, address: string): Promise<string |
     [address],
   );
   return r.rows[0]?.resident_id;
-}
-
-/** 確認のトークンの行を 1 つ直接入れる（登録の経路はまだ入れない、YGO-094）。 */
-export async function insertVerificationToken(db: pg.Pool, residentId: string, now: Date): Promise<void> {
-  await db.query(
-    `INSERT INTO auth_tokens (token_hash, resident_id, purpose, created_at, expires_at)
-     VALUES ($1, $2, 'email_verification', $3, $4)`,
-    [randomBytes(32), residentId, now, new Date(now.getTime() + 24 * 60 * 60 * 1000)],
-  );
 }
 
 /** 住民の 5 表の行数（期限切れの登録の削除が消す表）。 */

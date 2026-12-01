@@ -9,14 +9,8 @@ import type { JobDeps } from '../src/job.js';
 import { createEnqueue, type Enqueue } from '../src/jobs/enqueue.js';
 import { M1_HANDLERS } from '../src/jobs/handlers/index.js';
 import { createJobRunner, type JobQueue, type JobRunner } from '../src/jobs/runner.js';
-import { TEST_START, type TestApp, buildTestApp, registrationBody } from './helpers/app.js';
-import {
-  countAllPublicTables,
-  hasAddressRow,
-  insertVerificationToken,
-  residentAt,
-  rowsOfResident,
-} from './helpers/registrations.js';
+import { TEST_START, type TestApp, buildTestApp, postRegistration, registrationBody } from './helpers/app.js';
+import { countAllPublicTables, hasAddressRow, residentAt, rowsOfResident } from './helpers/registrations.js';
 
 // TC-017（FR-010、ジョブ）: J14 `retention.purge` が、期限切れの確認が済まない登録を行ごと消し、erasure_log に書かない
 // （どの表の行も増えない）。住所は addresses の行がなくなり候補に戻る。確認が済んだ登録と 24 時間の中の登録は残す
@@ -59,7 +53,7 @@ afterAll(async () => {
 });
 
 async function register(address: string): Promise<string> {
-  const res = await t.app.inject({ method: 'POST', url: '/api/v1/registrations', payload: registrationBody(address) });
+  const res = await postRegistration(t, registrationBody(address));
   expect(res.statusCode).toBe(201);
   return (await residentAt(t.db, address))!;
 }
@@ -73,8 +67,8 @@ beforeEach(async () => {
   await t.db.query('DELETE FROM residents');
 
   t.clock.set(TEST_START);
+  // 登録はどれも確認のトークンの行を 1 つ書く（YGO-094）。期限切れのトークンの行の掃除は YGO-125（gaps.md G-091）。
   const a = await register(A);
-  await insertVerificationToken(t.db, a, t.clock.now());
   const b = await register(B);
   await t.db.query('UPDATE credentials SET email_verified_at = $2 WHERE resident_id = $1', [b, at(10 * MINUTE)]);
   t.clock.set(at(HOUR));
@@ -113,11 +107,18 @@ describe('TC-017 J14 が期限切れの確認が済まない登録を消す', ()
       auth_tokens: 0,
     });
     expect(await hasAddressRow(t.db, A)).toBe(false);
-    expect(await rowsOfResident(t.db, ids.b)).toEqual({ ...ALL_FIVE, auth_tokens: 0 });
-    expect(await rowsOfResident(t.db, ids.c)).toEqual({ ...ALL_FIVE, auth_tokens: 0 });
+    // B と C の登録の行は残る。B と C の確認のトークンはこの時点で期限を過ぎており、async.md §4 の J14 は
+    // `expires_at < now()` の auth_tokens を消すので、その行数はここでは確かめない（掃除は YGO-125、gaps.md G-091）。
+    expect(await rowsOfResident(t.db, ids.b)).toEqual({ ...ALL_FIVE, auth_tokens: expect.any(Number) });
+    expect(await rowsOfResident(t.db, ids.c)).toEqual({ ...ALL_FIVE, auth_tokens: expect.any(Number) });
 
-    const shrunk = { residents: 1, credentials: 1, tenancies: 1, addresses: 1, auth_tokens: 1 };
+    const shrunk = { residents: 1, credentials: 1, tenancies: 1, addresses: 1 };
     for (const [table, n] of Object.entries(before)) {
+      if (table === 'auth_tokens') {
+        // A のトークンは必ず消え、どの行も増えない（B・C の期限切れのトークンが消えるかは YGO-125）。
+        expect(after[table]).toBeLessThanOrEqual(n - 1);
+        continue;
+      }
       const drop = shrunk[table as keyof typeof shrunk] ?? 0;
       expect({ table, n: after[table] }).toEqual({ table, n: n - drop });
     }

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { ADDRESS_POOL } from '../src/domain/addresses/pool.js';
 import { ADDRESS_CONFLICT_BODY } from '../src/http/errors.js';
-import { type TestApp, buildTestApp, countRows, registrationBody } from './helpers/app.js';
+import { type TestApp, buildTestApp, countRows, postRegistration, registrationBody } from './helpers/app.js';
 
 // TC-015（FR-010、API）: active の住所を選ぶと 409 で、本文は TC-006 の 409 と同じ 1 つの定数
 // （ADDRESS_CONFLICT_BODY）とバイト単位で同じ。何も作らない（YGO-090、ADR-0082 の D3）。
@@ -20,11 +20,11 @@ afterAll(async () => {
 describe('TC-015 active の住所の登録', () => {
   test('TC-015 登録で active になった住所をもう一度選ぶと 409 で、本文が定数とバイト単位で同じで、行が増えない', async () => {
     const address = ADDRESS_POOL[1234]!;
-    const first = await t.app.inject({ method: 'POST', url: '/api/v1/registrations', payload: registrationBody(address) });
+    const first = await postRegistration(t, registrationBody(address));
     expect(first.statusCode).toBe(201);
 
     const before = await countRows(t.db);
-    const res = await t.app.inject({ method: 'POST', url: '/api/v1/registrations', payload: registrationBody(address) });
+    const res = await postRegistration(t, registrationBody(address));
     expect(res.statusCode).toBe(409);
     expect(res.rawPayload.equals(Buffer.from(ADDRESS_CONFLICT_BODY, 'utf8'))).toBe(true);
     expect((res.json() as { error: { code: string } }).error.code).toBe('conflict');
@@ -39,7 +39,7 @@ describe('TC-015 active の住所の登録', () => {
       t.clock.now(),
     ]);
     const before = await countRows(t.db);
-    const res = await t.app.inject({ method: 'POST', url: '/api/v1/registrations', payload: registrationBody(address) });
+    const res = await postRegistration(t, registrationBody(address));
     expect(res.statusCode).toBe(409);
     expect(res.rawPayload.equals(Buffer.from(ADDRESS_CONFLICT_BODY, 'utf8'))).toBe(true);
     expect(await countRows(t.db)).toEqual(before);
