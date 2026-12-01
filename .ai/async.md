@@ -863,8 +863,22 @@ pg-boss は `package.json` の `dependencies` に固定の版 `10.1.6`（範囲�
 `node_modules/pg-boss` も同じ版にする（ADR-0106 の D1）[assumed]。版は `environment.md` §5.1 の Node.js と
 PostgreSQL の主版で動き、内部で使う `pg` が `package.json` の `pg`（8 系）とそろうものを選ぶ [assumed]。
 web がジョブを積み、worker が取り出して動かすので、`devDependencies` ではなく `dependencies` に置く [assumed]。
-キューの表は pg-boss が作って管理する（`db.md` の pg-boss の節）。積む口とテストの DB の用意は YGO-081、
-worker が取り出して動かすことは YGO-084。
+キューの表は pg-boss が作って管理する（スキーマ `pgboss`、`db.md` の `jobs` の節）。worker が取り出して動かすことは YGO-084。
+
+**M1 のキューと積む口**（YGO-081）:
+- キューの定義は `src/jobs/queues.ts`（J14 `retention.purge` と J18 `mail.send` の下の表の行）。キューの方針は 2 つとも pg-boss の `stately`
+  で、同じ `singletonKey` のジョブは `created`・`retry`・`active` の状態ごとに 1 つまでになる `[assumed]`。§4 J18 の「同時に 2 つ走らない」
+  「待つあいだは 1 通にまとまる」に合わせる。
+- 積む口は `src/jobs/enqueue.ts` の `createEnqueue(boss)`。呼び出し側のトランザクションの接続を受け取り、pg-boss の `send` の `db.executeSql`
+  にその接続を渡して、同じトランザクションの中でジョブの行を入れる（§1 の 2）。トランザクションを開く・閉じるのは呼び出し側。
+  `send` の前に `start()` は要らない。
+- 積む前に形を確かめ、名前が M1 のキューでない・項目が決まったものと違う・`kind` が決まった 5 つの外・ID が UUID の形でない・日付が
+  `YYYY-MM-DD` でない、のどれでも `JobPayloadError` で積まない。メッセージには項目の名前だけを書く（`security.md` §2.5）。pg-boss は
+  ない名前のキューへの `send` に `null` を返すため、名前は積む口が先に確かめる。
+- 同じ `singletonKey` のジョブが同じ状態で待っていて積まなかったときは `null` を返す（誤りではない）。J14 の `data` は `{}` で、日付
+  （JST、`jstDateOf`）は `singletonKey` にだけ使う `[assumed]`。
+- テストでは `scripts/check.sh` の 5 の段が `scripts/queue-install.mjs` でスキーマとキューをひな型の DB に入れる（`environment.md` §4.1 の 5）。
+  本番の起動（web・worker の入口）でスキーマとキューを入れることは `gaps.md` の G-088（暫定）。
 
 worker が 2 台あっても実行は 1 回分になる。`singletonKey` と DB の条件による。
 
