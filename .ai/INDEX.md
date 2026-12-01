@@ -48,7 +48,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-071・TC-073。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-071・TC-073・TC-074。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
