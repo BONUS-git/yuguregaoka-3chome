@@ -202,6 +202,7 @@
 - `.ai/reviews/0005-phase-evaluation-2026-11-28.md` — 段階の評価（2026-11-28、R-071〜R-076）
 - `.ai/reviews/0006-phase-evaluation-2026-11-29.md` — 段階の評価（2026-11-29、R-077〜R-078）
 - `.ai/reviews/0007-phase-evaluation-2026-11-30.md` — 段階の評価（2026-11-30、R-079）
+- `.ai/reviews/0008-phase-evaluation-2026-12-01.md` — 段階の評価（2026-12-01、R-080〜R-082）
 
 ## チケット（`.ai/tickets/`）
 
@@ -309,3 +310,6 @@
 - `.ai/tickets/YGO-102-k-021-ci-definition-owner-adr-0109.md`
 - `.ai/tickets/YGO-103-m1-addresses-tenancies-tc-005.md`
 - `.ai/tickets/YGO-104-g-084-withdraw-ygo-102.md`
+- `.ai/tickets/YGO-105-r-080-cut-m1-fr-tickets.md`
+- `.ai/tickets/YGO-106-r-081-component-tc-for-config-test.md`
+- `.ai/tickets/YGO-107-r-082-client-foundation-tickets.md`
