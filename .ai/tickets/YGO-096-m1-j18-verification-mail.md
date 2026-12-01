@@ -19,7 +19,7 @@ TC-020 は「モックのメールのアダプタが受けたリンクのトー�
 
 ## 範囲
 - J18 の `kind = email_verification` のハンドラ: トークンとメールアドレスを復号し、リンクのメールを `MAIL_ADAPTER`（M1 はモック、ADR-0033）で 1 通送り、`mail_token_*` を NULL にする。登録から 24 時間を過ぎていれば送らない（ADR-0087）。
-- この部品を確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない `[assumed]`（`check.sh` は名前に TC-NNN のない `testcase` で失敗する）。使う FR のチケット YGO-097 の TC-020 で確かめる。
+- `.ai/tests/test-plan.md` に、この部品を確かめる TC はない。部品の TC を足さず、使う FR のチケットの TC（YGO-097 の TC-020）で確かめるため、このチケットはテストを足さない `[assumed]`（`check.sh` は名前に TC-NNN のない `testcase` で失敗する）。
 
 ## 直さないところ
 - FR を持たない（部品）。ほかの `kind`（`password_reset`・`email_change`・`email_change_notice`・`registration_attempt_notice`）: それを積む経路の FR のチケット。

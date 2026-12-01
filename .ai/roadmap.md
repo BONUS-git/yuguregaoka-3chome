@@ -143,10 +143,10 @@ M1 の TC が依存する M0 の土台は、次の `M: M1` のチケットが作
 | YGO-103 | `addresses`・`tenancies` の 2 表 | TC-005 | YGO-076 |
 | YGO-077 | 残りの 6 表と `tenancies.resident_id` の外部キー | TC-068（6 表を使う TC-016・TC-018・TC-020・TC-023 などは FR のチケット） | YGO-103 |
 | YGO-080 | 差し替えられる時計 | TC-069（時計を使う TC-016・TC-017 は YGO-092） | YGO-103 |
-| YGO-082 | 環境変数の読み込みと `MAIL_ADAPTER` の選択 | TC-020 | YGO-062・YGO-078 |
+| YGO-082 | 環境変数の読み込みと `MAIL_ADAPTER` の選択 | TC-072（設定を使う TC-020 は YGO-097） | YGO-062・YGO-078 |
 | YGO-086 | pg-boss を固定の版で依存に足し、ロックファイルを直す | TC-017・TC-019 | YGO-103 |
 | YGO-081 | `jobs` のキューに積む口 | TC-071（積む口を使う TC-017・TC-019 は YGO-092・YGO-094） | YGO-086 |
-| YGO-083 | モックのメールのアダプタ | TC-020 | YGO-082 |
+| YGO-083 | モックのメールのアダプタ | TC-075（モックを使う TC-020 は YGO-097） | YGO-082 |
 | YGO-085 | KeyProvider の偽の鍵 | TC-070（鍵を使う TC-018・TC-019・TC-020・TC-023・TC-001 は YGO-094・YGO-095・YGO-097・YGO-098） | YGO-103・YGO-082 |
 | YGO-084 | worker のジョブの実行 | TC-073（実行を使う TC-017・TC-020 は YGO-092・YGO-097） | YGO-080・YGO-081・YGO-083・YGO-085 |
 
