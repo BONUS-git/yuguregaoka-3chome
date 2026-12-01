@@ -6,9 +6,9 @@
 - 今の M: M1
 - 点検 1 件
 - チケット 77/104
-- TC 15/71
+- TC 17/71
 - FR の TC 18/18
-- gaps のチケットなし 1
+- gaps のチケットなし 2
 - CI はコンソールで
 - 今決める 0
 
@@ -202,3 +202,5 @@
 - G-087（M2）チケットの依存の節が指すチケットが `open` なら、そのチケットを実装の対象にせず、チケットの文も書き直さない。依存が open であることを報告して止める。チケットが進んだと数えるのは、状態の行が `状態: done` になった変更だけとする `[assumed]`。指示の順は作業ツリーから見えないので、`check.sh` には足さない。どのチケットを出すかの順は秘書が決め、見直し 0008 ではこの形は止まっている。今のジョブはこの決まりで進め、M1 の FR の設計にかからないので、G-075 の決まりにより進め方の文書を次に直す M2 の始めに文書に入れる
 - G-088（M2）本番の起動（web・worker の入口）で pg-boss のスキーマ `pgboss` と M1 のキュー（`src/jobs/queues.ts` の `retention.purge`・`mail.send`）を入れること。M1 の TC は `scripts/check.sh` の 5 の段が `scripts/queue-install.mjs` でひな型の DB に入れたキューで動くので、本番の起動で入れることを使わない。暫定は、web と worker の入口が起動のときに `queue-install.mjs` と同じ手順（`start()` でスキーマを作り、各キューを `createQueue`）を動かす `[assumed]`。web の入口と開発の起動のコマンドは `roadmap.md` §4 の M0 の残りで、使う TC のチケットを切るときに扱うので、向かう M は M1 の次の M2 に置く `[assumed]`。閉じる条件: 入口を作るチケットの受け入れ確認に、起動でスキーマとキューを入れることがあり、そのチケットが `状態: done` になる
 - G-089（M5）期限切れの確認が済まない登録を消す関数（`src/domain/registrations/expired.ts`、ADR-0087 の D4）は、M1 にない `resident_interests` を消さない。`resident_interests`（FR-109）を作るチケットが、同じ関数の `auth_tokens` の次に削除を足し、TC-016・TC-017 にその表の行を足す `[assumed]`。`address_book_daily_counts` は `residents` の削除の CASCADE なので足さない。閉じる条件: `resident_interests` を作るチケットが `状態: done` になる
+- G-090（M2）登録の経路の流量の制限（YGO-094）は、IP の主体に Fastify の `request.ip`（接続の相手のアドレス）を使う。本番でロードバランサーかプロキシの後ろに置くと、`request.ip` はプロキシのアドレスになり、すべての要求が 1 つの IP として数えられる。web の入口を作るチケットが、どのプロキシの `X-Forwarded-For` を信じるか（Fastify の `trustProxy`）を決め、`buildApp` に渡す `[assumed]`。M1 の TC は `inject` の `remoteAddress` で IP を渡し、本番の入口を使わないので、M1 を止めない。閉じる条件: web の入口を作るチケットが `trustProxy` を決めて `状態: done` になる
+- G-091（M1）登録が確認のトークンの行を書くので、TC-017 の J14 の時点で B と C の `auth_tokens` の行は期限を過ぎている。`async.md` §4 の J14 は `expires_at < now()` の行を消すが、その掃除は YGO-125 の範囲なので、TC-017 は B と C のトークンの行数を確かめず、`auth_tokens` の全体の行数は「A の 1 行が消え、増えない」（減るのは 1 行以上）だけを確かめる `[assumed]`。YGO-125 が J14 にトークンの掃除を足すとき、TC-017 の B と C の `auth_tokens` を 0 と確かめる形に直す。閉じる条件: YGO-125 が `状態: done` になり、TC-017 が B と C の `auth_tokens: 0` を確かめる
