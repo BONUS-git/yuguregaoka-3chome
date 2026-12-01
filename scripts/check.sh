@@ -274,6 +274,8 @@ pg_finish() {
     exit "$pg_rc"
 }
 if [ -e package.json ]; then
+    # 5 の段で node が pg-boss を読むので、依存が入っていることを先に確かめる（YGO-081）。
+    [ -d node_modules ] || { echo "node_modules/ がない: 先に sh scripts/prepare.sh を動かす" >&2; exit 1; }
     trap 'pg_finish $?' EXIT
     trap 'pg_finish 129' HUP
     trap 'pg_finish 130' INT
@@ -310,6 +312,11 @@ if [ -e package.json ]; then
             exit 1
         }
     done
+    # pg-boss のスキーマ（pgboss）と M1 のキューをひな型の DB に入れる（YGO-081、.ai/async.md §5）。
+    node scripts/queue-install.mjs "$pg_dir" yuguregaoka_template || {
+        echo "pg-boss の表とキューをひな型の DB に入れられない（YGO-081）" >&2
+        exit 1
+    }
     # ひな型へ繋がれて複製が失敗しないよう、ひな型への接続を閉じる [assumed]。
     pg_psql -d postgres -c 'ALTER DATABASE yuguregaoka_template WITH ALLOW_CONNECTIONS false'
 fi
@@ -318,7 +325,6 @@ fi
 # 結果は test-results/junit.xml。skip・todo は通っていないと数え、名前に TC-NNN のないテストも失敗にする。
 # テストに渡すのは、ソケットのディレクトリとひな型の DB の名前の 2 つだけ（export しない。.ai/environment.md §4.2）。
 if [ -e package.json ]; then
-    [ -d node_modules ] || { echo "node_modules/ がない: 先に sh scripts/prepare.sh を動かす" >&2; exit 1; }
     rm -rf test-results
     YGO_TEST_PG_SOCKET_DIR="$pg_dir" YGO_TEST_PG_TEMPLATE=yuguregaoka_template npx --no-install vitest run
     xml=test-results/junit.xml

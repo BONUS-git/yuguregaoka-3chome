@@ -1,5 +1,5 @@
 # YGO-081 M1 の jobs のキューに積むこと
-状態: open
+状態: done
 M: M1
 
 ## 目的
@@ -16,7 +16,7 @@ pg-boss を依存に足すこと（道具の追加）は YGO-086 に分けた（
 ## 範囲
 - ジョブを積む口（`src/jobs/` など）`[assumed]`: ジョブの名前（J14 `retention.purge`・J18 `mail.send`）と中身を受け取り、呼び出し側のトランザクションの中で積む（登録の行とジョブが同じトランザクションで入る、`async.md` §1）。キューは YGO-086 で足した pg-boss を使う。
 - テストの準備で、使い捨ての DB にキューの表を用意する（YGO-076 のひな型の DB の流れに乗せる）`[assumed]`。
-- この部品を確かめる TC は `.ai/tests/test-plan.md` にないため、このチケットはテストを足さない `[assumed]`。積むことは、使う FR のチケット（YGO-092・YGO-094）の TC-017・TC-019 で確かめる。
+- この部品は、テスト項目書に足した部品の TC-071 で確かめる。登録や J14 の流れの中で積まれることは、使う FR のチケット（YGO-092・YGO-094）の TC-017・TC-019 で確かめ、TC-071 のテストにその番号を付けない。
 
 ## 直さないところと理由
 - pg-boss を依存とロックファイルに足すこと: YGO-086。
@@ -31,3 +31,12 @@ pg-boss を依存に足すこと（道具の追加）は YGO-086 に分けた（
 3. `sh scripts/prepare.sh` のあと `sh scripts/check.sh` がネットワークなしで `check: ok` で終わる。
 4. ジョブを積む口が、呼び出し側のトランザクション（DB の接続）を受け取って、その中で積む。
 5. この変更で `package.json` の依存と `package-lock.json` が変わっていない（依存を足すのは YGO-086）。
+6. `test-results/junit.xml` に TC-071 の testcase があり、failure も skipped もない。
+
+## 確かめた事実
+- 目標の履歴で YGO-081 の変更とされた f4dc4f94 の差分は `migrations/0001_addresses_tenancies.sql`・TC-005 のテスト・YGO-103 のチケットなどで、中身は YGO-103 だった。積む口はこの変更で作った。
+- YGO-062・YGO-078・YGO-103・YGO-086 のチケットの 2 行目はどれも `状態: done`。
+- 積む口は `src/jobs/enqueue.ts`、キューの定義は `src/jobs/queues.ts`、ひな型の DB に入れる段は `scripts/queue-install.mjs`（`scripts/check.sh` の 5 の段から動く）。
+- `test/test_TC_071_jobs_enqueue.test.ts` の 6 つのテスト（名前の頭はどれも `TC-071`）が `sh scripts/check.sh` で通り（`check: ok`）、`test-results/junit.xml` の TC-071 の testcase 6 つに failure も skipped もない。TC-066・TC-067 のシェルのテストも通る。
+- `package.json` と `package-lock.json` に差分はない。
+- pg-boss 10.1.6 の形（`node_modules/pg-boss/src/` を読んで確かめた）: `send` の options の `db.executeSql` で、その呼び出しの INSERT を渡した接続の中で動かせる。`send` の前に `start()` は要らない。ない名前のキューへの `send` は例外にならず `null` を返す。`createQueue` の `policy: 'stately'` は `(name, state, singleton_key)` の部分一意索引で `created`・`retry`・`active` の状態ごとに 1 つまでにし、重なった INSERT は `ON CONFLICT DO NOTHING` で `null` を返す。スキーマの既定は `pgboss`、表は `pgboss.job`（`singleton_key`・`retry_limit`・`retry_delay`・`retry_backoff`・`expire_in` など）と `pgboss.queue`（`name`・`policy` など）。コンストラクタは `host`・`port`・`user`・`database`・`connectionString`・`supervise`・`schedule`・`migrate` を受け、`stop({ graceful })` で閉じる。

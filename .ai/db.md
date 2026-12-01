@@ -624,6 +624,7 @@ CHECK(`num_nonnulls(report_id, letter_id) = 1`) — 1 つの行は通報か確�
 #### `jobs` — ジョブキュー
 
 pg-boss が管理するテーブル。DDL は pg-boss に委ねる。
+`jobs` は論理の名前で、実体は pg-boss のスキーマ `pgboss`（ジョブの `pgboss.job` とキューの `pgboss.queue`）。
 ペイロードには対象レコードの ID のみを含め、本文等の大きなデータは含めない（§1 原則 6）。
 確認と再設定のメールの J18 も `{kind, auth_token_id}` だけ（使用中のメールアドレスでの登録の知らせ `registration_attempt_notice` は `{kind, resident_id}` だけ、ADR-0102 の D8）で、トークンとメールアドレスの平文を含めない（`async.md` §4 J18、`security.md` T-03）。
 
