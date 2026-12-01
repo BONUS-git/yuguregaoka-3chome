@@ -18,7 +18,7 @@
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b) |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
-| M1 の FR のチケットと TC の対応・依存の順・チケットに入らない TC の行き先 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108 の表と、行き先の表） |
+| M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125 の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
 | 要回答で止まる M・FR があるか | — | `.ai/roadmap.md` §8、ADR-0099 の D6、`.ai/open-questions.md` §2（一覧） |
 | M1 の受け入れ条件 | — | `.ai/roadmap.md` §4 の受け入れ条件（A-01〜A-18） |
@@ -316,3 +316,20 @@
 - `.ai/tickets/YGO-106-r-081-component-tc-for-config-test.md`
 - `.ai/tickets/YGO-107-r-082-client-foundation-tickets.md`
 - `.ai/tickets/YGO-108-m1-fr-002-registration-400.md`
+- `.ai/tickets/YGO-109-m1-fr-003-concurrent-registration-409.md`
+- `.ai/tickets/YGO-110-m1-fr-008-009-profile-nickname.md`
+- `.ai/tickets/YGO-111-m1-fr-124-emoji-check.md`
+- `.ai/tickets/YGO-112-m1-fr-094-no-age-restriction.md`
+- `.ai/tickets/YGO-113-m1-fr-113-127-age-birthday-registration.md`
+- `.ai/tickets/YGO-114-m1-fr-113-127-age-immutable-hidden.md`
+- `.ai/tickets/YGO-115-m1-fr-098-session-cookie-reauth-logout.md`
+- `.ai/tickets/YGO-116-m1-fr-100-session-list-revoke.md`
+- `.ai/tickets/YGO-117-m1-fr-115-occupancy-api.md`
+- `.ai/tickets/YGO-118-m1-fr-103-114-map-base-layout.md`
+- `.ai/tickets/YGO-119-m1-fr-092-password-policy-hash.md`
+- `.ai/tickets/YGO-120-m1-fr-092-resend-and-reset-request.md`
+- `.ai/tickets/YGO-121-m1-fr-092-password-reset-complete.md`
+- `.ai/tickets/YGO-122-m1-fr-092-registration-email-in-use.md`
+- `.ai/tickets/YGO-123-m1-fr-092-j18-job-checks.md`
+- `.ai/tickets/YGO-124-m1-fr-092-change-email-password.md`
+- `.ai/tickets/YGO-125-m1-fr-092-rate-limit-rules-j14.md`
