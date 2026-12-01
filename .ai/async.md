@@ -863,7 +863,7 @@ pg-boss は `package.json` の `dependencies` に固定の版 `10.1.6`（範囲�
 `node_modules/pg-boss` も同じ版にする（ADR-0106 の D1）[assumed]。版は `environment.md` §5.1 の Node.js と
 PostgreSQL の主版で動き、内部で使う `pg` が `package.json` の `pg`（8 系）とそろうものを選ぶ [assumed]。
 web がジョブを積み、worker が取り出して動かすので、`devDependencies` ではなく `dependencies` に置く [assumed]。
-キューの表は pg-boss が作って管理する（スキーマ `pgboss`、`db.md` の `jobs` の節）。worker が取り出して動かすことは YGO-084。
+キューの表は pg-boss が作って管理する（スキーマ `pgboss`、`db.md` の `jobs` の節）。
 
 **M1 のキューと積む口**（YGO-081）:
 - キューの定義は `src/jobs/queues.ts`（J14 `retention.purge` と J18 `mail.send` の下の表の行）。キューの方針は 2 つとも pg-boss の `stately`
@@ -879,6 +879,20 @@ web がジョブを積み、worker が取り出して動かすので、`devDepen
   （JST、`jstDateOf`）は `singletonKey` にだけ使う `[assumed]`。
 - テストでは `scripts/check.sh` の 5 の段が `scripts/queue-install.mjs` でスキーマとキューをひな型の DB に入れる（`environment.md` §4.1 の 5）。
   本番の起動（web・worker の入口）でスキーマとキューを入れることは `gaps.md` の G-088（暫定）。
+
+**M1 の worker のジョブの実行**（YGO-084、ADR-0100）:
+- worker の入口は `src/worker.ts` の `buildWorker`。設定（`loadWorkerConfig`）を読み、足りなければどの接続も開かずに `ConfigError` で止まる。
+  DB のプール・メールのアダプタ（`MAIL_ADAPTER`）・KeyProvider（`EMAIL_KEYRING` だけ）・時計をそろえ、ハンドラの依存（`src/job.ts` の
+  `JobDeps`）として渡す。ハンドラは 3 つめの引数でジョブの情報（ID・名前・`retryCount`・`retryLimit`）を受け取る `[assumed]`。
+- 取って動かす口は `src/jobs/runner.ts` の `createJobRunner`。ハンドラは M1 のキューの名前ごとに任意で 1 つ登録し、中身は FR のチケットが
+  登録する。登録していない名前・M1 の外の名前は、ジョブを取る前に `JobRunnerError` で断る。
+- ジョブは 1 件ずつ取り（`batchSize` 1）、順に動かす `[assumed]`。ハンドラが終われば `complete`、投げれば `fail` で、再試行は上の表の
+  設定に従う。ジョブの出力には例外の名前だけを書き、メッセージ・宛先・トークンは書かない（`security.md` §2.5）`[assumed]`。
+- `drain()` は登録した名前ごとにキューが空になるまで動かし、1 回の呼び出しで 100 件までとする `[assumed]`。`start()` は 2 秒ごとに
+  `drain()` を動かし `[assumed]`、`stop()` は動いている `drain()` を待ってから pg-boss とプールを閉じる。テストはポートを開かずに
+  `runOnce`・`drain` を呼んで終わるまで待つ。
+- 本番では pg-boss の保守（`supervise`）を動かす `[assumed]`。プロセスとして起こす部分（シグナル・`npm run dev:worker`）と、起動のときに
+  スキーマとキューを入れること（G-088）はまだない。
 
 worker が 2 台あっても実行は 1 回分になる。`singletonKey` と DB の条件による。
 
