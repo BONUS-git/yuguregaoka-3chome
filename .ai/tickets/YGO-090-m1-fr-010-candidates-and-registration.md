@@ -29,7 +29,7 @@ M: M1
 - 空き家を候補から除くこと（FR-007）: YGO-091。
 - 期限切れの確認が済まない登録の扱い: YGO-092。
 - `auth_tokens` の行・J18 を積むこと・201 の本文の形・流量の制限（FR-091）: YGO-093・YGO-094。
-- 同時の登録の 409（TC-006、FR-003）: YGO-109。`age`・`birthday` の検査の TC（FR-113 の TC-045〜TC-049、FR-127 の TC-063・TC-064）: YGO-113・YGO-114。誕生日の部品（TC-065）: YGO-107。経路は `age`・`birthday` を `api.md` §7 F-02 のとおり受け取って保存する。`interests`（FR-109）は M5（`roadmap.md` §4）なので、経路はまだ読まない。
+- 同時の登録の 409（TC-006、FR-003）: YGO-109。`age`・`birthday` の検査の TC（FR-113 の TC-045〜TC-049、FR-127 の TC-063・TC-064）: YGO-113・YGO-114。誕生日の部品（TC-065）: YGO-135。経路は `age`・`birthday` を `api.md` §7 F-02 のとおり受け取って保存する。`interests`（FR-109）は M5（`roadmap.md` §4）なので、経路はまだ読まない。
 - 使用中のメールアドレス（`credentials_email_hmac_key` の一意で負けた登録）: 暫定で、巻き戻してどの行も作らず、新しい登録と同じ 201 を返す（ADR-0102 の D8 の応答のとおり）。持ち主への知らせ（J18 `registration_attempt_notice`）は、TC-027（FR-092）の YGO-122。
 - 漏えいの辞書との照合（FR-092、`security.md` §3.2）: YGO-119。経路は 12 文字以上だけを確かめる。
 

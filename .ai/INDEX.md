@@ -18,7 +18,7 @@
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b) |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
-| M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125 の表） |
+| M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125・YGO-131〜YGO-136 の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
 | 要回答で止まる M・FR があるか | — | `.ai/roadmap.md` §8、ADR-0099 の D6、`.ai/open-questions.md` §2（一覧） |
 | M1 の受け入れ条件 | — | `.ai/roadmap.md` §4 の受け入れ条件（A-01〜A-18） |
@@ -48,7 +48,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-075。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-076。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
@@ -340,3 +340,9 @@
 - `.ai/tickets/YGO-128-r-085-tickets-for-m1-gaps-rows.md`
 - `.ai/tickets/YGO-129-g-085-withdrawn-tickets-list.md`
 - `.ai/tickets/YGO-130-g-091-tc-017-auth-tokens.md`
+- `.ai/tickets/YGO-131-m1-client-component-test-tools.md`
+- `.ai/tickets/YGO-132-m1-tc-044-map-component.md`
+- `.ai/tickets/YGO-133-m1-tc-051-map-after-move-in.md`
+- `.ai/tickets/YGO-134-m1-tc-052-053-055-registration-marks.md`
+- `.ai/tickets/YGO-135-m1-tc-054-065-registration-409-birthday.md`
+- `.ai/tickets/YGO-136-m1-tc-062-profile-input-no-emoji.md`
