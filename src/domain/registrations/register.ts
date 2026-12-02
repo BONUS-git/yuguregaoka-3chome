@@ -55,6 +55,7 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
     // 期限の前の登録は残るので、その住所は下の INSERT で 409 になる。
     await purgeExpiredUnverifiedRegistrations(client, now, { address: input.address, emailHmac: hmac });
     // 住所を押さえる。行があれば（同時の登録で先に入った行を含む）何も返らず 409（ADR-0082 の D3）。
+    // 行の状態を問わず同じ 409（vacant_* も、FR-007・ADR-0062 の D3）。
     const a = await client.query<{ id: string }>(
       `INSERT INTO addresses (address_text, status, created_at) VALUES ($1, 'active', $2)
        ON CONFLICT (address_text) DO NOTHING RETURNING id`,

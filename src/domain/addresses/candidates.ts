@@ -1,5 +1,6 @@
 // FR-010 住所の候補（ADR-0082 の D3、api.md §7 F-01）。MVP ではプールのうち addresses に行のない
-// （使われたことのない）住所だけを返す。空き家を除く・加えるのは YGO-091 と段階 3（ADR-0062）。
+// （使われたことのない）住所だけを返す。行のある住所は状態を問わず除くので、空き家（vacant_*）も出ない
+// （FR-007、ADR-0062 の D3）。状態の条件は足さない。空き家を候補に戻すのは段階 3 の S3-1。
 import { randomInt } from 'node:crypto';
 import type pg from 'pg';
 import { ADDRESS_POOL } from './pool.js';
