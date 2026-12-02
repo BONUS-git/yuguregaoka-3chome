@@ -9,6 +9,7 @@ import {
   countRows,
   mailJobs,
   newTestIp,
+  postRawRegistration,
   postRegistration,
   registrationBody,
 } from './helpers/app.js';
@@ -153,6 +154,40 @@ describe('TC-019 登録の確認のトークンと J18', () => {
     expect(invalid.statusCode).toBe(429);
     // 別の IP からは同じ住所で 201。
     expect((await postRegistration(t, registrationBody(address))).statusCode).toBe(201);
+  });
+
+  test('TC-019 上限を超えた IP からは、JSON として読めない本文・JSON でない Content-Type でも 429 で、行も J18 もできない', async () => {
+    const ip = newTestIp();
+    for (let i = 0; i < 3; i++) {
+      expect((await postRegistration(t, registrationBody(ADDRESS_POOL[8501 + i]!), ip)).statusCode).toBe(201);
+    }
+    const before = await snapshot();
+    for (const [raw, type] of [
+      ['{"address":', 'application/json'],
+      ['<x/>', 'application/xml'],
+    ] as const) {
+      const res = await postRawRegistration(t, raw, type, ip);
+      expect(res.statusCode).toBe(429);
+      expect(res.json()).toEqual({ error: { code: 'rate_limited', message: RATE_LIMITED_MESSAGE, details: {} } });
+    }
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test('TC-019 JSON として読めない本文の 400 も登録の試行として数え、4 回目の正しい本文は 429 で何も作らない', async () => {
+    const ip = newTestIp();
+    const before = await snapshot();
+    for (let i = 0; i < 3; i++) {
+      const res = await postRawRegistration(t, '{"address":', 'application/json', ip);
+      expect(res.statusCode).toBe(400);
+      expect((res.json() as { error: { code: string } }).error.code).toBe('validation_failed');
+    }
+    expect(await snapshot()).toEqual(before);
+    const address = ADDRESS_POOL[8511]!;
+    const res = await postRegistration(t, registrationBody(address), ip);
+    expect(res.statusCode).toBe(429);
+    expect(await snapshot()).toEqual(before);
+    const held = await t.db.query('SELECT 1 FROM addresses WHERE address_text = $1', [address]);
+    expect(held.rows).toHaveLength(0);
   });
 
   test('TC-019 J18 を積むのが失敗すると 500 で、登録の行もトークンの行も J18 も残らない', async () => {
