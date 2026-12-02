@@ -7,6 +7,7 @@ import type { Enqueue } from './jobs/enqueue.js';
 import type { RateLimiter } from './rate-limit/limiter.js';
 import { registerAddressRoutes } from './routes/addresses.js';
 import { registerRegistrationRoutes } from './routes/registrations.js';
+import { registerSessionRoutes } from './routes/sessions.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -52,5 +53,6 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     enqueue: deps.enqueue,
     resetTokenSigningKey: deps.resetTokenSigningKey,
   });
+  registerSessionRoutes(app, { db: deps.db, keys: deps.keys, rateLimiter: deps.rateLimiter });
   return app;
 }

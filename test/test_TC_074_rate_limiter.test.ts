@@ -259,6 +259,34 @@ test('TC-074 ログインでメールアドレスの規則が超えたあとも�
   expect(await countOf('sessions_ip', ip)).toBe(15);
 });
 
+test('TC-074 subjects を指定すると、その主体の種類の規則だけを数える', async () => {
+  const ip = '192.0.2.65';
+  const email = 'test@example.invalid';
+  for (let i = 0; i < 50; i++) {
+    expect((await limiter.hit(LOGIN, { ip }, { subjects: ['ip'] })).limited).toBe(false);
+  }
+  expect(await limiter.hit(LOGIN, { ip }, { subjects: ['ip'] })).toEqual({
+    limited: true,
+    rule: RATE_LIMIT_RULES.sessionsIp,
+  });
+  expect(await countOf('sessions_ip', ip)).toBe(51);
+  expect(await totalRows()).toBe(1);
+  for (let i = 0; i < 10; i++) {
+    expect((await limiter.hit(LOGIN, { email }, { subjects: ['email'] })).limited).toBe(false);
+  }
+  expect(await limiter.hit(LOGIN, { email }, { subjects: ['email'] })).toEqual({
+    limited: true,
+    rule: RATE_LIMIT_RULES.sessionsEmail,
+  });
+  expect(await countOf('sessions_email', email)).toBe(11);
+  expect(await countOf('sessions_ip', ip)).toBe(51);
+  // 当たる規則がなければ何も書かない。数える規則の主体がなければ RateLimitError のまま。
+  expect(await limiter.hit(REG, { ip }, { subjects: ['email'] })).toEqual({ limited: false });
+  expect(await totalRows()).toBe(2);
+  await expect(limiter.hit(LOGIN, { ip }, { subjects: ['email'] })).rejects.toBeInstanceOf(RateLimitError);
+  await expect(limiter.hit(LOGIN, { ip })).rejects.toBeInstanceOf(RateLimitError);
+});
+
 test('TC-074 呼ぶ側のトランザクションを ROLLBACK しても数えは残る', async () => {
   const ip = '192.0.2.70';
   const tx = await pool.connect();

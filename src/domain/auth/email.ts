@@ -12,6 +12,18 @@ export function emailHmac(email: string, ring: Keyring): { value: Buffer; versio
 }
 
 /**
+ * 鍵輪のすべての版で計算した HMAC（版の小さい順）。ログインは (版, 値) の組で引き、HMAC の鍵の入れ替えの
+ * あいだも新旧のどちらの版の行も見つける（db.md §2・environment.md §8.3）。
+ */
+export function emailHmacsAllVersions(email: string, ring: Keyring): { value: Buffer; version: number }[] {
+  const normalized = email.toLowerCase();
+  return ring.versions.map((version) => ({
+    version,
+    value: createHmac('sha256', ring.key(version)).update(normalized, 'utf8').digest(),
+  }));
+}
+
+/**
  * AES-256-GCM で暗号化する。AAD は resident_id（db.md §2）。
  * 保存値の形は nonce（12 バイト）‖ 暗号文 ‖ 認証タグ（16 バイト）[assumed]（aead.ts）。いま使う版の鍵を使う。
  */

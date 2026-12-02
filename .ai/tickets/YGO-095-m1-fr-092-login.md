@@ -1,5 +1,5 @@
 # YGO-095 M1 FR-092 ログイン
-状態: open
+状態: done
 M: M1
 
 ## 目的
@@ -19,10 +19,13 @@ M: M1
 
 ## 範囲
 - `POST /api/v1/sessions`（`email`・`password`）。失敗はどれも 401（`unauthenticated`）で同じ本文。通れば `sessions` の行と Cookie。
+- 退去を受け付けた住民（`residents.deleted_at` あり）の正しいパスワードも同じ 401 `[assumed]`。
+- 本文の形が違う要求（オブジェクトでない・`email` か `password` が文字列でない・`email` が空白だけ）は 400 `validation_failed` `[assumed]`。
+- 流量の制限（`limiter.hit`）をこの経路につなぐ（ADR-0090 の D5・security.md §3.5。認証なしの経路は最初に確かめる）。IP ごとの規則は本文を読む前にどの要求も数え、`email` の文字列がない要求ではメールアドレスごとの規則だけを数えずに 400 `[assumed]`（`limiter.hit` に主体の種類を選ぶ `subjects` を足す）。規則の値と 429 の確かめ（TC-031）は YGO-125。
 - TC-023 のテスト。確認が済んだ住民は、テストの中で `email_verified_at` を DB に直接書いて作る `[assumed]`（確認の経路は YGO-097）。
 
 ## 直さないところ
-- ログインの 429（TC-031）: YGO-125。ログアウト: YGO-115。セッションの一覧: YGO-116。再設定: YGO-120・YGO-121。二要素認証（`totp_code`・`second_factor_required`）: M1 の TC になく、モデレーターの経路の M のチケットで。
+- ログインの 429 の確かめ（TC-031）: YGO-125。ログアウト: YGO-115。セッションの一覧: YGO-116。再設定: YGO-120・YGO-121。二要素認証（`totp_code`・`second_factor_required`）: M1 の TC になく、モデレーターの経路の M のチケットで。
 - FR-092 の残りの TC: TC-021・TC-022（パスワードの検査とハッシュ）は YGO-119、TC-024・TC-025（送り直しと再設定の依頼）は YGO-120、TC-026（再設定の完了）は YGO-121、TC-027（使用中のメールアドレス）は YGO-122、TC-028（J18 の確かめ）は YGO-123、TC-029・TC-030（メールアドレスとパスワードの変更）は YGO-124、TC-031・TC-032（流量の制限と J14）は YGO-125。
 - セッションの TC: FR-098 の TC-036〜TC-039 は YGO-115、FR-100 の TC-040・TC-041 は YGO-116。
 
