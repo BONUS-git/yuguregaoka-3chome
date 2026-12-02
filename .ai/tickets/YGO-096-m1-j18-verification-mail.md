@@ -1,5 +1,5 @@
 # YGO-096 M1 J18 確認のメールを送るジョブ
-状態: open
+状態: done
 M: M1
 
 ## 目的
@@ -19,12 +19,16 @@ TC-020 は「モックのメールのアダプタが受けたリンクのトー�
 
 ## 範囲
 - J18 の `kind = email_verification` のハンドラ: トークンとメールアドレスを復号し、リンクのメールを `MAIL_ADAPTER`（M1 はモック、ADR-0033）で 1 通送り、`mail_token_*` を NULL にする。登録から 24 時間を過ぎていれば送らない（ADR-0087）。
-- `.ai/tests/test-plan.md` に、この部品を確かめる TC はない。部品の TC を足さず、使う FR のチケットの TC（YGO-097 の TC-020）で確かめるため、このチケットはテストを足さない `[assumed]`（`check.sh` は名前に TC-NNN のない `testcase` で失敗する）。
+- ハンドラは `src/jobs/handlers/mail-send.ts` に置き、`M1_HANDLERS` に登録する。リンクの起点の `PUBLIC_BASE_URL` は `JobDeps.publicBaseUrl` で渡す。
+- テスト項目書にある部品の TC の番号をテストに付ける: `.ai/tests/test-plan.md` に部品の TC-077（NFR-061, FR-091）を足し、そのテストを書く。部品だけを確かめるテストに、確かめない TC（TC-020・TC-028）の番号を付けない決まりのため、FR の TC を待たずにこの部品の TC で確かめる。
 
 ## 直さないところ
-- FR を持たない（部品）。ほかの `kind`（`password_reset`・`email_change`・`email_change_notice`・`registration_attempt_notice`）: それを積む経路の FR のチケット。
+- FR を持たない（部品）。ほかの `kind`（`password_reset`・`email_change`・`email_change_notice`・`registration_attempt_notice`）: それを積む経路の FR のチケット。それまでは `MailKindNotImplementedError` で失敗にし、送らない。
+- リンクのトークンで確認を済ませること（TC-020）: YGO-097。
+- 再試行が尽きたときの `mail_failed` のログの行（TC-028）: YGO-123。
 
 ## 受け入れ確認
 1. このチケットの 1〜3 行目が `# YGO-096 M1 J18 確認のメールを送るジョブ`・`状態: done`・`M: M1`。
 2. ハンドラが `async.md` §4 J18 のとおりに送った値の列を NULL にし、ペイロードにトークンとメールアドレスを入れない。
 3. `sh scripts/check.sh` が通る。
+4. `test-results/junit.xml` に名前が `TC-077` で始まる testcase があり、どれも skip でない。

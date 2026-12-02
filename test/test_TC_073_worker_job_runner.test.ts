@@ -67,6 +67,7 @@ beforeEach(async () => {
     db: pool,
     mail,
     keys: createWorkerKeyProvider({ emailKeyring: `${FAKE_KEY_PREFIX}:email:1`, emailKeyCurrentVersion: 1 }),
+    publicBaseUrl: 'https://town.example.invalid',
   };
 });
 

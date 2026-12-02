@@ -12,6 +12,8 @@ export interface JobDeps {
   db: pg.Pool;
   mail: MailAdapter;
   keys: WorkerKeyProvider;
+  // PUBLIC_BASE_URL（environment.md §8.1）。J18 のリンクの起点。
+  publicBaseUrl: string;
 }
 
 // 動かしているジョブの情報（pg-boss のジョブの行から）。J18 が再試行が尽きたかを判断するのに使う [assumed]。

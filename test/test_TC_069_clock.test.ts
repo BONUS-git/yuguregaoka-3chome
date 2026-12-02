@@ -94,6 +94,7 @@ test('TC-069 ジョブのハンドラは JobDeps で受け取った時計で時�
     db: {} as JobDeps['db'],
     mail: new MockMailAdapter(),
     keys: {} as JobDeps['keys'],
+    publicBaseUrl: 'https://town.example.invalid',
   } satisfies JobDeps;
   const job: JobMeta = { id: 'example-job', name: 'example-run', retryCount: 0, retryLimit: 0 };
   await handler({ label: 'example-run' }, deps, job);

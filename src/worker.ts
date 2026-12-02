@@ -1,6 +1,6 @@
 // worker の入口（YGO-084、ADR-0100・async.md §5「M1 の worker のジョブの実行」）。
-// 設定（YGO-082）を読み、DB のプール・メールのアダプタ（YGO-083）・KeyProvider（YGO-085）・時計（YGO-080）を
-// そろえ、キュー（YGO-081）から取ったジョブを名前で登録したハンドラに渡して動かす。待ち受けはしない。
+// 設定（YGO-082）を読み、DB のプール・メールのアダプタ（YGO-083）・KeyProvider（YGO-085）・時計（YGO-080）・
+// PUBLIC_BASE_URL（J18 のリンクの起点）をそろえ、キュー（YGO-081）から取ったジョブを名前で登録したハンドラに渡して動かす。待ち受けはしない。
 // プロセスとして起こす部分（シグナル・npm run dev:worker）と、起動のときにスキーマとキューを入れること
 // （gaps.md G-088）はまだない。
 import pg from 'pg';
@@ -58,7 +58,7 @@ export async function buildWorker(options: WorkerOptions): Promise<Worker> {
     throw e;
   }
 
-  const deps: JobDeps = { clock, db, mail, keys };
+  const deps: JobDeps = { clock, db, mail, keys, publicBaseUrl: config.publicBaseUrl };
   const runner = createJobRunner({ queue: boss as unknown as JobQueue, handlers: options.handlers, deps });
   const interval = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
 
