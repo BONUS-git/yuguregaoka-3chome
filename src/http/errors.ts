@@ -42,7 +42,21 @@ export function sendValidationFailed(reply: FastifyReply): FastifyReply {
   return reply.code(400).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(VALIDATION_FAILED_BODY);
 }
 
-export const INTERNAL_BODY = errorBody('internal', 'サーバーで問題が起きました。');
+/**
+ * メールの確認のトークンの 400 の本文（ADR-0080 の D6）。違う・期限が切れた・使ったトークンを分けないため、
+ * 本文はこの 1 つの定数だけから作る。文面は [assumed]。
+ */
+export const TOKEN_INVALID_BODY = errorBody(
+  'token_invalid',
+  'リンクが正しくないか、期限が切れているか、すでに使われています。',
+);
+
+/** 400 `token_invalid` を送る。確認のトークンの 400 はこの関数だけを通す。 */
+export function sendTokenInvalid(reply: FastifyReply): FastifyReply {
+  return reply.code(400).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(TOKEN_INVALID_BODY);
+}
+
+export const INTERNAL_BODY =errorBody('internal', 'サーバーで問題が起きました。');
 
 /** 500 `internal` を送る。スタックトレースや内部の ID は返さない（api.md §5）。 */
 export function sendInternal(reply: FastifyReply): FastifyReply {

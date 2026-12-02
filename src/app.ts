@@ -6,6 +6,7 @@ import { sendInternal, sendValidationFailed } from './http/errors.js';
 import type { Enqueue } from './jobs/enqueue.js';
 import type { RateLimiter } from './rate-limit/limiter.js';
 import { registerAddressRoutes } from './routes/addresses.js';
+import { registerEmailVerificationRoutes } from './routes/email-verifications.js';
 import { registerRegistrationRoutes } from './routes/registrations.js';
 import { registerSessionRoutes } from './routes/sessions.js';
 
@@ -54,5 +55,10 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     resetTokenSigningKey: deps.resetTokenSigningKey,
   });
   registerSessionRoutes(app, { db: deps.db, keys: deps.keys, rateLimiter: deps.rateLimiter });
+  registerEmailVerificationRoutes(app, {
+    db: deps.db,
+    rateLimiter: deps.rateLimiter,
+    resetTokenSigningKey: deps.resetTokenSigningKey,
+  });
   return app;
 }
