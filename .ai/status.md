@@ -4,11 +4,11 @@
 
 - 段階: 実装
 - 今の M: M1
-- 点検 1 件
-- チケット 77/107
+- 点検 0
+- チケット 78/109
 - TC 17/71
 - FR の TC 18/18
-- gaps のチケットなし 2
+- gaps のチケットなし 0
 - CI はコンソールで
 - 今決める 0
 
@@ -19,7 +19,7 @@
 - [x] M1 の FR にすべてテスト項目（`.ai/tests/test-plan.md` の TC）がある
 - [ ] M1 の TC のテストがすべて通っている（skip と結果のないものは通っていない）
 - [?] CI（GitHub Actions）が緑（マージの時点では未確定。コンソールで見る）
-- [ ] M1 に向かう gaps の行にすべてチケットがある
+- [x] M1 に向かう gaps の行にすべてチケットがある
 - [x] 地図（`.ai/INDEX.md`）に切れも漏れもない
 - [x] M1 の FR にかかわる図があり、その「確かめた M」が M1
 - [x] 準備書（`.ai/deploy/readiness.md`）の「確かめた M」が M1
@@ -103,6 +103,7 @@
 - YGO-103 M1 の addresses・tenancies の 2 表と TC-005
 - YGO-104 G-084 推測の外れた決定のチケット YGO-102 を取り下げる
 - YGO-105 R-080 M1 の TC の 7 割と 11 の FR にチケットがない
+- YGO-128 R-085 M1 に向かう gaps の 2 行にチケットがない
 
 ## 未実装（M1 のチケットで done でない）
 - YGO-091 M1 FR-007 候補から空き家を除く（open）
@@ -134,7 +135,8 @@
 - YGO-125 M1 FR-092 流量の制限の規則と J14 の掃除（open）
 - YGO-126 R-083 マージした変更のチケットが open のまま残る失敗の再発（open）
 - YGO-127 R-084 依存の YGO-091 が open のまま YGO-094 を実装した（open）
-- YGO-128 R-085 M1 に向かう gaps の 2 行にチケットがない（open）
+- YGO-129 G-085 取り下げたチケットの一覧を roadmap.md §4 に置く（open）
+- YGO-130 G-091 TC-017 で期限切れの確認のトークンが消えることを確かめる（open）
 
 ## 暫定対応（`.ai/gaps.md` の暫定）
 - G-001（M6）掲示板の投稿の消し方は J14 の行を足すだけ。`rejected` は 30 日で本文を消し、`deleted` の行は通報のクローズから 1 年で消す `[assumed]
@@ -206,4 +208,4 @@
 - G-088（M2）本番の起動（web・worker の入口）で pg-boss のスキーマ `pgboss` と M1 のキュー（`src/jobs/queues.ts` の `retention.purge`・`mail.send`）を入れること。M1 の TC は `scripts/check.sh` の 5 の段が `scripts/queue-install.mjs` でひな型の DB に入れたキューで動くので、本番の起動で入れることを使わない。暫定は、web と worker の入口が起動のときに `queue-install.mjs` と同じ手順（`start()` でスキーマを作り、各キューを `createQueue`）を動かす `[assumed]`。web の入口と開発の起動のコマンドは `roadmap.md` §4 の M0 の残りで、使う TC のチケットを切るときに扱うので、向かう M は M1 の次の M2 に置く `[assumed]`。閉じる条件: 入口を作るチケットの受け入れ確認に、起動でスキーマとキューを入れることがあり、そのチケットが `状態: done` になる
 - G-089（M5）期限切れの確認が済まない登録を消す関数（`src/domain/registrations/expired.ts`、ADR-0087 の D4）は、M1 にない `resident_interests` を消さない。`resident_interests`（FR-109）を作るチケットが、同じ関数の `auth_tokens` の次に削除を足し、TC-016・TC-017 にその表の行を足す `[assumed]`。`address_book_daily_counts` は `residents` の削除の CASCADE なので足さない。閉じる条件: `resident_interests` を作るチケットが `状態: done` になる
 - G-090（M2）登録の経路の流量の制限（YGO-094）は、IP の主体に Fastify の `request.ip`（接続の相手のアドレス）を使う。本番でロードバランサーかプロキシの後ろに置くと、`request.ip` はプロキシのアドレスになり、すべての要求が 1 つの IP として数えられる。web の入口を作るチケットが、どのプロキシの `X-Forwarded-For` を信じるか（Fastify の `trustProxy`）を決め、`buildApp` に渡す `[assumed]`。M1 の TC は `inject` の `remoteAddress` で IP を渡し、本番の入口を使わないので、M1 を止めない。閉じる条件: web の入口を作るチケットが `trustProxy` を決めて `状態: done` になる
-- G-091（M1）登録が確認のトークンの行を書くので、TC-017 の J14 の時点で B と C の `auth_tokens` の行は期限を過ぎている。`async.md` §4 の J14 は `expires_at < now()` の行を消すが、その掃除は YGO-125 の範囲なので、TC-017 は B と C のトークンの行数を確かめず、`auth_tokens` の全体の行数は「A の 1 行が消え、増えない」（減るのは 1 行以上）だけを確かめる `[assumed]`。YGO-125 が J14 にトークンの掃除を足すとき、TC-017 の B と C の `auth_tokens` を 0 と確かめる形に直す。閉じる条件: YGO-125 が `状態: done` になり、TC-017 が B と C の `auth_tokens: 0` を確かめる
+- G-091（M1）登録が確認のトークンの行（期限は登録から 24 時間）を書くので、TC-017 の J14 の時点（`TEST_START + 24h + 1min`）で、`TEST_START` に登録した B の `auth_tokens` の行は期限を過ぎ、`TEST_START + 1h` に登録した C の行は期限の中にある。`async.md` §4 の J14 は `expires_at < now()` の行を消すが、その掃除は YGO-125 の範囲なので、TC-017 は B と C のトークンの行数を確かめず、`auth_tokens` の全体の行数は「A の 1 行が消え、増えない」（減るのは 1 行以上）だけを確かめる `[assumed]`。YGO-125 が J14 にトークンの掃除を足したあと、TC-017 を B の `auth_tokens` が 0・C が 1・全体はちょうど 2 行（A と B）減ると確かめる形に直す。閉じる条件: YGO-125 が `状態: done` になり、題に G-091 を付けたチケットで TC-017 が B の `auth_tokens: 0` と C の `auth_tokens: 1` を確かめ、`状態: done` になる
