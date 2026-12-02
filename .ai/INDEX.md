@@ -338,3 +338,5 @@
 - `.ai/tickets/YGO-126-r-083-merged-tickets-left-open.md`
 - `.ai/tickets/YGO-127-r-084-implement-ygo-091-before-094.md`
 - `.ai/tickets/YGO-128-r-085-tickets-for-m1-gaps-rows.md`
+- `.ai/tickets/YGO-129-g-085-withdrawn-tickets-list.md`
+- `.ai/tickets/YGO-130-g-091-tc-017-auth-tokens.md`
