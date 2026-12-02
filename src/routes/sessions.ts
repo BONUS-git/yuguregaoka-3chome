@@ -1,3 +1,5 @@
+// ログアウト（DELETE /api/v1/sessions/current）と再認証（POST /api/v1/sessions/current/reauthentication）は
+// YGO-115（FR-098）。ファイルの下の方に置く。認証と流量の制限は http/auth.ts のフック。
 // POST /api/v1/sessions（ログイン、api.md §7 F-02、FR-092・YGO-095）。認証なし。ハンドラは入力を確かめてログインの関数を呼ぶだけ。
 // 受け取る項目: email・password。totp_code（二要素認証、ADR-0090 の D6）はモデレーターの経路の M で足すので、まだ読まない。
 // 確かめる順（YGO-095）:
@@ -16,11 +18,18 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../adapters/keys/index.js';
 import { type LoginInput, login } from '../domain/auth/login.js';
-import { sessionCookie } from '../domain/auth/sessions.js';
-import { sendInternal, sendUnauthenticated, sendValidationFailed } from '../http/errors.js';
+import { clearedSessionCookie, deleteSession, reauthenticate, sessionCookie } from '../domain/auth/sessions.js';
+import { authenticate, rateLimitResident } from '../http/auth.js';
+import {
+  sendInternal,
+  sendReauthenticationFailed,
+  sendUnauthenticated,
+  sendValidationFailed,
+} from '../http/errors.js';
 import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 
 const ROUTE = 'POST /api/v1/sessions';
+const REAUTH_ROUTE = 'POST /api/v1/sessions/current/reauthentication';
 
 export interface SessionRouteDeps {
   db?: pg.Pool;
@@ -72,4 +81,41 @@ export function registerSessionRoutes(app: FastifyInstance, deps: SessionRouteDe
         .send({ status: 'authenticated' });
     },
   );
+
+  // DELETE /api/v1/sessions/current（ログアウト、YGO-115、ADR-0090 の D3・D4）。
+  // 認証 → 既定の流量の制限（'default'）→ 今のセッションの行を消し、204・Cookie を消す Set-Cookie・no-store。
+  app.delete(
+    '/api/v1/sessions/current',
+    { onRequest: [authenticate(deps), rateLimitResident(deps, 'default')] },
+    async (request, reply) => {
+      await deleteSession(deps.db!, request.auth!.id);
+      return reply
+        .code(204)
+        .header('cache-control', 'no-store')
+        .header('set-cookie', clearedSessionCookie())
+        .send();
+    },
+  );
+
+  // POST /api/v1/sessions/current/reauthentication（再認証、YGO-115、ADR-0090 の D5）。
+  // 認証 → 住民ごとの流量の制限（10 回／15 分。成功も失敗も数える）→ 本文の形（`{"password": "<文字列>"}`。違えば 400）
+  // → パスワードの照合。合えば reauthenticated_at を書いて 204、違えば 401 `reauthentication_failed`（セッションは残す）。
+  app.post(
+    '/api/v1/sessions/current/reauthentication',
+    { onRequest: [authenticate(deps), rateLimitResident(deps, REAUTH_ROUTE)] },
+    async (request, reply) => {
+      const password = parseReauthenticationBody(request.body);
+      if (password === undefined) return sendValidationFailed(reply);
+      const result = await reauthenticate({ db: deps.db!, clock: app.clock }, request.auth!, password);
+      if (result.kind === 'failed') return sendReauthenticationFailed(reply);
+      return reply.code(204).header('cache-control', 'no-store').send();
+    },
+  );
+}
+
+/** 再認証の本文を確かめる。オブジェクトで password が文字列でなければ undefined（400 `validation_failed`）。 */
+export function parseReauthenticationBody(body: unknown): string | undefined {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return undefined;
+  const { password } = body as Record<string, unknown>;
+  return typeof password === 'string' ? password : undefined;
 }

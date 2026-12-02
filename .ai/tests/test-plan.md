@@ -68,7 +68,7 @@
 | TC-035 | FR-094 | API | 年齢 0・15・40 の住民が、M1 の経路で同じ状態コードと同じ応答の形になる |
 | TC-036 | FR-098 | API | セッションの Cookie に `__Host-` の接頭辞・`HttpOnly`・`SameSite=Lax`・`Secure`・`Path=/` があり、`Domain` がない。`sessions.token_hash` は SHA-256 で、Cookie の平文は DB にない。JWT の形の値がない |
 | TC-037 | FR-098 | 結合 | 時計を差し替える。操作なしで 30 日、発行から 90 日で 401。`expires_at` の式が合う。`last_seen_at` は 1 時間ごとにだけ書く |
-| TC-038 | FR-098 | API | 再認証: 10 分を過ぎると 401 `reauthentication_required` で何も変えない。違うパスワードは 401 `reauthentication_failed` でセッションは残る。正しいパスワードのあとは通る。15 分 10 回を超えると 429 |
+| TC-038 | FR-098 | API | 再認証: 10 分を過ぎると 401 `reauthentication_required` で何も変えない。違うパスワードは 401 `reauthentication_failed` でセッションは残る。正しいパスワードのあとは通る。15 分 10 回を超えると 429。再認証の要る経路（`PUT /api/v1/me/password` ほか、YGO-124）を作るまでは、テストの中だけの経路（認証・既定の流量の制限・再認証の確かめをつないだもの）で確かめる |
 | TC-039 | FR-098 | API | ログアウトでセッションの行が消え、同じ Cookie は 401 |
 | TC-040 | FR-100 | API | 2 端末でログインすると一覧が 2 件。項目は `id`・`created_at`・`last_seen_at`・`current` だけで、`id` は Cookie の値とも `token_hash` とも違う |
 | TC-041 | FR-100 | API | 再認証なしでほかの端末のセッションを取り消せる。ほかの住民の `id` と存在しない `id` は同じ本文の 404。`sessions` に IP と端末の情報の列がない |

@@ -115,7 +115,7 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | `second_factor_at` timestamptz NULL | 二要素認証を済ませた日時（ADR-0090 の D6）。NULL = 済ませていない。admin の経路はこの列が NULL でないセッションだけが呼べる |
 | `invalidated_at` timestamptz NULL | 退去の受付で無効にした日時（書くのは退去の受付だけ、ADR-0090 の D4・ADR-0091 の D7） |
 
-- 認証の確かめ: `token_hash` が当たり、`invalidated_at IS NULL` かつ `expires_at > now()` の行だけを通す。
+- 認証の確かめ: `token_hash` が当たり、`invalidated_at IS NULL` かつ `expires_at >= $now` の行だけを通す（`$now` は時計の時刻をコードが引数で渡す。ちょうど `expires_at` の時刻はまだ有効、ADR-0112 の D3）。
 - 索引: (`resident_id`)（一覧・すべて消す・J7）と (`expires_at`)（J14）。
 - IP アドレスと端末の情報の列は置かない（ADR-0090 の D3）。
 

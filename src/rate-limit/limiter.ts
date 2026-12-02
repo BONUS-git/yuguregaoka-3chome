@@ -1,6 +1,7 @@
 // 流量の制限の部品（YGO-093、ADR-0088 の D1・D3・security.md §3.5、表は db.md §2 rate_limit_buckets）。
 // 経路は buildApp の rateLimiter で受け取り、認証なしの経路は最初に、認証の要る経路は認証のすぐあとに呼ぶ。
-// つないだ経路: POST /api/v1/registrations（YGO-094）・POST /api/v1/sessions（YGO-095）。ほかの経路は使う FR のチケットがつなぐ。
+// つないだ経路: POST /api/v1/registrations（YGO-094）・POST /api/v1/sessions（YGO-095）・
+// DELETE /api/v1/sessions/current（'default'）と POST /api/v1/sessions/current/reauthentication（YGO-115）。ほかの経路は使う FR のチケットがつなぐ。
 // - 数えは本来の処理とは別に、渡したプール（pg.Pool）の 1 文で先に書く。呼ぶ側のトランザクションが戻っても残る。
 // - 上限を超えた要求も数える。1 つの要求に当たる規則はすべて数え、どれか 1 つでも超えたら limited。
 // - 主体は平文で持たず、HMAC-SHA-256(hmacKey, "<規則の名前>:<主体>") の 32 バイトを key にする。

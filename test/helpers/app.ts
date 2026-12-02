@@ -13,7 +13,7 @@ import { FAKE_KEY_PREFIX, type WebKeyProvider, createWebKeyProvider } from '../.
 import { buildApp } from '../../src/app.js';
 import { FakeClock } from '../../src/clock.js';
 import { type Enqueue, createEnqueue } from '../../src/jobs/enqueue.js';
-import { createRateLimiter } from '../../src/rate-limit/limiter.js';
+import { type RateLimiter, createRateLimiter } from '../../src/rate-limit/limiter.js';
 
 /** テストの偽の時計の始まり（JST の 2026-12-01 9:00）。 */
 export const TEST_START = '2026-12-01T09:00:00+09:00';
@@ -31,6 +31,8 @@ export interface TestApp {
 export interface TestAppOptions {
   /** 積む口を差し替える（積むのが失敗したときを確かめる）。省くと本物の積む口。 */
   enqueue?: (real: Enqueue) => Enqueue;
+  /** app.ready() の前に呼ぶ。テストの中だけの経路を足す（YGO-115 の再認証の要る経路など）。 */
+  routes?: (app: FastifyInstance, deps: { db: pg.Pool; rateLimiter: RateLimiter }) => void;
 }
 
 /** 偽の鍵の KeyProvider（版 1 だけ）。鍵輪の文字列は接頭辞から実行時に組み立てる。 */
@@ -59,6 +61,7 @@ export async function buildTestApp(opts: TestAppOptions = {}): Promise<TestApp> 
   const rateLimiter = createRateLimiter({ db, clock, hmacKey: fakeSecret('rate_limit_hmac') });
   const resetTokenSigningKey = fakeSecret('reset_token_signing');
   const app = buildApp({ clock, db, keys, rateLimiter, enqueue, resetTokenSigningKey });
+  opts.routes?.(app, { db, rateLimiter });
   await app.ready();
   return {
     app,

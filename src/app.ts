@@ -38,6 +38,8 @@ export interface AppDeps {
 export function buildApp(deps: AppDeps = {}): FastifyInstance {
   const app = Fastify({ logger: false });
   app.decorate('clock', deps.clock ?? systemClock);
+  // 認証を通った今のセッション（http/auth.ts の authenticate が入れる、YGO-115）。
+  app.decorateRequest('auth', null);
 
   // 本文の解釈の失敗など、Fastify が返す 4xx は 400 `validation_failed`、それ以外は 500 `internal`（api.md §5）[assumed]。
   app.setErrorHandler((error: { statusCode?: number }, _request, reply) => {

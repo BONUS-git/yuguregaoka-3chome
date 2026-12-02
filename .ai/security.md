@@ -174,6 +174,10 @@ ADR-0091 の退去の表と保持期間の表が正本（`staff_roles`・`auth_t
 - セッションはサーバー側（DB）に持つ。JWT 等のステートレストークンは採用しない。
 - Cookie は `__Host-` プレフィックス・`HttpOnly`・`SameSite=Lax`・`Secure` を設定する。`Path=/`・`Domain` なし・`Max-Age` は発行から 90 日（操作なしの 30 日はサーバーの `expires_at` で切る）`[assumed]`。値は 32 バイトの乱数の base64url `[assumed]`。
 - **有効期限**: 操作なしで 30 日、発行から 90 日で切れる [assumed]。
+- **認証の確かめ**（ADR-0090 の D1）: 認証の要る経路は本文を読む前に Cookie を確かめ、`token_hash = sha256(値)`・`invalidated_at IS NULL`・`expires_at >= now`（`now` は時計のアダプタの時刻を引数で渡す、ADR-0112）の行だけを通す。境目は「過ぎた」で比べ、ちょうど `expires_at` の時刻はまだ有効（ADR-0112 の D3。J14 が消すのも `expires_at < now` の行）。
+  Cookie がない・同じ名前が 2 つ以上ある・値が 43 字の base64url でない（JWT の形を含む）・行がないは、どれも同じ本文の 401 `unauthenticated` `[assumed]`。
+  `last_seen_at` は前の書き込みから 1 時間を超えた要求のときだけ書き（ちょうど 1 時間では書かない `[assumed]`）、同じ UPDATE で `expires_at` を式で書き直す。書かないあいだの操作の分だけ、操作なしの 30 日は最大 1 時間早く切れる（短くなる側）。
+- **ログアウト**: `DELETE /api/v1/sessions/current` は今のセッションの行を消し、Cookie を消す `Set-Cookie`（`Max-Age=0`、属性はログインの Cookie と同じ `[assumed]`）を返す。
 - **複数デバイス**: 同時に複数の端末でセッションを持てる。住民は `GET /api/v1/sessions` で自分の有効なセッションを見て、`DELETE /api/v1/sessions/{id}` で 1 つずつ取り消せる（ADR-0090 の D2・D3）。一覧の `id` は Cookie の値とは別の識別子で、IP アドレスと端末の情報は持たない。
 - **無効にする方法**（ADR-0090 の D4）: `invalidated_at` を付けるのは退去の受付だけ（§2.4、ADR-0091 の D7）。退去した住民のセッションの行は、J7 の最初の手順ですべて消す（ADR-0091 の D8）。
   ほかの無効化はどれもセッションの行を消す: ログアウト・セッションの取り消し・パスワードの再設定の完了（すべて）・パスワードの変更（今のセッションのほかすべて）・強制ログアウト・二要素認証の解除（そのモデレーターのすべて）。
@@ -185,14 +189,15 @@ ADR-0091 の退去の表と保持期間の表が正本（`staff_roles`・`auth_t
 ### §3.4 再認証
 
 - **条件**: そのセッションで直近 10 分以内にパスワードを入力していること [assumed]（ADR-0090 の D5）。確認は `sessions.reauthenticated_at` で行い、ログインと再認証（`POST /api/v1/sessions/current/reauthentication`）のときに書く。
-- 再認証のパスワードが違えば 401 `reauthentication_failed` を返し、セッションは残す。試行は流量の制限の対象で、住民ごとに 10 回／15 分（§3.5、ADR-0090 の D5・ADR-0088 の D2）。
+- 「直近 10 分以内」は `reauthenticated_at >= now − 10 分` で、ちょうど 10 分はまだ通す（境目は「過ぎた」で比べる、ADR-0112 の D3）。
+- 再認証のパスワードが違えば 401 `reauthentication_failed` を返し、セッションは残す。1024 字を超えるパスワードはハッシュを計算せずに同じ 401 にする（ログインの上限と同じ）[assumed]。試行は流量の制限の対象で、住民ごとに 10 回／15 分（§3.5、ADR-0090 の D5・ADR-0088 の D2）。
 - **再認証が必要な操作**（MVP の 6 つ。段階 2 のエクスポートは作るときに足す、`roadmap.md` S2-6）: 退去（`DELETE /api/v1/me`）・パスワードの変更（`PUT /api/v1/me/password`）・メールアドレスの変更（`PUT /api/v1/me/email`）・二要素認証の登録（`POST /api/v1/me/second-factor`）・通報への操作（`POST /api/v1/admin/reports/{id}/actions`。投稿の取り下げを含む）・確認待ちの手紙への操作（`POST /api/v1/admin/held-letters/{id}/actions`）。
 - 条件を満たさなければ 401 `reauthentication_required` を返し、何も変えない。確かめる順番は、認証 → 流量の制限（§3.5）→ ロールと二要素認証（admin の経路、§4.1）→ 再認証 → 入力の検証と対象の確かめ（ADR-0090 の D5）。認証なしの経路は、流量の制限を最初に確かめる。
 - 住民への処置の経路を作るとき（OQ-048）は、その操作も再認証の対象に足す。
 
 ### §3.5 CSRF 対策と流量の制限
 
-- CSRF 対策: `Origin` ヘッダの検査 ＋ 独自ヘッダ（`X-Requested-With` 相当）の確認。
+- CSRF 対策: `Origin` ヘッダの検査 ＋ 独自ヘッダ（`X-Requested-With` 相当）の確認。状態を変えるすべての経路（認証なしのログイン・登録を含む）に 1 つのフックでかける。まだ実装がなく、`SameSite=Lax` の Cookie だけで守っている（`gaps.md` G-094、YGO-143）。
 - **流量の制限**（ADR-0088・ADR-0102 の D4）: PostgreSQL の `rate_limit_buckets`（`db.md` §2）で、固定の窓ごとに数える。1 つの要求に当たる規則をすべて数え、どれか 1 つでも上限を超えたら 429（code は `rate_limited`。手紙・投稿・住所録の追加の 1 日の上限の `daily_limit_reached` とは分ける）を返し、本来の処理をしない。残りの回数・窓の終わりの時刻・`Retry-After` は返さない（api.md §5）。
   規則の表（正本。値はどれも `[assumed]`。経路は api.md §7）:
 

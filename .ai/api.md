@@ -133,10 +133,14 @@ db.md §4 の状態遷移に合わせる。
 
 ## §4 認証と権限の確認の位置
 
-- 認証は Fastify の preHandler で行う。方式はメールアドレス＋パスワード（ADR-0080、OQ-028 は決定）。
+- 認証は Fastify の onRequest のフック（本文を読む前）で行い、再認証は preHandler のフックで確かめる（`src/http/auth.ts`）。方式はメールアドレス＋パスワード（ADR-0080、OQ-028 は決定）。
   セッションはサーバー側に持ち、複数の端末で同時に持てる（ADR-0090、OQ-036 は決定）。詳細は security.md §3。
 - 認証なしで呼べるのは次の 9 つだけ（NFR-014）: 住所の候補、入居の一覧（`GET /api/v1/addresses/occupancy`。登録の前にもいつでも見せるため。住所と `occupied` だけを返し、セッションの有無で応答を変えない、ADR-0084 の D10・D15）、登録、ログイン、興味の一覧（登録の画面で選ぶため。一覧だけを返し、住民の情報と件数は返さない、ADR-0039）、メールの確認の完了（`POST /api/v1/email-verifications`）、確認のメールの送り直し（`POST /api/v1/email-verification-requests`）、パスワードの再設定の依頼（`POST /api/v1/password-reset-requests`）、再設定の完了（`POST /api/v1/password-resets`）。
   認証の経路は、どれもアカウントがあるか・確認が済んでいるかを状態コードと応答の本文で明かさない（ADR-0080 の D4〜D7、§7 F-02）。
+- 認証の要る経路は、本文を読む前（onRequest）に `__Host-session` の Cookie を確かめる。Cookie がない・同じ名前が 2 つ以上ある・
+  値が 43 字の base64url でない・`token_hash`（値の SHA-256）の行がない・`invalidated_at` がある・`expires_at` を過ぎた（ちょうど `expires_at` の時刻はまだ通す、ADR-0112 の D3）、はどれも
+  同じ本文の 401 `unauthenticated`（ログインの失敗とは別の文面）`[assumed]`。通れば、前の書き込みから 1 時間を超えたときだけ
+  `last_seen_at` と `expires_at` を書き直す（security.md §3.3）。認証のすぐあとに住民ごとの流量の制限を数える（ADR-0090 の D5）。
 - 再認証が要る 6 つの操作（§7 F-02 の再認証）は、直近 10 分以内に再認証していなければ 401 `reauthentication_required` を返し、何も変えない（ADR-0090 の D5）。
 - 本人のものかの確認は C3 で行う。本人のものでないときや存在しないときは `404` を返し、存在するかどうかを明かさない [inferred]。
   例外は手紙の通報（`POST /api/v1/reports` の `mailbox_item_id`）で、本人の行でないときや存在しないときも、受け付けたときと同じ `202` を返して何も保存しない（§7 F-08、ADR-0078 の D10）。
@@ -157,7 +161,7 @@ db.md §4 の状態遷移に合わせる。
 | 状態コード | code |
 |---|---|
 | 400 | `validation_failed`、`body_too_long`、`token_invalid`（メールの確認・パスワードの再設定のトークンが違う・切れた・使った。どれかは区別しない、ADR-0080 の D6・D7） |
-| 401 | `unauthenticated`（ログインの失敗も、メールアドレスがない・パスワードが違う・確認が済んでいない・二要素認証のコードが違う、のどれも同じ、ADR-0080 の D5）、`second_factor_required`（二要素認証を有効にしたモデレーターが、正しいパスワードを `totp_code` なしで送った。セッションは作らない、ADR-0090 の D6）、`reauthentication_required`（再認証が要る操作で、直近 10 分以内に再認証していない。何も変えていない、ADR-0090 の D5）、`reauthentication_failed`（再認証のパスワードが違う。セッションは残す、ADR-0090 の D5） |
+| 401 | `unauthenticated`（ログインの失敗も、メールアドレスがない・パスワードが違う・確認が済んでいない・二要素認証のコードが違う、のどれも同じ、ADR-0080 の D5。認証の要る経路でセッションがない・切れた・無効のときも同じコードで、文面はログインの失敗と分ける、§4）、`second_factor_required`（二要素認証を有効にしたモデレーターが、正しいパスワードを `totp_code` なしで送った。セッションは作らない、ADR-0090 の D6）、`reauthentication_required`（再認証が要る操作で、直近 10 分以内に再認証していない。何も変えていない、ADR-0090 の D5）、`reauthentication_failed`（再認証のパスワードが違う。セッションは残す、ADR-0090 の D5） |
 | 403 | `forbidden`（admin 経路のみ。モデレーターでない・二要素認証を済ませていないセッション、ADR-0090 の D6） |
 | 404 | `not_found` |
 | 409 | `conflict`（登録で選んだ住所を割り当てられない。行のある住所と、同じ住所を同時に選んだ登録の負けた側を分けない、ADR-0082 の D3。ほかに二要素認証を有効にしたあとの作り直しなど） |
@@ -212,10 +216,10 @@ db.md §4 の状態遷移に合わせる。
 | `POST` | `/api/v1/email-verifications` | メールの確認を済ませる（確認のメールのトークンを受け取る）。メールアドレスの変更の確認にも使う。認証なし。本文は `{"token": "<リンクのトークン>"}` `[assumed]`。`token` が文字列でなければ 400（`validation_failed`）。トークンが違う・切れた・使ったは 400（`token_invalid`）。登録の確認のトークンは登録から 24 時間で切れる（ADR-0087 の D2）。メールアドレスの変更の確認が通ったときは、同じトランザクションで前のアドレスを暗号化して `auth_tokens.old_email_encrypted` に書き、J18 `mail.send`（`kind = email_change_notice`）を積む（ADR-0090 の D7・ADR-0102 の D7、async.md §4 J18） | 204, 400, 429 | FR-091, FR-092, ADR-0080, ADR-0087 |
 | `POST` | `/api/v1/email-verification-requests` | 確認のメールを送り直す（メールアドレスを受け取る）。認証なし。確認が済んでいない登録があってもなくても同じ 202。登録から 24 時間を過ぎた登録には送らない（期限は延びない、ADR-0087 の D2）。送るときは同じトランザクションで新しいトークンを作り（前のまだ使っていないトークンは消す）、J18 `mail.send`（`kind = email_verification`）を積む（async.md §4 J18） | 202, 400, 429 | FR-091, FR-092, ADR-0080, ADR-0087 |
 | `POST` | `/api/v1/sessions` | ログイン（`email`・`password`・任意の `totp_code`）。認証なし。確かめる順は、本文を読む前に IP ごとの流量の制限（429。JSON として読めない本文も数える）→ 本文に空白でない `email` の文字列があればメールアドレスごとの流量の制限（429。`email` の文字列がない要求ではこの規則を数えない、security.md §3.5）→ 本文の形（オブジェクトでない・`email` か `password` が文字列でない・`email` が空白だけは 400 `validation_failed`）→ 認証 `[assumed]`。失敗はどれも同じ本文の 401（`unauthenticated`）で、アドレスがない・パスワードが違う・確認が済んでいない・退去を受け付けた住民を分けない。メールアドレスの HMAC は鍵輪の新旧の版で作り (版, 値) の組で引く（db.md §2）。通れば 200 `{"status":"authenticated"}`（`Cache-Control: no-store`。住民 ID・住所・メールアドレスは返さない）と `Set-Cookie`（security.md §3.3）を返し、1 つのトランザクションで `sessions` の行と `residents.last_login_at` を書く `[assumed]`。二要素認証を有効にしたモデレーターが `totp_code` なしで正しいパスワードを送れば 401（`second_factor_required`） | 200, 400, 401, 429 | FR-092, FR-098, ADR-0080, ADR-0090 |
-| `DELETE` | `/api/v1/sessions/current` | ログアウト（今のセッションの行を消す） | 204 | FR-098, ADR-0090 |
+| `DELETE` | `/api/v1/sessions/current` | ログアウト（今のセッションの行を消す）。確かめる順は、認証（401 `unauthenticated`）→ 既定の流量の制限（429、security.md §3.5 の既定の行）。通れば 1 つのトランザクションで今のセッションの行を消し、204・`Cache-Control: no-store`・Cookie を消す `Set-Cookie`（`__Host-session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` `[assumed]`）を返す。同じ住民のほかのセッションは残る。消した Cookie はどの経路でも 401 | 204, 401, 429 | FR-098, ADR-0090 |
 | `GET` | `/api/v1/sessions` | 自分の有効なセッションの一覧（`id`・`created_at`・`last_seen_at`・`current` だけ。`id` は Cookie の値とは別の識別子。件数は返さない） | 200 | FR-100, ADR-0090 |
 | `DELETE` | `/api/v1/sessions/{id}` | 自分のセッションを 1 つ取り消す（行を消す）。ほかの住民の `id`・存在しない `id` は 404 | 204, 404 | FR-100, ADR-0090 |
-| `POST` | `/api/v1/sessions/current/reauthentication` | 再認証（`password`）。違えば 401（`reauthentication_failed`）でセッションは残す | 204, 401, 429 | FR-098, ADR-0090 |
+| `POST` | `/api/v1/sessions/current/reauthentication` | 再認証（本文 `{"password": "<文字列>"}`）。確かめる順は、本文を読む前に認証（401 `unauthenticated`）→ 住民ごとの流量の制限（10 回／15 分。成功も失敗も、読めない本文も数え、超えれば 429。security.md §3.5）→ 本文の形（オブジェクトでない・`password` が文字列でないは 400 `validation_failed`）→ パスワードの照合。合えば `reauthenticated_at` を書いて 204（`Cache-Control: no-store`）。違う・1024 字を超えるは 401（`reauthentication_failed`）で何も書かず、セッションは残す | 204, 400, 401, 429 | FR-098, ADR-0090 |
 | `POST` | `/api/v1/password-reset-requests` | パスワードの再設定を依頼する（メールアドレスを受け取る）。認証なし。住民がいてもいなくても同じ 202。確認が済んだ住民がいるときだけ、同じトランザクションで再設定のトークンを作り、J18 `mail.send`（`kind = password_reset`）を積む（ADR-0080 の D7、async.md §4 J18） | 202, 400, 429 | FR-092, ADR-0080 |
 | `POST` | `/api/v1/password-resets` | パスワードの再設定を済ませる（トークンと新しいパスワード）。認証なし。その住民のセッションの行をすべて消す | 204, 400, 429 | FR-092, ADR-0080 |
 | `PUT` | `/api/v1/me/password` | パスワードを変える。再認証が要る。今のセッションのほかのセッションの行をすべて消す | 204, 400, 401 | FR-092, ADR-0090 |
@@ -237,7 +241,8 @@ db.md §4 の状態遷移に合わせる。
 - セッションを無効にするのは、退去の受付だけが `invalidated_at` を付け（§2.4、ADR-0091 の D7）、ほかはどれもセッションの行を消す: ログアウト・`DELETE /api/v1/sessions/{id}`・再設定の完了（すべて）・パスワードの変更（今のセッションのほかすべて）・強制ログアウトと二要素認証の解除（運用者の CLI）（ADR-0090 の D4）。強制ログアウトは運用者の CLI だけで行い、HTTP の経路は作らない（§8）。
 - **再認証**（ADR-0090 の D5）: 条件は、そのセッションで直近 10 分以内にパスワードを入れたこと（ログインと `POST /api/v1/sessions/current/reauthentication`）。要るのは MVP では次の 6 つで（段階 2 のエクスポートは作るときに足す）、満たさなければ 401 `reauthentication_required` を返して何も変えない。
   `DELETE /api/v1/me`・`PUT /api/v1/me/password`・`PUT /api/v1/me/email`・`POST /api/v1/me/second-factor`・`POST /api/v1/admin/reports/{id}/actions`・`POST /api/v1/admin/held-letters/{id}/actions`。
-  確かめる順番は、認証 → ロールと二要素認証（admin の経路）→ 再認証 → 入力の検証と対象の確かめ。
+  確かめる順番は、認証 → 流量の制限 → ロールと二要素認証（admin の経路）→ 再認証 → 入力の検証と対象の確かめ。
+  再認証の確かめは `reauthenticated_at >= now − 10 分` で、ちょうど 10 分はまだ通す（境目は「過ぎた」で比べる、ADR-0112 の D3）。
 - **二要素認証**（ADR-0090 の D6）: モデレーターが `POST /api/v1/me/second-factor` で TOTP の秘密を受け取り、`…/confirmation` で有効にする。有効にしたモデレーターはログインで `totp_code` も送る。作り直しと解除は運用者の CLI だけ（§8）。
 
 興味は本人だけが読み書きできる。ほかの住民・モデレーターの興味を返す経路は作らない（§8、security.md §4.2）。
@@ -594,7 +599,7 @@ OQ-066 の答え（2026-11-20、ADR-0065）で、知り合いには相手の同�
 | NFR-019 | §4（admin 経路は二要素認証を済ませたセッションだけ）・§7 F-02 `/me/second-factor`（ADR-0090 の D6） |
 | NFR-006 | §5（エラーに内部情報を返さない） |
 | NFR-011 | §1 原則 5・§8 |
-| NFR-014 | §4（認証の preHandler） |
+| NFR-014 | §4（認証の onRequest のフック） |
 | NFR-047 | §3（メッセージは日本語のみ） |
 | NFR-048 | §3（時刻は JST の ISO 8601） |
 | NFR-051 | §2（API・DB・バッチの責務の分け方） |

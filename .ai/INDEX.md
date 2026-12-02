@@ -352,3 +352,4 @@
 - `.ai/tickets/YGO-140-config-refuse-foreign-secrets.md`
 - `.ai/tickets/YGO-141-registration-attempt-notice.md`
 - `.ai/tickets/YGO-142-retention-purge-skip-failing-row.md`
+- `.ai/tickets/YGO-143-g-094-csrf-origin-custom-header.md`
