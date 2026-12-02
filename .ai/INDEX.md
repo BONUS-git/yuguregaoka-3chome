@@ -206,6 +206,7 @@
 - `.ai/reviews/0006-phase-evaluation-2026-11-29.md` — 段階の評価（2026-11-29、R-077〜R-078）
 - `.ai/reviews/0007-phase-evaluation-2026-11-30.md` — 段階の評価（2026-11-30、R-079）
 - `.ai/reviews/0008-phase-evaluation-2026-12-01.md` — 段階の評価（2026-12-01、R-080〜R-082）
+- `.ai/reviews/0009-phase-evaluation-2026-12-02.md` — 段階の評価（2026-12-02、R-083〜R-086）
 
 ## チケット（`.ai/tickets/`）
 
@@ -334,3 +335,6 @@
 - `.ai/tickets/YGO-123-m1-fr-092-j18-job-checks.md`
 - `.ai/tickets/YGO-124-m1-fr-092-change-email-password.md`
 - `.ai/tickets/YGO-125-m1-fr-092-rate-limit-rules-j14.md`
+- `.ai/tickets/YGO-126-r-083-merged-tickets-left-open.md`
+- `.ai/tickets/YGO-127-r-084-implement-ygo-091-before-094.md`
+- `.ai/tickets/YGO-128-r-085-tickets-for-m1-gaps-rows.md`
