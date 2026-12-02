@@ -58,7 +58,7 @@ sequenceDiagram
     C4->>C7: mail_token_encrypted・mail_token_key_version を NULL にする（J18 の手順 4）
     V->>C1: 確認のリンクを開く（トークンは URL のフラグメント）
     C1->>C2: POST /api/v1/email-verifications（token）
-    C2->>C7: credentials.email_verified_at を書く
+    C2->>C7: 1 つのトランザクションで auth_tokens.used_at と credentials.email_verified_at を書く（token_hash で引く、ADR-0102）
     C2-->>C1: 204（違う・切れた（登録から 24 時間）・使ったトークンは 400 token_invalid）
     V->>C1: ログインする
     C1->>C2: POST /api/v1/sessions（email・password）
