@@ -1,5 +1,5 @@
 # YGO-108 M1 FR-002 プールにない住所の登録の 400
-状態: open
+状態: done
 M: M1
 
 ## 目的
@@ -20,6 +20,7 @@ YGO-089 が住所のプールの静的な定義（`src/domain/addresses/pool.ts`
 - `POST /api/v1/registrations` で、住所がプールにない（`夕暮ヶ丘三丁目 99-1`）・解釈できない（`""`・`夕暮ヶ丘三丁目`）ときに、DB に触れる前に 400 `validation_failed` を返すこと（`api.md` §5、ADR-0082 の D3、ADR-0110 の D4）。YGO-090 の経路がすでにそうなっていれば、経路は直さずテストだけを足す。
 - TC-004 のテスト（API）: 400 のあと `residents`・`credentials`・`addresses`・`tenancies` に行がない。あわせて、400 のあとに `jobs` に J18 `mail.send` の行が積まれていないことを確かめる（YGO-094 が作る積む口を通らない）。
 - 値は偽の値（架空の街の住所。`.ai/environment.md` §4.2）。
+- 今の状態: 経路はプールの判定（`parseRegistrationBody` の `parseAddress`）で、DB と積む口より前に 400 を返している。経路は直さず、TC-004 のテストを足した（`test/test_TC_004_registration_address_not_in_pool.test.ts`）。
 
 ## 直さないところ
 - プールの範囲と正しい形: YGO-089（ADR-0110）。
