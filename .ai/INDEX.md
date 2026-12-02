@@ -346,3 +346,9 @@
 - `.ai/tickets/YGO-134-m1-tc-052-053-055-registration-marks.md`
 - `.ai/tickets/YGO-135-m1-tc-054-065-registration-409-birthday.md`
 - `.ai/tickets/YGO-136-m1-tc-062-profile-input-no-emoji.md`
+- `.ai/tickets/YGO-137-candidates-rate-limit.md`
+- `.ai/tickets/YGO-138-email-hmac-both-versions.md`
+- `.ai/tickets/YGO-139-rate-limit-before-body-parse.md`
+- `.ai/tickets/YGO-140-config-refuse-foreign-secrets.md`
+- `.ai/tickets/YGO-141-registration-attempt-notice.md`
+- `.ai/tickets/YGO-142-retention-purge-skip-failing-row.md`
