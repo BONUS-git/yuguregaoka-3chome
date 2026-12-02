@@ -86,6 +86,22 @@ export function postRegistration(t: TestApp, payload: object, ip: string = newTe
   return t.app.inject({ method: 'POST', url: '/api/v1/registrations', payload, remoteAddress: ip });
 }
 
+/** 登録の要求を、そのままの文字列の本文と Content-Type で送る（読めない本文の扱いを確かめる）。 */
+export function postRawRegistration(
+  t: TestApp,
+  raw: string,
+  contentType: string,
+  ip: string = newTestIp(),
+): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'POST',
+    url: '/api/v1/registrations',
+    payload: raw,
+    headers: { 'content-type': contentType },
+    remoteAddress: ip,
+  });
+}
+
 /** 実行のたびに違う、12 文字以上のパスワード。 */
 export function newPassword(): string {
   return randomBytes(24).toString('base64url');
