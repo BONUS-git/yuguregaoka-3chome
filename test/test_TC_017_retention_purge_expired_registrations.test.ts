@@ -43,6 +43,7 @@ beforeAll(async () => {
     db: t.db,
     mail: new MockMailAdapter(),
     keys: createWorkerKeyProvider({ emailKeyring: `${FAKE_KEY_PREFIX}:email:1`, emailKeyCurrentVersion: 1 }),
+    publicBaseUrl: 'https://town.example.invalid',
   };
   runner = createJobRunner({ queue: boss as unknown as JobQueue, handlers: M1_HANDLERS, deps });
 });
