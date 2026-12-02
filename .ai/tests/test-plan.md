@@ -1,6 +1,6 @@
 # テスト項目書（M1）
 
-- 対象: `.ai/roadmap.md` §4 の `- M1:` の行の FR 18 件（FR-001, FR-002, FR-003, FR-007, FR-008, FR-009, FR-010, FR-091, FR-092, FR-094, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127）と、`scripts/check.sh` の振る舞い（NFR-063。シェルのテストで確かめ、結果は `test-results/sh/`）と、M1 の TC が使うサーバーの部品（差し替えられる時計、NFR-048・NFR-061。KeyProvider の偽の鍵、NFR-016・FR-092。キューに積む口、NFR-061・FR-010・FR-091。worker のジョブの実行、NFR-061・FR-010・FR-091。流量の制限、NFR-013・FR-092。設定の読み込み、NFR-016。モックのメールのアダプタ、NFR-061・FR-091）。
+- 対象: `.ai/roadmap.md` §4 の `- M1:` の行の FR 18 件（FR-001, FR-002, FR-003, FR-007, FR-008, FR-009, FR-010, FR-091, FR-092, FR-094, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127）と、`scripts/check.sh` の振る舞い（NFR-063。シェルのテストで確かめ、結果は `test-results/sh/`）と、M1 の TC が使うサーバーの部品（差し替えられる時計、NFR-048・NFR-061。KeyProvider の偽の鍵、NFR-016・FR-092。キューに積む口、NFR-061・FR-010・FR-091。worker のジョブの実行、NFR-061・FR-010・FR-091。流量の制限、NFR-013・FR-092。設定の読み込み、NFR-016。モックのメールのアダプタ、NFR-061・FR-091）と、C1 の部品のテストの道具（NFR-063）。
 - 根拠: `.ai/requirements.md`、`.ai/api.md` §5・§7 の F-01・F-02・F-19、`.ai/db.md` §2、`.ai/async.md` の J14・J18・§7、`.ai/security.md` §3・§4.2、各 ADR、M1 の図（`.ai/diagrams/m1-*.md`）。
 - roadmap §4 の受け入れ条件 A-xx にかかわる TC は、確かめることの末尾に括弧で番号を書く。
 
@@ -14,7 +14,7 @@
 - どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備（`test/setup.ts`）で、外への接続を失敗させる。
 - メールは ADR-0033 のモックのアダプタで確かめる（外の SMTP には送らない）。
 - 偽の値は `.ai/environment.md` §4.2 のとおり: メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、存在しない住所は `夕暮ヶ丘三丁目 99-1`、鍵は `EXAMPLE_KEY_DO_NOT_USE`（鍵輪の変数だけは `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をカンマで並べる。例 `EXAMPLE_KEY_DO_NOT_USE:email:1`、§3.3）、漏れを探す目印の文字列は `EXAMPLE_MARKER_DO_NOT_USE` `[assumed]`。
-- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
+- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083、TC-076 は YGO-131）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
 
 ## 種類
 
@@ -106,6 +106,7 @@
 | TC-073 | NFR-061, FR-010, FR-091 | 部品 | worker のジョブの実行（`src/jobs/runner.ts`・`src/worker.ts`、`.ai/async.md` §5・ADR-0100）: 積んだ J18 `mail.send` を `runOnce` で取ると、名前で登録したハンドラが中身・偽の時計の時刻・DB のプール・モックのメール・鍵の版・ジョブの情報（ID・名前・`retryCount`・`retryLimit`）を受け取り、ジョブは `completed`。J14 `retention.purge` を時計の JST の日付で積むと中身 `{}` でハンドラが動き `completed`。空のキューでは `null` でハンドラを呼ばない。ハンドラが投げるとジョブは `retry` で、出力は `{error: <例外の名前>}` だけ（メッセージを出さない）、直後の `runOnce` は `null`。登録していない名前・M1 の外の名前は取る前に `JobRunnerError` で断り、ジョブは `created` のまま。M1 の外の名前・関数でないハンドラの登録も断る。`buildWorker` は環境変数からモックのメール・`EMAIL_KEYRING` の鍵だけ（HMAC の鍵なし）・渡した時計をそろえて積んだジョブを動かし、`stop()` は 2 回呼んでも投げない。`PUBLIC_BASE_URL` がないと `ConfigError`。`start()` のあとに積んだジョブは動き、`stop()` のあとに積んだジョブは `created` のまま（YGO-084） |
 | TC-074 | NFR-013, FR-092 | 部品 | 流量の制限（`src/rate-limit/`、ADR-0088・`.ai/security.md` §3.5・`.ai/db.md` §2 `rate_limit_buckets`）: 規則の定義が §3.5 の規則の表と経路・主体・上限・窓の幅で過不足なく合い、入居の一覧と候補は 1 つの規則を共有する。登録は同じ IP の 4 回目が 1 時間の規則に、1 日の 11 回目が 1 日の規則に当たる（UTC の 0 時で窓が変わる）。上限を超えた要求も数える。`key` は `HMAC-SHA-256(鍵, "<規則の名前>:<主体>")` の 32 バイトで平文を含まず、`window_start` は窓の始まり、`updated_at` は最後に数えた時刻。メールアドレスは大文字と小文字を同じに数え、IPv6 は /64、IPv4 はアドレスごと、IPv4 射影は IPv4 として数える。入居の一覧と候補を合わせた 61 回目が当たる。既定は住民 ID があれば住民ごと、なければ IP ごとで 301 回目が当たる。ログインでメールアドレスの規則が超えたあとも IP の規則を数える。呼ぶ側のトランザクションを ROLLBACK しても数えは残り、同時の 20 回で数えが欠けない。ない経路・要る主体がない・IP の形でない・UUID でない住民 ID・空の鍵は `RateLimitError` で断り、1 行も書かず、メッセージに値を出さない。`replyRateLimited` は 429 `rate_limited`（`api.md` §5 の形）で `Retry-After` を返さない（YGO-093。経路につないだ 429 は TC-019 ほかの FR の TC） |
 | TC-075 | NFR-061, FR-091 | 部品 | モックのメールのアダプタ（`src/adapters/mail/`、ADR-0033）: 送った宛先・件名・本文を送った順に記録し、テストから読める。送ったあとに元の値や記録の写しを変えても記録は変わらず、`clear` で空になる。送るときに外への接続を開かず、ネットワークのモジュールを import しない。`MAIL_ADAPTER` がない・`mock`・空文字のとき、選択がモックのアダプタを返し、選ぶたびに別のアダプタで記録が混ざらない。`smtp_local` の選択はアダプタがまだないことを出して失敗する（YGO-083。モックを使う確認の完了は TC-020） |
+| TC-076 | NFR-063 | 部品 | C1 の部品のテストの道具（YGO-131）: `*.test.tsx` のテストが jsdom で動き、React の部品を描いて Testing Library で読め、差し替えた `fetch` で動かせ、外への接続は失敗のまま。テストのファイルの中の小さな部品だけを使い、画面を作らない |
 
 ## M1 の外の TC
 
