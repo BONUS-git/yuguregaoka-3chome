@@ -21,6 +21,20 @@ export function sendAddressConflict(reply: FastifyReply): FastifyReply {
   return reply.code(409).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(ADDRESS_CONFLICT_BODY);
 }
 
+/**
+ * ログインの失敗の 401 の本文（ADR-0080 の D5）。アドレスがない・パスワードが違う・確認が済んでいない・
+ * 退去を受け付けた住民を分けないため、本文はこの 1 つの定数だけから作る。文面は [assumed]。
+ */
+export const UNAUTHENTICATED_BODY = errorBody(
+  'unauthenticated',
+  'メールアドレスかパスワードが違うか、メールアドレスの確認が済んでいません。',
+);
+
+/** 401 `unauthenticated` を送る。ログインの 401 はこの関数だけを通す。 */
+export function sendUnauthenticated(reply: FastifyReply): FastifyReply {
+  return reply.code(401).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(UNAUTHENTICATED_BODY);
+}
+
 export const VALIDATION_FAILED_BODY = errorBody('validation_failed', '入力の内容が正しくありません。');
 
 /** 400 `validation_failed` を送る。どの項目が違ったかは返さない [assumed]。 */
