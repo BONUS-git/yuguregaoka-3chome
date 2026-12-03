@@ -73,6 +73,32 @@ export function getMe(t: TestApp, cookie?: string): Promise<LightMyRequestRespon
   });
 }
 
+/** GET /api/v1/profiles/{address}（YGO-110）。住所は URL の符号化をして送る。cookie を省くと Cookie のヘッダなし。 */
+export function getProfile(t: TestApp, address: string, cookie?: string): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'GET',
+    url: `/api/v1/profiles/${encodeURIComponent(address)}`,
+    headers: cookie === undefined ? {} : { cookie },
+    remoteAddress: newTestIp(),
+  });
+}
+
+/**
+ * PATCH /api/v1/me（YGO-110）。payload が文字列ならそのまま送り、Content-Type は application/json。
+ * cookie を省くと Cookie のヘッダなし。
+ */
+export function patchMe(t: TestApp, payload: unknown, cookie?: string): Promise<LightMyRequestResponse> {
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (cookie !== undefined) headers.cookie = cookie;
+  return t.app.inject({
+    method: 'PATCH',
+    url: '/api/v1/me',
+    payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    headers,
+    remoteAddress: newTestIp(),
+  });
+}
+
 export interface VerifiedRegistration {
   body: RegistrationBody;
   registration: LightMyRequestResponse;

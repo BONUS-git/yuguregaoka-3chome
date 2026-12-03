@@ -1,10 +1,10 @@
 # YGO-110 M1 FR-008・FR-009 プロフィールとニックネーム
-状態: open
+状態: done
 M: M1
 種類: 実装
 
 ## 目的
-目標の受け入れ条件 1 を進める。FR-008（プロフィール）の TC-009〜TC-011 と FR-009（ニックネーム）の TC-012 を受け持つ（YGO-105、R-080）。
+目標の受け入れ条件 1 を進める。FR-008（プロフィール）の TC-009〜TC-011 と FR-009（ニックネーム）の TC-012、`PATCH /api/v1/me` の守りの TC-078 を受け持つ（YGO-105、R-080）。
 プロフィールの項目を `address`・`nickname`・`bio` に限り、存在を明かさない 404 と取得の流量の制限を持つ `GET /api/v1/profiles/{address}` と、`PATCH /api/v1/me` のニックネームと自己紹介を作る（`api.md` §7 F-02、`security.md` §4.2 のプロフィール）。
 
 ## 依存
@@ -17,9 +17,10 @@ M: M1
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
 
 ## 範囲
-- 対象: FR-008（TC-009・TC-010・TC-011）、FR-009（TC-012）。
+- 対象: FR-008（TC-009・TC-010・TC-011）、FR-009（TC-012・TC-078）。
 - `GET /api/v1/profiles/{address}`: 項目は `address`・`nickname`・`bio` だけ。空き家・行のない住所・存在しない住所はどれも同じ本文の 404、セッションがなければ 401。住民ごとに 1 時間 60 回まで通り、61 回目は 429（本文に残りの数がなく、`Retry-After` もない）。
-- `PATCH /api/v1/me`: `nickname`・`bio` を変える。`nickname` は `null` に戻せる。顔写真の項目はない。
+- `PATCH /api/v1/me`: `nickname`・`bio` を変える。`nickname` は `null` に戻せる。顔写真の項目はない。経路の守り（`api.md` §7 F-02・`security.md` §3.5）: 認証（401）→ 既定の流量の制限（住民ごとに 300 回／5 分、429）→ 本文の形と長さの上限（`nickname` 30・`bio` 400 コードポイント、400）`[assumed]`（TC-078）。
+- CSRF（`security.md` §3.5・T-08）はどの経路にもまだなく、M1 の TC にないので入れない（`gaps.md` G-093、M2）。
 - 登録でニックネームを省けて、プロフィールでは `null` になる（TC-012）。
 - 絵文字の検査（FR-124）はこのチケットでは入れない（YGO-111）。
 
@@ -32,5 +33,6 @@ M: M1
 ## 受け入れ確認
 1. このチケットの 1〜4 行目が `# YGO-110 M1 FR-008・FR-009 プロフィールとニックネーム`・`状態: done`・`M: M1`・`種類: 実装`。
 2. YGO-093・YGO-098 のチケットの 2 行目が `状態: done`。
-3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-009`・`TC-010`・`TC-011`・`TC-012` をそれぞれ含む `testcase` が passed で、`skipped` がない。
+3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-009`・`TC-010`・`TC-011`・`TC-012`・`TC-078` をそれぞれ含む `testcase` が passed で、`skipped` がない。
 4. テストの値はどれも偽の値。
+5. 経路の守りをそれぞれテストで確かめる: `GET /profiles/{address}` の認証の要否（401、TC-010）と住民ごとの流量の制限（60 回／1 時間、TC-011）、`PATCH /me` の認証の要否（401）・既定の流量の制限（300 回／5 分）・入力の断る条件と長さの上限（400）（TC-078）。
