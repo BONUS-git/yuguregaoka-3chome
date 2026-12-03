@@ -6,7 +6,7 @@
 // - 上限の 999 を超えても、そのまま返す（CHECK は登録のときの値だけに掛かる）。
 // - 列は書き換えず、読むときに計算する。呼ぶ側は age_base_date を `age_base_date::text` で読む
 //   （node-pg は date の列を動かす機械の地方時の Date にするので、日付がずれうる）。
-// GET /me などの経路で返すのは YGO-114 の範囲（ここでは経路につながない）。
+// 呼ぶのは本人のプロフィールの getMe（domain/residents/me.ts、GET /me、YGO-114）。
 import { type Clock, jstDateOf } from '../../clock.js';
 
 export interface AgeSource {

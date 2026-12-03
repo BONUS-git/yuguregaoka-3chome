@@ -108,14 +108,18 @@ export interface VerifiedRegistration {
   cookie: string;
 }
 
-/** 登録 → 確認の前のログイン → J18 → 確認 → ログインを動かし、途中の応答をすべて返す。 */
+/**
+ * 登録 → 確認の前のログイン → J18 → 確認 → ログインを動かし、途中の応答をすべて返す。
+ * over で登録の本文の項目（年齢・誕生日など）を差し替える（YGO-114）。
+ */
 export async function registerVerifyLogin(
   t: TestApp,
   worker: Worker,
   mail: MockMailAdapter,
   address: string,
+  over: Partial<RegistrationBody> = {},
 ): Promise<VerifiedRegistration> {
-  const body = registrationBody(address);
+  const body = registrationBody(address, over);
   const registration = await postRegistration(t, body);
   expect(registration.statusCode).toBe(201);
   const loginBeforeVerification = await login(t, body);
