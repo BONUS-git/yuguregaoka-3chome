@@ -1,5 +1,6 @@
 // POST /api/v1/registrations（api.md §7 F-02、FR-010）。認証なし。ハンドラは入力を確かめて登録の関数を呼ぶだけ。
 // 受け取る項目: address・email・password・age・birthday。interests（FR-109）は M5 で足すので、まだ読まない。
+// age と birthday の検査は FR-113・FR-127（ADR-0093 の D1・D5）。
 // 期限切れの確認が済まない登録の削除（ADR-0087 の D5）は登録の関数の中（YGO-092）。
 // 確かめる順（YGO-094）: onRequest のフックで流量の制限（429、認証なしの経路は最初。本文を読む前に
 // 確かめるので、JSON として読めない本文・JSON でない Content-Type の要求も数える。ADR-0090 の D5・ADR-0088 の D3）→ 本文（400）→ 依存の有無（500）→ 登録の関数。
