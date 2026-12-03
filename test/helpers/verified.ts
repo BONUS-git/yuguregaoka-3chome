@@ -1,0 +1,113 @@
+// 確認まで済ませた登録のテストの補助（YGO-098）。TC-020 と同じ形で、登録 → J18 を worker で動かす →
+// モックのメールのアダプタが受けたリンクのトークンで確認 → ログインを順に動かす。
+// 値はどれも偽物（example.com・example.invalid・偽の鍵の接頭辞）。ネットワークは使わない（メールはモックだけ）。
+import type { LightMyRequestResponse } from 'fastify';
+import { expect } from 'vitest';
+import { FAKE_KEY_PREFIX } from '../../src/adapters/keys/index.js';
+import type { MockMailAdapter } from '../../src/adapters/mail/index.js';
+import { M1_HANDLERS } from '../../src/jobs/handlers/index.js';
+import { buildWorker, type Worker } from '../../src/worker.js';
+import { type RegistrationBody, type TestApp, newTestIp, postRegistration, registrationBody } from './app.js';
+
+export const TEST_BASE_URL = 'https://town.example.invalid';
+
+/** テストの app と同じ偽の鍵輪・偽の時計の worker（supervise なし）。 */
+export async function buildTestWorker(t: TestApp): Promise<{ worker: Worker; mail: MockMailAdapter }> {
+  const worker = await buildWorker({
+    env: {
+      APP_ENV: 'test',
+      DATABASE_URL: process.env.DATABASE_URL,
+      LETTER_KEYRING: [FAKE_KEY_PREFIX, 'letter', '1'].join(':'),
+      LETTER_KEY_CURRENT_VERSION: '1',
+      EMAIL_KEYRING: [FAKE_KEY_PREFIX, 'email', '1'].join(':'),
+      EMAIL_KEY_CURRENT_VERSION: '1',
+      PUBLIC_BASE_URL: TEST_BASE_URL,
+    },
+    handlers: M1_HANDLERS,
+    clock: t.clock,
+    supervise: false,
+  });
+  return { worker, mail: worker.deps.mail as MockMailAdapter };
+}
+
+/** 確認のメールの本文から、リンクのトークンを取り出す。 */
+export function linkToken(text: string): string {
+  const m = /^https:\/\/town\.example\.invalid\/verify-email#token=([A-Za-z0-9_-]{43})$/m.exec(text);
+  expect(m).not.toBeNull();
+  return m![1]!;
+}
+
+/** Set-Cookie から `__Host-session=…` の組（要求の Cookie のヘッダに使う形）を取り出す。 */
+export function sessionCookieOf(res: LightMyRequestResponse): string {
+  const raw = res.headers['set-cookie'];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  expect(typeof value).toBe('string');
+  return value!.split(';')[0]!;
+}
+
+export function login(t: TestApp, body: RegistrationBody): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'POST',
+    url: '/api/v1/sessions',
+    payload: { email: body.email, password: body.password },
+    remoteAddress: newTestIp(),
+  });
+}
+
+export function verify(t: TestApp, token: string): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'POST',
+    url: '/api/v1/email-verifications',
+    payload: { token },
+    remoteAddress: newTestIp(),
+  });
+}
+
+/** GET /api/v1/me。cookie を省くと Cookie のヘッダなし。 */
+export function getMe(t: TestApp, cookie?: string): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'GET',
+    url: '/api/v1/me',
+    headers: cookie === undefined ? {} : { cookie },
+    remoteAddress: newTestIp(),
+  });
+}
+
+export interface VerifiedRegistration {
+  body: RegistrationBody;
+  registration: LightMyRequestResponse;
+  loginBeforeVerification: LightMyRequestResponse;
+  verification: LightMyRequestResponse;
+  login: LightMyRequestResponse;
+  cookie: string;
+}
+
+/** 登録 → 確認の前のログイン → J18 → 確認 → ログインを動かし、途中の応答をすべて返す。 */
+export async function registerVerifyLogin(
+  t: TestApp,
+  worker: Worker,
+  mail: MockMailAdapter,
+  address: string,
+): Promise<VerifiedRegistration> {
+  const body = registrationBody(address);
+  const registration = await postRegistration(t, body);
+  expect(registration.statusCode).toBe(201);
+  const loginBeforeVerification = await login(t, body);
+
+  expect((await worker.runOnce('mail.send'))!.ok).toBe(true);
+  const sent = mail.sent.filter((m) => m.to === body.email);
+  expect(sent).toHaveLength(1);
+  const verification = await verify(t, linkToken(sent[0]!.text));
+  expect(verification.statusCode).toBe(204);
+
+  const loggedIn = await login(t, body);
+  expect(loggedIn.statusCode).toBe(200);
+  return {
+    body,
+    registration,
+    loginBeforeVerification,
+    verification,
+    login: loggedIn,
+    cookie: sessionCookieOf(loggedIn),
+  };
+}

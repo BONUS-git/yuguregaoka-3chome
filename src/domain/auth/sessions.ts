@@ -32,6 +32,24 @@ export function sessionExpiresAt(created: Date, lastSeen: Date): Date {
   );
 }
 
+const SESSION_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * 要求の Cookie のヘッダから `__Host-session` の値を取り出す（YGO-098）。
+ * ない・43 文字の base64url でない値は undefined（DB を引かずに 401）[assumed]。同じ名前が複数あれば最初のもの [assumed]。
+ */
+export function sessionTokenFromCookie(header: string | undefined): string | undefined {
+  if (header === undefined) return undefined;
+  for (const part of header.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq < 0) continue;
+    if (part.slice(0, eq).trim() !== SESSION_COOKIE_NAME) continue;
+    const value = part.slice(eq + 1).trim();
+    return SESSION_TOKEN_PATTERN.test(value) ? value : undefined;
+  }
+  return undefined;
+}
+
 /**
  * Set-Cookie の値。`__Host-` の接頭辞なので Path=/・Secure・Domain なし（security.md §3.3）。
  * 属性の並びと Max-Age は [assumed]。

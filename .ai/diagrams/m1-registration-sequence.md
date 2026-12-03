@@ -64,9 +64,15 @@ sequenceDiagram
     C1->>C2: POST /api/v1/sessions（email・password）
     C2->>C7: 流量の制限を数える（メールアドレスごとに 10 回／15 分・IP ごとに 50 回／15 分、ADR-0088）<br/>sessions の行を作る（token_hash・reauthenticated_at・expires_at、ADR-0102 の D1）
     C2-->>C1: 200 と Cookie（確認が済んでいなければパスワードの誤りと同じ 401）
-    C1->>C2: GET /api/v1/me
-    C2->>C3: 今の年齢を誕生日の回数で時計から計算する
-    C2-->>C1: 200 住所・ニックネーム・age・birthday
+    C1->>C2: GET /api/v1/me（Cookie）
+    C2->>C7: Cookie のトークンの token_hash で sessions を引く（invalidated_at なし・expires_at が今より後・退去を受け付けていない住民）
+    alt セッションがない・切れた
+        C2-->>C1: 401 unauthenticated
+    else 通る
+        C2->>C7: tenancies（is_current）と addresses から今の住所、residents からニックネーム・自己紹介を読む
+        C2->>C3: 今の年齢を誕生日の回数で時計から計算する
+        C2-->>C1: 200 住所・ニックネーム・自己紹介・age・birthday（ID なし、no-store）
+    end
     C1-->>V: 地図の窓の中心に自分の家の印を出す
 ```
 

@@ -35,6 +35,17 @@ export function sendUnauthenticated(reply: FastifyReply): FastifyReply {
   return reply.code(401).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(UNAUTHENTICATED_BODY);
 }
 
+/**
+ * 認証の要る経路で、セッションがない・切れた・取り消された・退去を受け付けた住民のときの 401 の本文（YGO-098、api.md §4・§5）。
+ * どれかは区別しない。ログインの失敗の本文（UNAUTHENTICATED_BODY）とは別の文面 [assumed]。
+ */
+export const SESSION_REQUIRED_BODY = errorBody('unauthenticated', 'ログインしてください。');
+
+/** セッションの要る経路の 401 `unauthenticated` を送る。この 401 はこの関数だけを通す。 */
+export function sendSessionRequired(reply: FastifyReply): FastifyReply {
+  return reply.code(401).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(SESSION_REQUIRED_BODY);
+}
+
 export const VALIDATION_FAILED_BODY = errorBody('validation_failed', '入力の内容が正しくありません。');
 
 /** 400 `validation_failed` を送る。どの項目が違ったかは返さない [assumed]。 */
