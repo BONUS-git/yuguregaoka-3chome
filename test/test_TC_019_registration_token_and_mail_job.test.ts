@@ -190,6 +190,42 @@ describe('TC-019 登録の確認のトークンと J18', () => {
     expect(held.rows).toHaveLength(0);
   });
 
+  test('TC-019 上限を超えた IP の JSON として読めない本文は 429 で、その要求も数えに入る（1 日の規則に残る）', async () => {
+    // 時計を進めるので、このテストだけのアプリ（ほかのテストの時計と数えに響かない。YGO-139）。
+    const own = await buildTestApp();
+    try {
+      const ip = newTestIp();
+      const before = await snapshot();
+      // 上限の内（1 時間に 3 回）では、読めない本文は 400 validation_failed。
+      for (let i = 0; i < 3; i++) {
+        const res = await postRawRegistration(own, '{"address":', 'application/json', ip);
+        expect(res.statusCode).toBe(400);
+        expect((res.json() as { error: { code: string } }).error.code).toBe('validation_failed');
+      }
+      // 上限を超えると、読めない本文でも 400 より先に 429 rate_limited。
+      for (let i = 0; i < 7; i++) {
+        const res = await postRawRegistration(own, '{"address":', 'application/json', ip);
+        expect(res.statusCode).toBe(429);
+        expect(res.json()).toEqual({ error: { code: 'rate_limited', message: RATE_LIMITED_MESSAGE, details: {} } });
+      }
+      expect(await snapshot()).toEqual(before);
+      // 1 時間の窓が変わっても（UTC の同じ日）、1 日の数えは 3 + 7 = 10。正しい本文の 11 回目は 1 日の規則で 429。
+      // 429 にした 7 回が数えに入っていなければ 1 日の数えは 4 で、201 になる。
+      own.clock.advance(60 * 60 * 1000);
+      const address = ADDRESS_POOL[8601]!;
+      const res = await postRegistration(own, registrationBody(address), ip);
+      expect(res.statusCode).toBe(429);
+      expect(res.json()).toEqual({ error: { code: 'rate_limited', message: RATE_LIMITED_MESSAGE, details: {} } });
+      expect(await snapshot()).toEqual(before);
+      const held = await own.db.query('SELECT 1 FROM addresses WHERE address_text = $1', [address]);
+      expect(held.rows).toHaveLength(0);
+      // 別の IP からは同じ住所で 201。
+      expect((await postRegistration(own, registrationBody(address))).statusCode).toBe(201);
+    } finally {
+      await own.close();
+    }
+  });
+
   test('TC-019 J18 を積むのが失敗すると 500 で、登録の行もトークンの行も J18 も残らない', async () => {
     const failing = await buildTestApp({
       enqueue: () => async () => {
