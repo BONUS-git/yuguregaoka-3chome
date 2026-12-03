@@ -96,9 +96,9 @@
 
 ### §4.1 `check.sh` の流れ（コードができてから足す）
 
-`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。1・4・5・6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
+`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。1・4・5・6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`・`*.test.tsx`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
 
-0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テストかコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。`migrations/*.sql` があり `package.json` がないときも、「package.json がないため migrations/*.sql を当てられない」を出して**失敗する**（YGO-076、TC-067）。
+0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テスト（`test/` の `*.test.ts`・`*.test.tsx`。YGO-131）かコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。`migrations/*.sql` があり `package.json` がないときも、「package.json がないため migrations/*.sql を当てられない」を出して**失敗する**（YGO-076、TC-067）。
 1. **Node.js を確かめる**（YGO-062）: `node` のコマンドがあるかと、その主版が `package.json` の `engines.node` と合うかを確かめる。足りなければ、要る主版と「検証の環境に Node.js を入れる」を出して**失敗する**（飛ばさない）。
    - 続けて、`package-lock.json` があることと、`package.json` の依存の名前がどれもロックファイルにあり版に `^`・`~` がないことを確かめる（ADR-0106 の D1）。
    - 続けて、`initdb`・`pg_ctl`・`psql` があることと、それぞれの `--version` の主版が §3.1 の PostgreSQL の行の主版（18）と同じことを確かめる（YGO-076、TC-067）。ない・主版が違うときは、要る主版を出して**失敗する**（飛ばさない）。
@@ -121,6 +121,7 @@
    - テストの準備 `test/setup.ts`（`vitest.config.ts` の `setupFiles`）が、テストのファイルごとに `CREATE DATABASE ygo_test_<uuid> TEMPLATE yuguregaoka_template` で DB を作り、その DB を指す `DATABASE_URL`（`postgresql://postgres@localhost:5432/<名前>?host=<ソケットのディレクトリ>`）を組み立てる [assumed]。テストどうしが互いのデータを見ない。作った DB は消さず、クラスタごと 4 の片付けで消える [assumed]。
    - `check.sh` が Vitest に渡すのは `YGO_TEST_PG_SOCKET_DIR`（ソケットのディレクトリ）と `YGO_TEST_PG_TEMPLATE`（ひな型の DB の名前）の 2 つだけ（`export` しない）。どちらかがなければ `test/setup.ts` は「sh scripts/check.sh から動かす」を出して失敗する。
 6. Vitest を動かす（ADR-0009）。`node_modules/` がなければ `sh scripts/prepare.sh` を先に動かすよう出して失敗する（5 の段の pg-boss も依存を読むので、この確かめは 4 の段の始め、`initdb` の前に行う。YGO-081）。`check.sh` は `prepare.sh` も `npm ci` も呼ばず、依存は CI と手元で `check.sh` の前に `prepare.sh` が入れる（ADR-0109 の D1・D3）。`npx --no-install vitest run` で動かし、結果を JUnit XML で `test-results/junit.xml` に書く（標準の出力の報告も残す）。XML がない・`skipped`（skip と todo）がある・名前に TC-NNN のないテストがある、のどれでも失敗する。単体・統合（DB）・API（Fastify の `inject`。ポートを開かない）・組版のスナップショット・C1 の部品のテスト（Vitest と Testing Library）。
+   - `vitest.config.ts` は `test.projects` で 2 つに分ける（YGO-131）`[assumed]`。`server` は `test/**/*.test.ts` を `node` の環境で、`client` は C1 の部品のテスト `test/**/*.test.tsx` を `jsdom` の環境で `@vitejs/plugin-react` を通して動かす。どちらも `test/setup.ts`（外への接続を失敗させる・ファイルごとの DB）を読み、`client` は加えて `test/setup-dom.ts`（Testing Library の片付け）を読む。JUnit XML の出力先と `allowOnly: false`・`passWithNoTests: false` は 2 つに共通。C1 のコードは `src/client/` に置く `[assumed]`（YGO-132〜YGO-136 が作る）。道具の土台の確かめは TC-076。
    - 1 の段の土台の確かめに当たるときは、Vitest のあとで `test-results/junit.xml` があることも確かめる（G-083）。
    - 続けて、シェルのテスト `test/sh/test_TC_*.sh` を順に `sh` で動かす（YGO-072）。どれかが 0 以外で終わる・結果の `test-results/sh/<名前>.xml` がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗する。
 7. 最後に `check: ok` を出す。

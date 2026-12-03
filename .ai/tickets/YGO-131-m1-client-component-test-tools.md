@@ -1,5 +1,5 @@
 # YGO-131 M1 C1 の部品のテストの道具（React・Vite・Testing Library・jsdom）
-状態: open
+状態: done
 M: M1
 種類: 基盤構築
 
@@ -43,3 +43,12 @@ ADR-0009 でクライアントは React + Vite、部品のテストは Vitest + 
 5. `src/` に `.tsx` のファイルがない（画面を作らない）。
 6. `.ai/tests/test-plan.md` に TC-076 の行（種類「部品」）がある。
 7. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-076` を含む `testcase` が passed、`test-results/sh/` の TC-066 の結果に `*.test.tsx` の場合の `testcase` が passed で、`skipped` がない。
+
+## 確かめた事実
+- ロックファイル（D1）: `package-lock.json` が `package.json` と同じ変更に入っている。ルートの依存に 10 件がすべてあり、版は `package.json` と同じ（手で書いていない）。
+- 版（固定）: `react`・`react-dom` 19.1.0、`@testing-library/react` 16.3.0、`@testing-library/dom` 10.4.0、`@testing-library/user-event` 14.6.1、`jsdom` 26.1.0、`@types/react`・`@types/react-dom` 19.1.2、`@vitejs/plugin-react` 6.0.0、`vite` 8.4.0。peer はロックファイルで満たされている（`@vitejs/plugin-react` の `vite ^8.0.0`、vitest 5.1.2 の `vite ^6.4.0 || ^7.0.0 || ^8.0.0`、`@testing-library/react` の `react`・`react-dom`・`@types/react*` `^18.0.0 || ^19.0.0`）。
+- `scripts/prepare.sh` は変えていない（D3）。ロックファイルがあるときは `npm ci` でロックファイルのとおりにすべての依存を入れるので、足した道具もそのまま入る。
+- `.gitignore` は変えていない。`test-results/` と `node_modules/` はすでにある。
+- `sh scripts/check.sh` は `check: ok` で終わった。`test-results/junit.xml` は tests=299・failures=0・errors=0 で、名前に `TC-076` を含む testcase 3 件が通っている。`test-results/sh/test_TC_066_check_requires_package_json.xml` で「TC-066 test/ に *.test.tsx だけがあり package.json がないと check.sh が止まる」が通っている。`test-results/` のどの結果にも `<skipped`・`<failure` はない。
+- `src/` に `.tsx` のファイルはない（画面は作っていない）。
+- ADR-0009・ADR-0052・ADR-0106 を読み、この変更と食い違わないことを確かめた（変えない）。

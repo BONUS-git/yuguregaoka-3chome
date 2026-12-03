@@ -1,5 +1,5 @@
 #!/bin/sh
-# TC-066（NFR-063、YGO-072、reviews/0004 の R-067）: scripts/check.sh は、テスト（test/ の *.test.ts）か
+# TC-066（NFR-063、YGO-072、reviews/0004 の R-067、YGO-131）: scripts/check.sh は、テスト（test/ の *.test.ts・*.test.tsx）か
 # コード（src/）があり package.json がないときに、テストを飛ばさずに止まる。どちらもないときは、その段では止まらない。
 # 一時ディレクトリに組み合わせごとの木を作り、本物の check.sh を写して子のプロセスで動かす。ネットワークは使わない。
 # 結果は test-results/sh/test_TC_066_check_requires_package_json.xml（JUnit XML）。
@@ -54,6 +54,16 @@ f=""
 [ "$rc" -ne 0 ] || f="終了コードが 0"
 grep -qF "$msg" "$tmp/tests_only.out" || f="${f:+$f / }理由の文が出ない"
 record "TC-066 test/ に *.test.ts があり package.json がないと check.sh が止まる" "$f"
+
+# 1b. test/ に *.test.tsx（C1 の部品のテスト）だけがあり、package.json がない → 0 以外で、理由を出す（YGO-131）。
+make_tree tsx_only
+mkdir -p "$tmp/tsx_only/test"
+printf '// example\n' > "$tmp/tsx_only/test/example.test.tsx"
+run_tree tsx_only
+f=""
+[ "$rc" -ne 0 ] || f="終了コードが 0"
+grep -qF "$msg" "$tmp/tsx_only.out" || f="${f:+$f / }理由の文が出ない"
+record "TC-066 test/ に *.test.tsx だけがあり package.json がないと check.sh が止まる" "$f"
 
 # 2. src/ があり、package.json がない → 0 以外で、理由を出す。
 make_tree src_only

@@ -34,7 +34,7 @@
 | マスターに聞くこと・決まったこと | — | `.ai/open-questions.md` §2（一覧）・§3（要回答） |
 | 持ち越し・仕分け | — | `.ai/gaps.md`（冒頭: 今の M の行を 1 行 1 チケットで閉じる決まり）、`.ai/triage.md` |
 | 進み具合・振り返り | — | `.ai/status.md`、`.ai/retros.md` |
-| 環境・秘密・費用 | — | `.ai/environment.md` §3・§4・§8（依存の変更ごとのロックファイルとネットワークの例外は §3.1・§3.2 の 1・§5、ADR-0106。CI の順（`prepare.sh` → `check.sh`）と `check.yml` を入れる人（秘書）は §4.1 の 6・§5、ADR-0109。マスターに伝える道具の主版の一覧は §5.1 の表。`check.sh` の流れと JUnit XML の出力先は §4.1）、`.ai/roadmap.md` §9・§4 A-07（M0 の環境の約束の受け入れ条件） |
+| 環境・秘密・費用 | — | `.ai/environment.md` §3・§4・§8（依存の変更ごとのロックファイルとネットワークの例外は §3.1・§3.2 の 1・§5、ADR-0106。CI の順（`prepare.sh` → `check.sh`）と `check.yml` を入れる人（秘書）は §4.1 の 6・§5、ADR-0109。マスターに伝える道具の主版の一覧は §5.1 の表。`check.sh` の流れと JUnit XML の出力先は §4.1。C1 の部品のテスト（`*.test.tsx` を jsdom で動かす `vitest.config.ts` の 2 つの project）は §4.1 の 6）、`.ai/roadmap.md` §9・§4 A-07（M0 の環境の約束の受け入れ条件） |
 | デプロイの準備（デプロイしない前提） | — | `.ai/deploy/readiness.md`、`.ai/environment.md` §5〜§10、`.ai/roadmap.md` §9 |
 
 ## 図（`.ai/diagrams/`）

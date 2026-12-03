@@ -4,9 +4,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-# テスト（test/ の下の *.test.ts）・コード（src/）・道具（prepare.sh・vitest.config.ts・package.json）があるか。
+# テスト（test/ の下の *.test.ts と、C1 の部品のテストの *.test.tsx。YGO-131）・コード（src/）・
+# 道具（prepare.sh・vitest.config.ts・package.json）があるか。
 has_tests=0
-if [ -d test ] && [ -n "$(find test -type f -name '*.test.ts' | head -n 1)" ]; then
+if [ -d test ] && [ -n "$(find test -type f \( -name '*.test.ts' -o -name '*.test.tsx' \) | head -n 1)" ]; then
     has_tests=1
 fi
 has_src=0
@@ -26,7 +27,7 @@ fi
 # （YGO-072、reviews/0004 の R-067）。どちらもないときは、この段では止めない。
 if [ ! -e package.json ]; then
     if [ "$has_tests" = 1 ] || [ "$has_src" = 1 ]; then
-        echo "package.json がないためテストを動かせない（YGO-072、R-067）: test/ の *.test.ts か src/ がある" >&2
+        echo "package.json がないためテストを動かせない（YGO-072、R-067）: test/ の *.test.ts・*.test.tsx か src/ がある" >&2
         exit 1
     fi
     # migrations/*.sql があるのに package.json がないと、4・5 の段（使い捨ての PostgreSQL とひな型の DB）を
