@@ -1,5 +1,5 @@
 # YGO-111 M1 FR-124 絵文字の判定と入力の検査
-状態: open
+状態: done
 M: M1
 種類: 実装
 
@@ -19,7 +19,9 @@ M: M1
 ## 範囲
 - 対象: FR-124（TC-060 単体・TC-061 API）。
 - 判定の関数: Emoji_Presentation・U+FE0F・U+20E3・Emoji_Modifier・Regional_Indicator のどれかを含めば絵文字とする。顔文字と、U+FE0F なしの ★・♪・♥・☀・☎・✉・©・®・™ は通す。
-- 登録の `nickname` と `PATCH /api/v1/me` の `nickname`・`bio` に絵文字があれば 400 `validation_failed` で、同じ要求のほかの項目も変わらない。顔文字と ★ は 200。
+- `PATCH /api/v1/me` の `nickname`・`bio` に絵文字があれば 400 `validation_failed` で、同じ要求のほかの項目も変わらない。顔文字と ★ は 200。
+  登録（`POST /api/v1/registrations`）は `nickname` を受け取らない（api.md §7 F-02）ので、絵文字の検査はない。
+- 確かめる順は api.md §2.4・security.md §5.2 のとおり、認証の 401 → 流量の制限の 429（本文を読む前、security.md §3.5）→ 形と絵文字の 400。
 
 ## 直さないところ
 - 入力欄で絵文字を残さない部品（TC-062）: YGO-136。
@@ -30,3 +32,4 @@ M: M1
 2. YGO-110 のチケットの 2 行目が `状態: done`。
 3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-060`・`TC-061` をそれぞれ含む `testcase` が passed で、`skipped` がない。
 4. テストの値はどれも偽の値。
+5. セッションがない・壊れた Cookie は本文が絵文字でも 401、同じ住民の 301 回目は絵文字の要求でも 429 で、どちらも何も変えないことを TC-061 で確かめる（security.md §3.5・§5.2、api.md §7 F-02）。

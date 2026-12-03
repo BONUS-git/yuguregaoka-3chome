@@ -2,9 +2,10 @@
 // - 今の居住記録（tenancies.is_current）の住所と、ニックネーム・自己紹介だけを読む。ID の列は SELECT しない（api.md §5）。
 // - age・birthday（FR-113・FR-127、ADR-0093）は YGO-113・YGO-114 が足す。
 // - 今の居住記録がなければ undefined（経路は 401 にする [assumed]）。
-// - PATCH の本文の検査（parseMePatch）と更新（updateMe）。絵文字の 400（FR-124）は YGO-111、
+// - PATCH の本文の検査（parseMePatch。形の 400 のあとに絵文字の 400、FR-124・YGO-111）と更新（updateMe）。
 //   `reject` の段の 422（FR-126）はその FR の M のチケットが足す。
 import type pg from 'pg';
+import { containsEmoji } from '../text/emoji.js';
 
 export interface Me {
   address: string;
@@ -44,6 +45,8 @@ function validText(value: unknown, maxLength: number, allowNewline: boolean): va
  * PATCH /me の本文を確かめる（YGO-110）。形が違えば undefined（400 `validation_failed`）。
  * - オブジェクトで、キーは `nickname`・`bio` だけ。少なくとも 1 つ要る。知らないキー（`age`・`birthday` を含む）は断る [assumed]。
  * - 各値は null か、1〜上限のコードポイントの文字列。空文字・空白だけ・制御文字は断る（自己紹介は改行を許す）[assumed]。
+ * - すべての項目の形を確かめたあと、どれかの値に絵文字があれば要求ごと断る（FR-124、domain/text/emoji.ts、YGO-111）。
+ *   ほかの項目も変えない。
  */
 export function parseMePatch(body: unknown): MePatch | undefined {
   if (body === null || typeof body !== 'object' || Array.isArray(body)) return undefined;
@@ -58,6 +61,9 @@ export function parseMePatch(body: unknown): MePatch | undefined {
   if (Object.hasOwn(b, 'bio')) {
     if (!validText(b.bio, BIO_MAX_LENGTH, true)) return undefined;
     out.bio = b.bio;
+  }
+  for (const v of [out.nickname, out.bio]) {
+    if (typeof v === 'string' && containsEmoji(v)) return undefined;
   }
   return out;
 }
