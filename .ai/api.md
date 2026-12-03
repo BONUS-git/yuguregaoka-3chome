@@ -28,7 +28,7 @@
    - 手紙のほかの書き込みも、書いたときに API がルール表の `reject` の段に当て、当たれば保存せずに 422 `content_rejected` を返す（LLM は使わない。OQ-087 → 決定、ADR-0070）。
 
 4. **外から見える識別子は住所文字列のみ**（ADR-0082、db.md §3）[inferred]
-   - 内部の UUID や `registered_tenancy_id` はレスポンスに含めない。
+   - 内部の UUID や `registered_tenancy_id` はレスポンスに含めない。例外は、本人のセッションの一覧（`GET /api/v1/sessions`）の `id`（`sessions.id`。取り消しの `DELETE /api/v1/sessions/{id}` で指すため、ADR-0090 の D3）だけ。
 
 5. **API の経路で LLM を呼ばない**（NFR-011）[explicit]
    - 認可やポリシーの判断に LLM を使わない。
@@ -168,7 +168,7 @@ db.md §4 の状態遷移に合わせる。
 
 既定の流量の制限（表にない経路を合わせて 300 回／5 分、security.md §3.5）は、規則の表にない `/api/v1/*` のすべての経路に当たるので、どの経路も 429 `rate_limited` を返しうる。§7 の表の状態コードに 429 を書くのは、個別の規則か 1 日の上限がある経路だけ（ADR-0088 の D2）。
 
-スタックトレース、内部 UUID、`registered_tenancy_id` は返さない。
+スタックトレース、内部 UUID、`registered_tenancy_id` は返さない（本人の `GET /api/v1/sessions` の `id` だけは例外、§1 の 4）。
 
 ---
 
@@ -213,8 +213,8 @@ db.md §4 の状態遷移に合わせる。
 | `POST` | `/api/v1/email-verification-requests` | 確認のメールを送り直す（メールアドレスを受け取る）。認証なし。確認が済んでいない登録があってもなくても同じ 202。登録から 24 時間を過ぎた登録には送らない（期限は延びない、ADR-0087 の D2）。送るときは同じトランザクションで新しいトークンを作り（前のまだ使っていないトークンは消す）、J18 `mail.send`（`kind = email_verification`）を積む（async.md §4 J18） | 202, 400, 429 | FR-091, FR-092, ADR-0080, ADR-0087 |
 | `POST` | `/api/v1/sessions` | ログイン（`email`・`password`・任意の `totp_code`）。認証なし。確かめる順は、本文を読む前に IP ごとの流量の制限（429。JSON として読めない本文も数える）→ 本文に空白でない `email` の文字列があればメールアドレスごとの流量の制限（429。`email` の文字列がない要求ではこの規則を数えない、security.md §3.5）→ 本文の形（オブジェクトでない・`email` か `password` が文字列でない・`email` が空白だけは 400 `validation_failed`）→ 認証 `[assumed]`。失敗はどれも同じ本文の 401（`unauthenticated`）で、アドレスがない・パスワードが違う・確認が済んでいない・退去を受け付けた住民を分けない。メールアドレスの HMAC は鍵輪の新旧の版で作り (版, 値) の組で引く（db.md §2）。通れば 200 `{"status":"authenticated"}`（`Cache-Control: no-store`。住民 ID・住所・メールアドレスは返さない）と `Set-Cookie`（security.md §3.3）を返し、1 つのトランザクションで `sessions` の行と `residents.last_login_at` を書く `[assumed]`。二要素認証を有効にしたモデレーターが `totp_code` なしで正しいパスワードを送れば 401（`second_factor_required`） | 200, 400, 401, 429 | FR-092, FR-098, ADR-0080, ADR-0090 |
 | `DELETE` | `/api/v1/sessions/current` | ログアウト（今のセッションの行を消す。同じ住民のほかのセッションは残す）。確かめる順は、認証（401 `unauthenticated`。行は消さない）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行。429 で行は残す）→ 行を消す。204（`Cache-Control: no-store`）と、Cookie を消す `Set-Cookie`（値は空・`Max-Age=0`・ほかの属性はログインと同じ、security.md §3.3）`[assumed]` | 204, 401, 429 | FR-098, ADR-0090 |
-| `GET` | `/api/v1/sessions` | 自分の有効なセッションの一覧（`id`・`created_at`・`last_seen_at`・`current` だけ。`id` は Cookie の値とは別の識別子。件数は返さない） | 200 | FR-100, ADR-0090 |
-| `DELETE` | `/api/v1/sessions/{id}` | 自分のセッションを 1 つ取り消す（行を消す）。ほかの住民の `id`・存在しない `id` は 404 | 204, 404 | FR-100, ADR-0090 |
+| `GET` | `/api/v1/sessions` | 自分の有効なセッション（`invalidated_at` がなく `expires_at` が今より後）の一覧。確かめる順は、認証（401 `unauthenticated`）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行、429）。200（`Cache-Control: no-store`）で本文は `{"sessions":[{"id","created_at","last_seen_at","current"}]}` だけ（`id` は `sessions.id` で、Cookie の値とも `token_hash` とも別の識別子。時刻は UTC の ISO 8601。並びは `created_at` の新しい順 `[assumed]`。`current` は今のセッションだけ `true`。件数は返さない） | 200, 401 | FR-100, ADR-0090 |
+| `DELETE` | `/api/v1/sessions/{id}` | 自分のセッションを 1 つ取り消す（行を消す）。再認証は求めない。確かめる順は、認証（401 `unauthenticated`）→ 既定の流量の制限（住民ごと、429）→ `id` の形（ハイフンつきの UUID でなければ DB を引かずに 404。大文字と小文字は問わない `[assumed]`）→ 行を消す。ほかの住民の `id`・存在しない `id`・期限が切れた行の `id` は、形の違う `id` と同じ本文の 404（`not_found`）`[assumed]`。どれでも行は消さない。204（`Cache-Control: no-store`）。今のセッションを指せばログアウトと同じで、Cookie を消す `Set-Cookie` も返す | 204, 401, 404 | FR-100, ADR-0090 |
 | `POST` | `/api/v1/sessions/current/reauthentication` | 再認証（`password`）。確かめる順は、本文を読む前に認証（401 `unauthenticated`。流量の制限に数えない）→ 住民ごとの流量の制限（10 回／15 分、429。読めない本文・400 になる要求も数える）→ 本文の形（オブジェクトでない・`password` が文字列でないは 400 `validation_failed`）→ パスワード `[assumed]`。違えば 401（`reauthentication_failed`）でセッションは残す。正しければ `sessions.reauthenticated_at` を書いて 204（`Cache-Control: no-store`） | 204, 400, 401, 429 | FR-098, ADR-0090 |
 | `POST` | `/api/v1/password-reset-requests` | パスワードの再設定を依頼する（メールアドレスを受け取る）。認証なし。住民がいてもいなくても同じ 202。確認が済んだ住民がいるときだけ、同じトランザクションで再設定のトークンを作り、J18 `mail.send`（`kind = password_reset`）を積む（ADR-0080 の D7、async.md §4 J18） | 202, 400, 429 | FR-092, ADR-0080 |
 | `POST` | `/api/v1/password-resets` | パスワードの再設定を済ませる（トークンと新しいパスワード）。認証なし。その住民のセッションの行をすべて消す | 204, 400, 429 | FR-092, ADR-0080 |

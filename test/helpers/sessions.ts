@@ -78,6 +78,26 @@ export function deleteCurrentSession(t: TestApp, cookie?: string): Promise<Light
   });
 }
 
+/** GET /api/v1/sessions（YGO-116）。cookie を省くと Cookie のヘッダなし。 */
+export function getSessions(t: TestApp, cookie?: string): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'GET',
+    url: '/api/v1/sessions',
+    headers: cookieHeaders(cookie),
+    remoteAddress: newTestIp(),
+  });
+}
+
+/** DELETE /api/v1/sessions/{id}（YGO-116）。id は URL の符号化をして送る。cookie を省くと Cookie のヘッダなし。 */
+export function deleteSession(t: TestApp, id: string, cookie?: string): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'DELETE',
+    url: `/api/v1/sessions/${encodeURIComponent(id)}`,
+    headers: cookieHeaders(cookie),
+    remoteAddress: newTestIp(),
+  });
+}
+
 export interface SessionRow {
   id: string;
   resident_id: string;

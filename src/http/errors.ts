@@ -104,7 +104,7 @@ export function sendTokenInvalid(reply: FastifyReply): FastifyReply {
  */
 export const NOT_FOUND_BODY = errorBody('not_found', '見つかりません。');
 
-/** 404 `not_found` を送る。プロフィールの 404 はこの関数だけを通す。 */
+/** 404 `not_found` を送る。プロフィールの 404 とセッションの取り消し（YGO-116）の 404 はこの関数だけを通す。 */
 export function sendNotFound(reply: FastifyReply): FastifyReply {
   return reply.code(404).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(NOT_FOUND_BODY);
 }
