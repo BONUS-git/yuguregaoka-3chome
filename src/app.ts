@@ -53,7 +53,7 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     return sendInternal(reply);
   });
 
-  registerAddressRoutes(app, { db: deps.db });
+  registerAddressRoutes(app, { db: deps.db, rateLimiter: deps.rateLimiter });
   registerRegistrationRoutes(app, {
     db: deps.db,
     keys: deps.keys,
