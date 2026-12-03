@@ -1,5 +1,5 @@
 # YGO-119 M1 FR-092 パスワードの検査とハッシュ
-状態: open
+状態: done
 M: M1
 種類: 実装
 
@@ -20,6 +20,12 @@ M: M1
 - 対象: FR-092（TC-021 単体・TC-022 結合）。
 - 検査の関数: 11 文字を拒み 12 文字を通す。漏えいの辞書の偽の語（`example-leaked-password-0001` `[assumed]`）を拒む。辞書はレポジトリの中の偽の語の一覧で、ネットワークを使わない `[assumed]`。登録の経路がこの関数を使う。
 - ハッシュが `$argon2id$` で始まる。DB のどの表と列にもメールアドレスの平文がない。大文字を混ぜたアドレスでもログインできる。
+- 置いた決めごと（`security.md` §3.2 に書いた。ADR-0080 の D1・ADR-0111 の範囲の細部なので ADR は足さない）:
+  - 長さはコードポイントで数え、上限は 1,024 文字 `[assumed]`。
+  - 辞書は TS のモジュール `src/domain/auth/leaked-passwords.ts`（偽の語 `example-leaked-password-0001`〜`0003`）`[assumed]`。本番の中身は `gaps.md` G-097（M6）。
+  - 辞書とは NFKC にそろえて小文字にした形で比べる `[assumed]`。
+  - 検査は `src/domain/auth/password-policy.ts` の `checkPassword` の 1 か所。登録の経路は断る理由を分けず 400 `validation_failed` `[assumed]`。確かめる順（429 → 400 → ハッシュ）は変えない。ログインと再認証は変えない。
+- テスト: `test/test_TC_021_password_policy.test.ts`（単体と登録の経路）・`test/test_TC_022_password_hash_email_plaintext.test.ts`（ハッシュの形と照合、大文字・小文字を入れ替えたログイン、`public` と `pgboss` のすべての列の平文の探索と、その探し方が見つけられることの確かめ）。
 
 ## 直さないところ
 - 送り直し・再設定・変更・流量の制限・J14・J18（TC-024〜TC-032）: YGO-120〜YGO-125。

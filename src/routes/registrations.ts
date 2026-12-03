@@ -6,11 +6,12 @@
 // 確かめるので、JSON として読めない本文・JSON でない Content-Type の要求も数える。ADR-0090 の D5・ADR-0088 の D3）→ 本文（400）→ 依存の有無（500）→ 登録の関数。
 // 確認のトークンと J18 は登録の関数が同じトランザクションで書く（ADR-0102 の D6・D7）。400・409・429 では何も作らない。
 // 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
-// 漏えいの辞書との照合（FR-092）は YGO-119 で足す。
+// パスワードの長さと漏えいの辞書との照合（FR-092）は checkPassword（security.md §3.2）。断る理由は分けず同じ 400 [assumed]。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../adapters/keys/index.js';
 import { parseAddress } from '../domain/addresses/pool.js';
+import { checkPassword } from '../domain/auth/password-policy.js';
 import { type RegistrationInput, register } from '../domain/registrations/register.js';
 import { sendAddressConflict, sendInternal, sendValidationFailed } from '../http/errors.js';
 import type { Enqueue } from '../jobs/enqueue.js';
@@ -26,10 +27,8 @@ export interface RegistrationRouteDeps {
   resetTokenSigningKey?: string;
 }
 
-// 長さの上限 [assumed]。パスワードの下限 12 文字は security.md §3.2。
+// メールアドレスの長さの上限 [assumed]。パスワードの規則は password-policy.ts（security.md §3.2）。
 const EMAIL_MAX_LENGTH = 254;
-const PASSWORD_MIN_LENGTH = 12;
-const PASSWORD_MAX_LENGTH = 1024;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 const BIRTHDAY_PATTERN = /^([0-9]{2})-([0-9]{2})$/;
 const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -53,9 +52,7 @@ export function parseRegistrationBody(body: unknown): RegistrationInput | undefi
   if (address.kind !== 'in_pool') return undefined;
   const { email, password, age } = b;
   if (typeof email !== 'string' || email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) return undefined;
-  if (typeof password !== 'string') return undefined;
-  const length = [...password].length;
-  if (length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH) return undefined;
+  if (typeof password !== 'string' || !checkPassword(password).ok) return undefined;
   if (typeof age !== 'number' || !Number.isInteger(age) || age < 0 || age > 999) return undefined;
   const birthday = parseBirthday(b.birthday);
   if (birthday === undefined) return undefined;
