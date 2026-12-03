@@ -109,7 +109,7 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | `token_hash` bytea NOT NULL UNIQUE | Cookie のセッション ID の SHA-256。セッション ID の平文は DB に持たない。認証は要求の Cookie の値のハッシュでこの列を引く |
 | `resident_id` UUID NOT NULL FK→residents | 住民。外部キーは既定（ADR-0091 の D9） |
 | `created_at` timestamptz NOT NULL | ログインした日時 |
-| `last_seen_at` timestamptz NOT NULL | 最後に操作した日時。前に書いた時刻から 1 時間を過ぎた要求のときだけ書く `[assumed]` |
+| `last_seen_at` timestamptz NOT NULL | 最後に操作した日時。前に書いた時刻から 1 時間を過ぎた要求のときだけ書く（ちょうど 1 時間は書かない）`[assumed]`。同時の要求で 2 度書かないよう、同じ条件（`last_seen_at < 今 - 1 時間`）を UPDATE の WHERE にも置く |
 | `expires_at` timestamptz NOT NULL | `least(created_at + interval '90 days', last_seen_at + interval '30 days')`（ADR-0090 の D1）。`last_seen_at` を書くのと同じ UPDATE で書き直す |
 | `reauthenticated_at` timestamptz NOT NULL | 最後にパスワードを入れた日時（ログインと再認証。ADR-0090 の D5） |
 | `second_factor_at` timestamptz NULL | 二要素認証を済ませた日時（ADR-0090 の D6）。NULL = 済ませていない。admin の経路はこの列が NULL でないセッションだけが呼べる |

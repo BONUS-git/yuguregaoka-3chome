@@ -46,7 +46,37 @@ export function sendSessionRequired(reply: FastifyReply): FastifyReply {
   return reply.code(401).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(SESSION_REQUIRED_BODY);
 }
 
-export const VALIDATION_FAILED_BODY = errorBody('validation_failed', '入力の内容が正しくありません。');
+/**
+ * 再認証が要る操作で、そのセッションで直近 10 分以内に再認証していないときの 401 の本文（YGO-115、ADR-0090 の D5）。
+ * 何も変えていない。文面は [assumed]。
+ */
+export const REAUTHENTICATION_REQUIRED_BODY = errorBody(
+  'reauthentication_required',
+  'この操作の前に、もう一度パスワードを入れてください。',
+);
+
+/** 401 `reauthentication_required` を送る。この 401 はこの関数だけを通す。 */
+export function sendReauthenticationRequired(reply: FastifyReply): FastifyReply {
+  return reply
+    .code(401)
+    .header('content-type', JSON_TYPE)
+    .header('cache-control', 'no-store')
+    .send(REAUTHENTICATION_REQUIRED_BODY);
+}
+
+/** 再認証のパスワードが違うときの 401 の本文（YGO-115、ADR-0090 の D5）。セッションは残す。文面は [assumed]。 */
+export const REAUTHENTICATION_FAILED_BODY = errorBody('reauthentication_failed', 'パスワードが違います。');
+
+/** 401 `reauthentication_failed` を送る。この 401 はこの関数だけを通す。 */
+export function sendReauthenticationFailed(reply: FastifyReply): FastifyReply {
+  return reply
+    .code(401)
+    .header('content-type', JSON_TYPE)
+    .header('cache-control', 'no-store')
+    .send(REAUTHENTICATION_FAILED_BODY);
+}
+
+export const VALIDATION_FAILED_BODY =errorBody('validation_failed', '入力の内容が正しくありません。');
 
 /** 400 `validation_failed` を送る。どの項目が違ったかは返さない [assumed]。 */
 export function sendValidationFailed(reply: FastifyReply): FastifyReply {
