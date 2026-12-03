@@ -17,7 +17,7 @@ import type { Keyring, WebKeyProvider } from '../../adapters/keys/index.js';
 import type { Clock } from '../../clock.js';
 import type { Enqueue } from '../../jobs/enqueue.js';
 import { open, seal } from './aead.js';
-import { emailHmacsAllVersions } from './email.js';
+import { emailHmacPairsCondition, emailHmacsAllVersions } from './email.js';
 import { encryptMailToken, newToken, tokenHash } from './tokens.js';
 
 /** 変更の確認のトークンの期限（発行から 24 時間、db.md §2 の auth_tokens.expires_at [assumed]）。 */
@@ -58,11 +58,7 @@ export function decryptNewEmail(stored: Buffer, version: number, residentId: str
  * 値は values に足し、その場所の `$n` を書く。
  */
 export function emailHmacCondition(email: string, ring: Keyring, values: unknown[]): string {
-  const pairs = emailHmacsAllVersions(email, ring).map((h) => {
-    values.push(h.version, h.value);
-    return `(c.email_hmac_key_version = $${values.length - 1} AND c.email_hmac = $${values.length})`;
-  });
-  return `(${pairs.join(' OR ')})`;
+  return emailHmacPairsCondition(emailHmacsAllVersions(email, ring), values);
 }
 
 export async function requestEmailChange(

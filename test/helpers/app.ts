@@ -33,15 +33,28 @@ export interface TestAppOptions {
   enqueue?: (real: Enqueue) => Enqueue;
   /** buildApp のあと ready の前に、テストだけの経路を足す（本物のアプリにはない経路。YGO-115）。 */
   extraRoutes?: (app: FastifyInstance, deps: { db: pg.Pool; rateLimiter: RateLimiter }) => void;
+  /** KeyProvider を差し替える（HMAC の鍵の入れ替えのあいだを確かめる、YGO-138）。省くと fakeWebKeys()。 */
+  keys?: WebKeyProvider;
 }
 
-/** 偽の鍵の KeyProvider（版 1 だけ）。鍵輪の文字列は接頭辞から実行時に組み立てる。 */
-export function fakeWebKeys(): WebKeyProvider {
+export interface FakeWebKeysOptions {
+  /** HMAC の鍵輪に入れる版（既定は [1]）。 */
+  hmacVersions?: readonly number[];
+  /** HMAC のいま使う版（既定は 1）。 */
+  hmacCurrent?: number;
+}
+
+/**
+ * 偽の鍵の KeyProvider（既定は版 1 だけ）。鍵輪の文字列は接頭辞から実行時に組み立てる。
+ * 偽の鍵は項目の文字列の SHA-256 なので、同じ版の鍵はどの鍵輪でも同じになる。
+ */
+export function fakeWebKeys(opts: FakeWebKeysOptions = {}): WebKeyProvider {
+  const hmacVersions = opts.hmacVersions ?? [1];
   return createWebKeyProvider({
     emailKeyring: [FAKE_KEY_PREFIX, 'email', '1'].join(':'),
     emailKeyCurrentVersion: 1,
-    emailHmacKeyring: [FAKE_KEY_PREFIX, 'email_hmac', '1'].join(':'),
-    emailHmacKeyCurrentVersion: 1,
+    emailHmacKeyring: hmacVersions.map((v) => [FAKE_KEY_PREFIX, 'email_hmac', String(v)].join(':')).join(','),
+    emailHmacKeyCurrentVersion: opts.hmacCurrent ?? 1,
   });
 }
 
@@ -52,7 +65,7 @@ export function fakeSecret(purpose: string): string {
 
 export async function buildTestApp(opts: TestAppOptions = {}): Promise<TestApp> {
   const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
-  const keys = fakeWebKeys();
+  const keys = opts.keys ?? fakeWebKeys();
   const clock = new FakeClock(TEST_START);
   // start() はしない。send は渡した接続だけを使うので、pg-boss 自身の接続は開かない（TC-071）。
   const boss = new PgBoss({ connectionString: process.env.DATABASE_URL, migrate: false, supervise: false, schedule: false });
