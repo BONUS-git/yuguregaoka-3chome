@@ -78,7 +78,7 @@ describe('TC-001 確認まで済ませた登録（登録 → 確認 → ログ�
     const me = await getMe(t, v.cookie);
     expect(me.statusCode).toBe(200);
     expect(me.headers['cache-control']).toBe('no-store');
-    // age・birthday は YGO-113・YGO-114 が足す。足しても崩れない形で確かめる。
+    // age・birthday（YGO-114）は TC-048・TC-064 が確かめる。ここでは住所とプロフィールの項目だけを見る。
     expect(me.json()).toMatchObject({ address, nickname: null, bio: null });
   });
 
