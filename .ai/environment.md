@@ -333,7 +333,7 @@ infra/
 |------|------|-------------|------|------------------|
 | `APP_ENV` | §2 の環境 | web・worker | いいえ | `development` / `test` |
 | `DATABASE_URL` | PostgreSQL への接続 | web・worker | はい | ループバックか Unix ソケットの `yuguregaoka_dev`（パスワードは `EXAMPLE_DB_PASSWORD_DO_NOT_USE`）|
-| `SESSION_SIGNING_KEY` | セッションの Cookie の署名の鍵 | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
+| `SESSION_SIGNING_KEY` | web が必須として読み込むが、どこでも使わない（セッションの Cookie の値は署名しない 32 バイトの乱数で、サーバーは値の SHA-256 で `sessions` を引く。`security.md` §3.3。除くか署名に使うかは `gaps.md` G-094） | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
 | `RESET_TOKEN_SIGNING_KEY` | 確認と再設定のトークンの鍵付きハッシュ（`auth_tokens.token_hash` の HMAC、ADR-0102 の D6）の鍵 | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
 | `RATE_LIMIT_HMAC_KEY` | 流量の制限の数えの `key` の HMAC の鍵（ADR-0088 の D3） | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
 | `LETTER_KEYRING` | 手紙の鍵の版の一覧（本番は鍵管理で包んだデータ鍵）| web・worker | はい | 偽の鍵（§3.3）|
@@ -393,7 +393,8 @@ infra/
 - メールアドレスの HMAC の鍵は worker に渡さない（`security.md` §6.1）ので、`keys.reencrypt` では入れ替えない。入れ替えるときは、新しい版を `EMAIL_HMAC_KEYRING` に足して web に配り、
   運用者の CLI がその作業の間だけ HMAC の鍵とメールアドレスの鍵を読める権限で動き、復号したメールアドレスから新しい HMAC を 1,000 件ずつ作り直す。
   終わるまで、web のログインは鍵輪の新旧の両方の版の HMAC で引く。終わったら古い版を鍵輪から外す [assumed]。
-- セッションの署名の鍵と VAPID の鍵は `security.md` §6.3 のとおり（入れ替えると既存のセッション・購読が無効になる）。
+- `SESSION_SIGNING_KEY` は Cookie の値に使っていないので、入れ替えても既存のセッションは無効にならない。セッションをすべて無効にするときは `sessions` の行を消す（`security.md` §6.3）。
+- VAPID の鍵は `security.md` §6.3 のとおり（入れ替えると既存の購読が無効になる）。
 - 流量の制限の HMAC の鍵（`RATE_LIMIT_HMAC_KEY`）は版を持たない。入れ替えると `rate_limit_buckets` の数えが窓の途中から始め直しになるだけで、作り直しはしない（古い `key` の行は J14 が 1 日で消す、ADR-0102 の D4）。
 
 ---

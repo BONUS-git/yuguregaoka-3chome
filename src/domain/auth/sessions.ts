@@ -14,6 +14,10 @@ export const SESSION_IDLE_TTL_MS = 30 * DAY_MS;
 export const SESSION_ABSOLUTE_TTL_MS = 90 * DAY_MS;
 /** Cookie の Max-Age（秒）。発行から 90 日 [assumed]。操作なしの 30 日はサーバーの expires_at で切る。 */
 export const SESSION_COOKIE_MAX_AGE_SECONDS = SESSION_ABSOLUTE_TTL_MS / 1000;
+/** last_seen_at を書き直す間隔（1 時間、db.md §2 sessions [assumed]）。これを過ぎた要求のときだけ書く。 */
+export const SESSION_LAST_SEEN_WRITE_INTERVAL_MS = 60 * 60 * 1000;
+/** 再認証が有効な時間（10 分、ADR-0090 の D5 [assumed]）。reauthenticated_at からちょうど 10 分は満たさない。 */
+export const REAUTHENTICATION_WINDOW_MS = 10 * 60 * 1000;
 
 /** 新しいセッションのトークン（Cookie の値）。 */
 export function newSessionToken(): string {
@@ -59,4 +63,12 @@ export function sessionCookie(token: string): string {
     `${SESSION_COOKIE_NAME}=${token}; Path=/; Max-Age=${SESSION_COOKIE_MAX_AGE_SECONDS}; ` +
     'HttpOnly; Secure; SameSite=Lax'
   );
+}
+
+/**
+ * ログアウトで Cookie を消す Set-Cookie の値（YGO-115）。値は空、Max-Age=0。ほかの属性はログインと同じ
+ * （`__Host-` の Cookie は Path=/・Secure がないと上書きできない）[assumed]。
+ */
+export function clearedSessionCookie(): string {
+  return `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 }
