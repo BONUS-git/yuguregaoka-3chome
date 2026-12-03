@@ -14,7 +14,7 @@
 - どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備（`test/setup.ts`）で、外への接続を失敗させる。
 - メールは ADR-0033 のモックのアダプタで確かめる（外の SMTP には送らない）。
 - 偽の値は `.ai/environment.md` §4.2 のとおり: メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、存在しない住所は `夕暮ヶ丘三丁目 99-1`、鍵は `EXAMPLE_KEY_DO_NOT_USE`（鍵輪の変数だけは `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をカンマで並べる。例 `EXAMPLE_KEY_DO_NOT_USE:email:1`、§3.3）、漏れを探す目印の文字列は `EXAMPLE_MARKER_DO_NOT_USE` `[assumed]`。
-- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083、TC-076 は YGO-131、TC-077 は YGO-096）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
+- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083、TC-076 は YGO-131、TC-077 は YGO-096、TC-084 は YGO-127）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
 
 ## 種類
 
@@ -114,6 +114,7 @@
 | TC-081 | FR-092 | API | 確認のメールの送り直しと再設定の依頼の経路の守り（security.md §3.5、ADR-0080 の D4、ADR-0088 の D3、api.md §7 F-02、YGO-120）: `POST /api/v1/email-verification-requests` と `POST /api/v1/password-reset-requests` のそれぞれで、同じ IP の 10 回までは通り（読めない本文・JSON でない Content-Type・400 の要求も数える）11 回目は 429 `rate_limited`。IP を変えても同じメールアドレス（大文字にしたものも同じ）の 4 回目は 429 で、429 の本文は住民がいてもいなくても同じ。本文がオブジェクトでない・`email` がない・文字列でない・形が違う（`@` がない・前後の空白）・255 文字は 400 `validation_failed`（254 文字は 202）。400 と 429 では `auth_tokens` の行も J18 も増えない。窓が変われば 202 に戻る |
 | TC-082 | FR-092 | API | 再設定の完了の経路の守り（security.md §3.5・§6.1、environment.md §8.1、ADR-0088 の D3、api.md §7 F-02、YGO-121）: `POST /api/v1/password-resets` は、同じ IP の 20 回までは通り（読めない本文・JSON でない Content-Type・400 の要求も数える）21 回目は正しいトークンでも 429 `rate_limited` で、トークン・パスワード・セッションは変わらない。別の IP からは同じトークンで 204、窓が変われば元の IP でも 204 に戻る。本文がオブジェクトでない・`token` か `password` がない・文字列でないは 400 `validation_failed` で何も変えない。DB・流量の制限・トークンの署名鍵のどれかが欠けたアプリでは 500 `internal` |
 | TC-083 | FR-092 | 部品 | J18 `mail.send` の `registration_attempt_notice`（`src/jobs/handlers/mail-send.ts`、`.ai/async.md` §4 J18・ADR-0102 の D8、YGO-122）: ペイロード `{kind, resident_id}` の J18 を worker で動かすと、モックのメールのアダプタがその住民のメールアドレスに 1 通だけ受ける。本文は送るときの `credentials.email_verified_at` で分かれ、確認が済んだ住民には再設定の依頼の案内を、確認が済まない登録には確認のメールの送り直しの依頼と 24 時間で消えることの案内を載せ、再設定の案内を載せない。どちらもリンク・トークン・住所・ニックネーム・年齢・誕生日・要求の IP を載せない。資格の行がない `resident_id` は送らずに成功で終わる。アダプタが投げるとジョブは `retry`。ジョブの `data`・`output` とログにメールアドレスが出ない（積むことと応答は TC-027、再試行が尽きたときの `mail_failed` と文面の分け方の全体は TC-028） |
+| TC-084 | NFR-063 | シェル | `scripts/check.sh` は、`.ai/roadmap.md` §4 の「### M1 の FR のチケット」の表の行のチケットが着手済み（`.ai/tickets/` の 2 行目が `状態: done` か、TC の欄の「（」より前の TC のテスト `test_TC_NNN_*` が作業ツリー（`node_modules`・`.git`・`test-results` を除く）にある）なのに、前に要るチケットにファイルがないか `状態: done` でないものがあるとき、`.ai/tickets/` にチケットがあるのにその表に YGO の行が 1 つもないときに、「依存の順（YGO-127）」を出して 0 以外で終わる。「（」より後ろの TC のテストは着手済みと数えない。前に要るチケットがどれも done のとき、チケットも表の行もないときは、その段で止まらない。ほかの節の表と次の見出しより後ろの行は読まない（YGO-127、R-084、G-087） |
 
 ## M1 の外の TC
 

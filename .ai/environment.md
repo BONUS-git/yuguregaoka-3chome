@@ -96,7 +96,7 @@
 
 ### §4.1 `check.sh` の流れ（コードができてから足す）
 
-`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。1・4・5・6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
+`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。0 の段より前に、2 の文書の確認のうち依存の順の段を動かす（YGO-127）。1・4・5・6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
 
 0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テストかコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。`migrations/*.sql` があり `package.json` がないときも、「package.json がないため migrations/*.sql を当てられない」を出して**失敗する**（YGO-076、TC-067）。
 1. **Node.js を確かめる**（YGO-062）: `node` のコマンドがあるかと、その主版が `package.json` の `engines.node` と合うかを確かめる。足りなければ、要る主版と「検証の環境に Node.js を入れる」を出して**失敗する**（飛ばさない）。
@@ -107,6 +107,7 @@
      秘書は「マスターが用意するもの」の表を読み、Vitest を `check.sh` からつなぐ前に node があることを確かめる（`roadmap.md` §4 の M0 の依存）。
    - テスト・コード（`src/` の `*.ts`）・道具（`scripts/prepare.sh`・`vitest.config.ts`・`package.json`）のどれかがあるときは、`package.json`・`package-lock.json`・`scripts/prepare.sh`・`vitest.config.ts`・`src/app.ts`・`test/setup.ts`・TC-033 のテストがすべてあることを確かめる。チケットの名前には依らない（G-083、R-076）。
 2. 文書の確認（今のまま）。
+   - 依存の順（YGO-127、R-084、G-087。0 の段より前に動く）: `roadmap.md` §4 の「### M1 の FR のチケット」の表の行ごとに、そのチケットが着手済み（`.ai/tickets/` の 2 行目が `状態: done` か、TC の欄の「（」より前の TC のテスト `test_TC_NNN_*` がある）なら、「前に要るチケット」の欄のチケットがどれもファイルがあり `状態: done` であることを確かめる。そうでなければ「依存の順（YGO-127）」を出して**失敗する**。`.ai/tickets/` にチケットがあるのに、その表に YGO の行が 1 つもないときも**失敗する**。表に行がないチケットを 1 件ずつ止めるものではないので、新しいチケットは表に行を置いてから実装する。チケットも表の行もないときだけ飛ばす。チケットの名前には依らない（R-076、TC-084）。
 3. 型の検査と lint。
 4. **使い捨ての PostgreSQL を起こす**（YGO-076）:
    - `mktemp -d /tmp/ygo-pg.XXXXXX` で一時ディレクトリを作る（Unix ソケットのパスが長すぎないよう短い場所 `[assumed]`）。`initdb -U postgres -A trust -E UTF8 --no-locale` でデータを置く。

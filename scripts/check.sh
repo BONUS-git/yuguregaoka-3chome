@@ -22,6 +22,59 @@ if [ -e scripts/prepare.sh ] || [ -e vitest.config.ts ] || [ -e package.json ]; 
     has_tools=1
 fi
 
+# 依存の順（YGO-127、reviews/0009 の R-084、gaps.md G-087、TC-084）。roadmap.md §4 の「### M1 の FR のチケット」の
+# 節の表の行ごとに、そのチケットが着手済み（.ai/tickets/ の 2 行目が「状態: done」か、TC の欄の「（」より前の
+# TC のテスト test_TC_NNN_* がある）なら、「前に要るチケット」の欄のチケットがどれも「状態: done」であること。
+# チケットの名前には依らない（R-076）。チケットがあるのに表に行が 1 つもないときは止まり、どちらもないときだけ
+# 飛ばす。表に行がないチケットを 1 件ずつ止めるものではない（新しいチケットは表に行を置いてから実装する）。
+dep_road=.ai/roadmap.md
+dep_rows=""
+if [ -e "$dep_road" ]; then
+    dep_rows=$(sed -n '/^### M1 の FR のチケット/,$p' "$dep_road" | sed '1d' | sed '/^#/,$d' \
+        | grep -E '^\| YGO-[0-9]{3} \|' || true)
+fi
+dep_has_tickets=0
+for f in .ai/tickets/YGO-*.md; do
+    [ -e "$f" ] || continue
+    dep_has_tickets=1
+    break
+done
+if [ -z "$dep_rows" ] && [ "$dep_has_tickets" = 1 ]; then
+    echo "依存の順（YGO-127）: .ai/tickets/ にチケットがあるのに、$dep_road §4 の「### M1 の FR のチケット」の表に行が 1 つもない" >&2
+    exit 1
+fi
+if [ -n "$dep_rows" ]; then
+    dep_tests=$(find . \( -name node_modules -o -name .git -o -name test-results \) -prune -o \
+        -type f -name 'test_TC_[0-9][0-9][0-9]_*' -print 2>/dev/null || true)
+    dep_done() {
+        # $1: YGO-NNN。チケットのファイルがあり、2 行目が「状態: done」なら 0。
+        dep_f=$(ls .ai/tickets/"$1"-*.md 2>/dev/null | head -n 1 || true)
+        [ -n "$dep_f" ] && [ "$(sed -n '2p' "$dep_f")" = '状態: done' ]
+    }
+    dep_bad=$(printf '%s\n' "$dep_rows" | while IFS= read -r row; do
+        t=$(printf '%s\n' "$row" | cut -d'|' -f2 | tr -d ' ')
+        tcs=$(printf '%s\n' "$row" | cut -d'|' -f4 | sed 's/（.*//' | grep -oE 'TC-[0-9]{3}' || true)
+        pres=$(printf '%s\n' "$row" | cut -d'|' -f5 | grep -oE 'YGO-[0-9]{3}' || true)
+        why=""
+        if dep_done "$t"; then
+            why="状態: done"
+        else
+            for tc in $tcs; do
+                n=${tc#TC-}
+                if printf '%s\n' "$dep_tests" | grep -q "/test_TC_${n}_"; then
+                    why="$tc のテストがある"
+                    break
+                fi
+            done
+        fi
+        [ -n "$why" ] || continue
+        for p in $pres; do
+            dep_done "$p" || echo "依存の順（YGO-127）: $t は着手済み（${why}）なのに、前に要る $p が「状態: done」でない（ファイルがないか open）"
+        done
+    done)
+    [ -z "$dep_bad" ] || { printf '%s\n' "$dep_bad" >&2; exit 1; }
+fi
+
 # テストかコードがあり package.json がないときは、1 の段と 6 の段を飛ばさずに止まる
 # （YGO-072、reviews/0004 の R-067）。どちらもないときは、この段では止めない。
 if [ ! -e package.json ]; then
