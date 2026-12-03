@@ -4,6 +4,98 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# roadmap.md §4 の「M1 の土台のチケット」と「M1 の FR のチケット」の表の行を、
+# 「チケット<TAB>TC の列の最初の（より前<TAB>前に要るチケットの列」の形で出す（YGO-126。同じ表を読む段でも使う）。
+roadmap_m1_rows() {
+    awk -F'|' '
+        /^### / { in_t = ($0 == "### M1 の土台のチケット" || $0 == "### M1 の FR のチケット"); next }
+        in_t && /^\| YGO-[0-9][0-9][0-9] \|/ {
+            id = $2; gsub(/ /, "", id)
+            tc = $4; i = index(tc, "（"); if (i > 0) tc = substr(tc, 1, i - 1)
+            printf "%s\t%s\t%s\n", id, tc, $5
+        }' .ai/roadmap.md
+}
+
+# TC-NNN のテスト（test/test_TC_NNN_*・test/sh/test_TC_NNN_*）があるか。
+tc_has_test() {
+    n=${1#TC-}
+    for p in test/test_TC_"$n"_* test/sh/test_TC_"$n"_*; do
+        [ -e "$p" ] && return 0
+    done
+    return 1
+}
+
+# A. テストがそろったチケットが open のまま残っていないこと（YGO-126、R-083、TC-088）。
+# 表の行の TC の列（最初の「（」より前。括弧の中はほかのチケットが受け持つ TC）の TC のテストがどれもあるのに、
+# その行のチケットの 2 行目が「状態: open」なら失敗にする。チケットの名前には依らない（R-076）。
+# 飛ばすことになる組み合わせ（テストがあるのに表がない・チケットのファイルがない・2 つある・2 行目が状態の行でない）も失敗にする。
+if [ -d test ] && [ -n "$(find test -type f -name 'test_TC_[0-9][0-9][0-9]_*' | head -n 1)" ]; then
+    if [ ! -e .ai/roadmap.md ] || ! grep -qxF '### M1 の土台のチケット' .ai/roadmap.md \
+        || ! grep -qxF '### M1 の FR のチケット' .ai/roadmap.md; then
+        echo "test/ に TC のテストがあるのに、.ai/roadmap.md §4 に「M1 の土台のチケット」と「M1 の FR のチケット」の表がない（YGO-126）" >&2
+        exit 1
+    fi
+    rows=$(roadmap_m1_rows)
+    [ -n "$rows" ] || {
+        echo "test/ に TC のテストがあるのに、.ai/roadmap.md §4 の M1 の表にチケットの行がない（YGO-126）" >&2
+        exit 1
+    }
+    tab=$(printf '\t')
+    while IFS="$tab" read -r row_id row_tc row_pre; do
+        row_tcs=$(printf '%s\n' "$row_tc" | grep -oE 'TC-[0-9]{3}' || true)
+        [ -n "$row_tcs" ] || continue
+        row_all=1
+        for t in $row_tcs; do
+            tc_has_test "$t" || { row_all=0; break; }
+        done
+        [ "$row_all" = 1 ] || continue
+        row_files=""
+        row_count=0
+        for p in .ai/tickets/"$row_id"-*.md; do
+            [ -e "$p" ] || continue
+            row_files="$row_files $p"
+            row_count=$((row_count + 1))
+        done
+        [ "$row_count" = 1 ] || {
+            echo "$row_id の TC（$(echo $row_tcs)）のテストがあるのに、.ai/tickets/${row_id}-*.md が 1 つでない（${row_count} 個）（YGO-126）" >&2
+            exit 1
+        }
+        row_file=${row_files# }
+        row_st=$(sed -n '2p' "$row_file")
+        case "$row_st" in
+            '状態: open')
+                echo "$row_id の TC（$(echo $row_tcs)）のテストがそろっているのに、$row_file が「状態: open」のまま（YGO-126、R-083）" >&2
+                exit 1
+                ;;
+            '状態: '*) ;;
+            *)
+                echo "$row_file の 2 行目が状態の行（状態: …）でない（YGO-126）" >&2
+                exit 1
+                ;;
+        esac
+    done <<EOF
+$rows
+EOF
+fi
+
+# B. 同じ題のテストが TC の番号を変えて 2 つ残っていないこと（YGO-126、R-083、TC-089）。
+# test_TC_NNN_<題> の <題>（.test.ts・.test.tsx・.sh を除いた名前）が同じファイルが 2 つ以上あれば失敗にする。
+if [ -d test ]; then
+    dup=$(find test -type f \( -name 'test_TC_[0-9][0-9][0-9]_*.test.ts' -o -name 'test_TC_[0-9][0-9][0-9]_*.test.tsx' \
+        -o -name 'test_TC_[0-9][0-9][0-9]_*.sh' \) | sort | awk '
+        {
+            b = $0; sub(/.*\//, "", b); sub(/^test_TC_[0-9][0-9][0-9]_/, "", b)
+            sub(/\.test\.tsx$/, "", b); sub(/\.test\.ts$/, "", b); sub(/\.sh$/, "", b)
+            paths[b] = paths[b] " " $0; count[b]++
+        }
+        END { for (k in count) if (count[k] > 1) print k ":" paths[k] }')
+    [ -z "$dup" ] || {
+        echo "同じ題のテストが 2 つ以上ある（古い TC の番号の写しを消す。YGO-126、R-083）:" >&2
+        printf '%s\n' "$dup" >&2
+        exit 1
+    }
+fi
+
 # テスト（test/ の下の *.test.ts と、C1 の部品のテストの *.test.tsx。YGO-131）・コード（src/）・
 # 道具（prepare.sh・vitest.config.ts・package.json）があるか。
 has_tests=0
