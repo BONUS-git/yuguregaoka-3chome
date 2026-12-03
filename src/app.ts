@@ -9,6 +9,7 @@ import { registerAddressRoutes } from './routes/addresses.js';
 import { registerAuthRequestRoutes } from './routes/auth-requests.js';
 import { registerEmailVerificationRoutes } from './routes/email-verifications.js';
 import { registerMeRoutes } from './routes/me.js';
+import { registerPasswordResetRoutes } from './routes/password-resets.js';
 import { registerProfileRoutes } from './routes/profiles.js';
 import { registerRegistrationRoutes } from './routes/registrations.js';
 import { registerSessionRoutes } from './routes/sessions.js';
@@ -73,6 +74,11 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     keys: deps.keys,
     rateLimiter: deps.rateLimiter,
     enqueue: deps.enqueue,
+    resetTokenSigningKey: deps.resetTokenSigningKey,
+  });
+  registerPasswordResetRoutes(app, {
+    db: deps.db,
+    rateLimiter: deps.rateLimiter,
     resetTokenSigningKey: deps.resetTokenSigningKey,
   });
   return app;

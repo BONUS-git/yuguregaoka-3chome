@@ -1,5 +1,5 @@
 # YGO-121 M1 FR-092 パスワードの再設定の完了
-状態: open
+状態: done
 M: M1
 種類: 実装
 
@@ -17,16 +17,19 @@ M: M1
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
 
 ## 範囲
-- 対象: FR-092（TC-026 API）。
+- 対象: FR-092（TC-026・TC-082、どちらも API）。
 - 時計を差し替えて、30 分を過ぎたトークンと 2 回目の使用は 400 `token_invalid`。
 - 完了で、その住民の全セッションが消え、新しいパスワードでログインでき、前のパスワードは 401。新しいパスワードは YGO-119 の検査を通す（YGO-119 が done でなければ 12 文字以上だけを確かめる `[assumed]`）。
+- 経路の守り（TC-082）: security.md §3.5 の IP ごと 20 回／1 時間の 429、本文の形の 400 `validation_failed`、依存（DB・流量の制限・署名鍵）が欠けたときの 500。
 
 ## 直さないところ
 - 依頼と送り直し（TC-024・TC-025）: YGO-120。
 - `PUT /me/password`（TC-030）: YGO-124。
+- 通知の購読と送った記録を同じトランザクションで消すこと（ADR-0081 の D4）: その表を作る M3（gaps.md G-095）。
 
 ## 受け入れ確認
 1. このチケットの 1〜4 行目が `# YGO-121 M1 FR-092 パスワードの再設定の完了`・`状態: done`・`M: M1`・`種類: 実装`。
 2. YGO-115・YGO-120 のチケットの 2 行目が `状態: done`。
-3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-026` を含む `testcase` が passed で、`skipped` がない。
+3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-026`・`TC-082` をそれぞれ含む `testcase` が passed で、`skipped` がない。
 4. テストの値はどれも偽の値。
+5. security.md §3.5 の 429（IP ごと 20 回／1 時間）と、400 の断る条件（本文の形の `validation_failed`・パスワードの規則の `validation_failed`・トークンの `token_invalid`）を、それぞれテストで確かめる（TC-082・TC-026）。

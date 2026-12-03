@@ -60,6 +60,21 @@ export function postAuthRequest(
   });
 }
 
+/** 再設定の完了を送る（YGO-121）。payload が文字列ならそのまま送る。ip を省くと毎回別の IP。 */
+export function postPasswordReset(
+  t: TestApp,
+  payload: unknown,
+  ip: string = newTestIp(),
+): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'POST',
+    url: '/api/v1/password-resets',
+    payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    headers: { 'content-type': 'application/json' },
+    remoteAddress: ip,
+  });
+}
+
 /** Set-Cookie から `__Host-session=…` の組（要求の Cookie のヘッダに使う形）を取り出す。 */
 export function sessionCookieOf(res: LightMyRequestResponse): string {
   const raw = res.headers['set-cookie'];
