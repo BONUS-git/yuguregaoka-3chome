@@ -1,6 +1,6 @@
 // 本人のプロフィール（GET・PATCH /api/v1/me、YGO-098・YGO-110、api.md §7 F-02、FR-001・FR-008・FR-009）。
 // - 今の居住記録（tenancies.is_current）の住所と、ニックネーム・自己紹介だけを読む。ID の列は SELECT しない（api.md §5）。
-// - age・birthday（FR-113・FR-127、ADR-0093）は YGO-113・YGO-114 が足す。
+// - age・birthday（FR-113・FR-127、ADR-0093）: 今の年齢の計算は age.ts（YGO-113）、GET /me で返すのは YGO-114。
 // - 今の居住記録がなければ undefined（経路は 401 にする [assumed]）。
 // - PATCH の本文の検査（parseMePatch。形の 400 のあとに絵文字の 400、FR-124・YGO-111）と更新（updateMe）。
 //   `reject` の段の 422（FR-126）はその FR の M のチケットが足す。
