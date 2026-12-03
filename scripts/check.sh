@@ -22,6 +22,66 @@ if [ -e scripts/prepare.sh ] || [ -e vitest.config.ts ] || [ -e package.json ]; 
     has_tools=1
 fi
 
+# M1 のチケットの依存の順（YGO-127、reviews/0009 の R-084、gaps.md G-087、TC-081）。
+# roadmap.md §4 の「### M1 の FR のチケット」の節の表の行（| YGO-NNN | FR | TC | 前に要るチケット |）だけを
+# 読む（ほかの節の表、たとえば「M1 の土台のチケット」の 3 列目は使う TC で自分の TC ではないので読まない）。
+# 行ごとに、そのチケットが「状態: done」か、TC の欄の自分の TC（「（」より前に書いた番号）のテストが test/ にあるなら、前に要る
+# チケットはどれも .ai/tickets/ にあって 2 行目が「状態: done」であること。特定のチケットの名前には依らない（R-076）。
+# .ai/tickets/ にチケットがあるのに表の行がないと、確かめる相手があるのに飛ばすことになるので止まる。
+# チケットも表の行もないときだけ、この段を飛ばす。
+dep_rows=""
+if [ -e .ai/roadmap.md ]; then
+    dep_rows=$(awk '/^#/ { in_fr = ($0 == "### M1 の FR のチケット"); next } in_fr && /^[|] YGO-[0-9][0-9][0-9] [|]/' .ai/roadmap.md)
+fi
+has_tickets=0
+for tf in .ai/tickets/YGO-*.md; do
+    if [ -e "$tf" ]; then
+        has_tickets=1
+        break
+    fi
+done
+if [ -z "$dep_rows" ]; then
+    if [ "$has_tickets" = 1 ]; then
+        echo "依存の順（YGO-127）: .ai/tickets/ にチケットがあるのに、roadmap.md §4 の「M1 の FR のチケット」の節の表の行（| YGO-NNN | … |）がない" >&2
+        exit 1
+    fi
+else
+    # $1 のチケットのファイルがあり、2 行目が「状態: done」なら 0。
+    ticket_done() {
+        td_f=$(ls .ai/tickets/"$1"-*.md 2>/dev/null | head -n 1 || true)
+        [ -n "$td_f" ] && [ "$(sed -n 2p "$td_f")" = '状態: done' ]
+    }
+    dep_bad=0
+    while IFS= read -r row; do
+        [ -n "$row" ] || continue
+        dep_id=$(printf '%s\n' "$row" | cut -d'|' -f2 | tr -d ' ')
+        dep_why=""
+        if ticket_done "$dep_id"; then
+            dep_why="状態: done"
+        else
+            for tc in $(printf '%s\n' "$row" | cut -d'|' -f4 | sed 's/（.*//' | grep -oE 'TC-[0-9]{3}' || true); do
+                if [ -d test ] && [ -n "$(find test -type f -name "test_TC_${tc#TC-}_*" | head -n 1)" ]; then
+                    dep_why="${tc} のテストがある"
+                    break
+                fi
+            done
+        fi
+        [ -n "$dep_why" ] || continue
+        for pre in $(printf '%s\n' "$row" | cut -d'|' -f5 | grep -oE 'YGO-[0-9]{3}' || true); do
+            if [ -z "$(ls .ai/tickets/"$pre"-*.md 2>/dev/null | head -n 1 || true)" ]; then
+                echo "依存の順（YGO-127）: ${dep_id}（${dep_why}）の前に要る ${pre} のチケットのファイルが .ai/tickets/ にない" >&2
+                dep_bad=1
+            elif ! ticket_done "$pre"; then
+                echo "依存の順（YGO-127）: ${dep_id}（${dep_why}）の前に要る ${pre} が「状態: done」でない（G-087: 依存が done になってから実装する）" >&2
+                dep_bad=1
+            fi
+        done
+    done <<EOF
+$dep_rows
+EOF
+    [ "$dep_bad" = 0 ] || exit 1
+fi
+
 # テストかコードがあり package.json がないときは、1 の段と 6 の段を飛ばさずに止まる
 # （YGO-072、reviews/0004 の R-067）。どちらもないときは、この段では止めない。
 if [ ! -e package.json ]; then

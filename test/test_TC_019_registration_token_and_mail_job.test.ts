@@ -135,6 +135,27 @@ describe('TC-019 登録の確認のトークンと J18', () => {
     expect(await snapshot()).toEqual(before);
   });
 
+  // FR-007 の除外と合うこと（YGO-127、R-084）: vacant_* の住所の 409 でも、行も J18 もできない。
+  // vacant_* の行は DB に直接入れる [assumed]（退去は M6。TC-008 と同じ形）。
+  test.each([
+    { status: 'vacant_deleted', address: ADDRESS_POOL[8601]! },
+    { status: 'vacant_forwarded', address: ADDRESS_POOL[8602]! },
+    { status: 'vacant_expired', address: ADDRESS_POOL[8603]! },
+  ])('TC-019 $status の住所の 409 では行も J18 もできない', async ({ status, address }) => {
+    const now = t.clock.now();
+    await t.db.query(
+      `INSERT INTO addresses (address_text, status, created_at, vacated_at) VALUES ($1, $2, $3, $3)`,
+      [address, status, now],
+    );
+    const before = await snapshot();
+    const res = await postRegistration(t, registrationBody(address));
+    expect(res.statusCode).toBe(409);
+    expect((res.json() as { error: { code: string } }).error.code).toBe('conflict');
+    expect(await snapshot()).toEqual(before);
+    const a = await t.db.query<{ status: string }>('SELECT status FROM addresses WHERE address_text = $1', [address]);
+    expect(a.rows.map((r) => r.status)).toEqual([status]);
+  });
+
   test('TC-019 同じ IP の 4 回目の登録は 429 rate_limited で、行も J18 もできず、住所も押さえない', async () => {
     const ip = newTestIp();
     for (let i = 0; i < 3; i++) {
