@@ -23,7 +23,7 @@ TC-020 は「モックのメールのアダプタが受けたリンクのトー�
 - テスト項目書にある部品の TC の番号をテストに付ける: `.ai/tests/test-plan.md` に部品の TC-077（NFR-061, FR-091）を足し、そのテストを書く。部品だけを確かめるテストに、確かめない TC（TC-020・TC-028）の番号を付けない決まりのため、FR の TC を待たずにこの部品の TC で確かめる。
 
 ## 直さないところ
-- FR を持たない（部品）。ほかの `kind`（`password_reset`・`email_change`・`email_change_notice`・`registration_attempt_notice`）: それを積む経路の FR のチケット。それまでは `MailKindNotImplementedError` で失敗にし、送らない。
+- FR を持たない（部品）。ほかの `kind`（`password_reset`・`email_change`・`email_change_notice`・`registration_attempt_notice`）: それを積む経路の FR のチケット（`registration_attempt_notice` の文面は YGO-122、積むことは YGO-141）。それまでは `MailKindNotImplementedError` で失敗にし、送らない。
 - リンクのトークンで確認を済ませること（TC-020）: YGO-097。
 - 再試行が尽きたときの `mail_failed` のログの行（TC-028）: YGO-123。
 

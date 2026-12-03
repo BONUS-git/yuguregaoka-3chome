@@ -24,7 +24,7 @@
 | 結合 | 使い捨ての PostgreSQL を使い、DB の行を直接読む |
 | API | Fastify の `inject` で経路を呼ぶ（DB あり） |
 | ジョブ | worker のジョブ J14・J18 を、差し替えた時計で動かす |
-| 部品 | C1 の画面の部品は Vitest と Testing Library で、`fetch` は差し替える。サーバーの部品（時計など）は Vitest だけで、ネットワークを使わずに動かす。DB を使うのはキューに積む口（TC-071）と worker のジョブの実行（TC-073）と流量の制限（TC-074）と J18 の確認のメール（TC-077）だけで、使い捨ての PostgreSQL を使う。部品の TC は、その部品を使う FR の TC には数えない（FR の TC の番号を部品のテストに付けない） |
+| 部品 | C1 の画面の部品は Vitest と Testing Library で、`fetch` は差し替える。サーバーの部品（時計など）は Vitest だけで、ネットワークを使わずに動かす。DB を使うのはキューに積む口（TC-071）と worker のジョブの実行（TC-073）と流量の制限（TC-074）と J18 の確認のメール（TC-077）と J18 の使用中のメールアドレスの知らせ（TC-083）だけで、使い捨ての PostgreSQL を使う。部品の TC は、その部品を使う FR の TC には数えない（FR の TC の番号を部品のテストに付けない） |
 | シェル | `check.sh` そのものの振る舞い。`test/sh/test_TC_*.sh` が一時ディレクトリに木を作り、写した `check.sh` を子のプロセスで動かす |
 
 ## 表
@@ -113,6 +113,7 @@
 | TC-080 | FR-100 | API | セッションの一覧と取り消しの経路の守り（security.md §3.4・§3.5 の既定の行、ADR-0090 の D3、api.md §7 F-02、YGO-116）: `GET /api/v1/sessions` と `DELETE /api/v1/sessions/{id}` は、Cookie がない・壊れた・切れたセッションなら 401 `unauthenticated` で、流量の制限に数えず行を消さない。Cookie がなければ存在しない `id` でも 404 でなく 401（認証が先）。既定の規則（住民ごと 300 回／5 分）を使い切ったあとは、どちらも 429 で行は残り Cookie を消さない。窓が変われば 200・204 に戻る。形の違う `id`（ハイフンつきの UUID でない・長い値）は同じ本文の 404 `not_found` で行を消さない。大文字の UUID は正しい `id` として消せる |
 | TC-081 | FR-092 | API | 確認のメールの送り直しと再設定の依頼の経路の守り（security.md §3.5、ADR-0080 の D4、ADR-0088 の D3、api.md §7 F-02、YGO-120）: `POST /api/v1/email-verification-requests` と `POST /api/v1/password-reset-requests` のそれぞれで、同じ IP の 10 回までは通り（読めない本文・JSON でない Content-Type・400 の要求も数える）11 回目は 429 `rate_limited`。IP を変えても同じメールアドレス（大文字にしたものも同じ）の 4 回目は 429 で、429 の本文は住民がいてもいなくても同じ。本文がオブジェクトでない・`email` がない・文字列でない・形が違う（`@` がない・前後の空白）・255 文字は 400 `validation_failed`（254 文字は 202）。400 と 429 では `auth_tokens` の行も J18 も増えない。窓が変われば 202 に戻る |
 | TC-082 | FR-092 | API | 再設定の完了の経路の守り（security.md §3.5・§6.1、environment.md §8.1、ADR-0088 の D3、api.md §7 F-02、YGO-121）: `POST /api/v1/password-resets` は、同じ IP の 20 回までは通り（読めない本文・JSON でない Content-Type・400 の要求も数える）21 回目は正しいトークンでも 429 `rate_limited` で、トークン・パスワード・セッションは変わらない。別の IP からは同じトークンで 204、窓が変われば元の IP でも 204 に戻る。本文がオブジェクトでない・`token` か `password` がない・文字列でないは 400 `validation_failed` で何も変えない。DB・流量の制限・トークンの署名鍵のどれかが欠けたアプリでは 500 `internal` |
+| TC-083 | FR-092 | 部品 | J18 `mail.send` の `registration_attempt_notice`（`src/jobs/handlers/mail-send.ts`、`.ai/async.md` §4 J18・ADR-0102 の D8、YGO-122）: ペイロード `{kind, resident_id}` の J18 を worker で動かすと、モックのメールのアダプタがその住民のメールアドレスに 1 通だけ受ける。本文は送るときの `credentials.email_verified_at` で分かれ、確認が済んだ住民には再設定の依頼の案内を、確認が済まない登録には確認のメールの送り直しの依頼と 24 時間で消えることの案内を載せ、再設定の案内を載せない。どちらもリンク・トークン・住所・ニックネーム・年齢・誕生日・要求の IP を載せない。資格の行がない `resident_id` は送らずに成功で終わる。アダプタが投げるとジョブは `retry`。ジョブの `data`・`output` とログにメールアドレスが出ない（積むことと応答は TC-027、再試行が尽きたときの `mail_failed` と文面の分け方の全体は TC-028） |
 
 ## M1 の外の TC
 

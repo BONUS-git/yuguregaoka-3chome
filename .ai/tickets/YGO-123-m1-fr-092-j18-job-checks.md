@@ -12,7 +12,8 @@ M: M1
 - 前に要るチケット（どれも `状態: done` になるのを待つ）:
   - YGO-096（J18 の確認のメール）
   - YGO-120（再設定の依頼の J18）
-  - YGO-122（`registration_attempt_notice` の J18）
+  - YGO-122（`registration_attempt_notice` の J18 の文面）
+  - YGO-141（`registration_attempt_notice` の J18 を積むこと）
   - YGO-124（メールアドレスの変更の J18。TC-028 が確かめる `old_email_*` の NULL は、メールアドレスの変更が作る `[assumed]`）
 - 待つもの:
   - YGO-062（テストの土台）と YGO-078（`package.json` とロックファイル）。
@@ -29,6 +30,6 @@ M: M1
 
 ## 受け入れ確認
 1. このチケットの 1〜4 行目が `# YGO-123 M1 FR-092 J18 のジョブの確かめ`・`状態: done`・`M: M1`・`種類: 実装`。
-2. YGO-096・YGO-120・YGO-122・YGO-124 のチケットの 2 行目が `状態: done`。
+2. YGO-096・YGO-120・YGO-122・YGO-124・YGO-141 のチケットの 2 行目が `状態: done`。
 3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-028` を含む `testcase` が passed で、`skipped` がない。
 4. テストの値はどれも偽の値。
