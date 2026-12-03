@@ -8,7 +8,8 @@
 //   4. DB・トークンの署名鍵が欠けていれば 500。
 //   5. 確認の関数: 通れば 204（本文と Set-Cookie なし）。違う・切れた・使ったトークンはどれも同じ 400 `token_invalid`。
 // 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
-// email_change のトークンの確認は YGO-124、確認のメールの送り直しは YGO-120、429 の規則の値の確かめ（TC-031）は YGO-125。
+// email_change のトークンの確認は YGO-124、429 の規則の値の確かめ（TC-031）は YGO-125。
+// 確認のメールの送り直し（POST /api/v1/email-verification-requests）は routes/auth-requests.ts。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { verifyEmail } from '../domain/auth/verify-email.js';

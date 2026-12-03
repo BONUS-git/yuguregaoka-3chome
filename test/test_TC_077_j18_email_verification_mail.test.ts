@@ -241,7 +241,7 @@ describe('TC-077 J18 確認のメール（email_verification）', () => {
   test('TC-077 M1 で送らない kind の J18 は MailKindNotImplementedError で失敗し、送らず mail_token_* も変えない', async () => {
     const r = await register(ADDRESS_POOL[9010]!);
     await t.db.query('DELETE FROM pgboss.job');
-    const id = await enqueue(t.db, { name: 'mail.send', data: { kind: 'password_reset', auth_token_id: r.token.id } });
+    const id = await enqueue(t.db, { name: 'mail.send', data: { kind: 'email_change', auth_token_id: r.token.id } });
     expect(await worker.runOnce('mail.send')).toEqual({ id, name: 'mail.send', ok: false });
     expect((await jobRow(id!)).output).toEqual({ error: 'MailKindNotImplementedError' });
     expect(mail.sent).toHaveLength(0);

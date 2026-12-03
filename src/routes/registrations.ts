@@ -11,6 +11,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../adapters/keys/index.js';
 import { parseAddress } from '../domain/addresses/pool.js';
+import { isEmailInput } from '../domain/auth/email.js';
 import { checkPassword } from '../domain/auth/password-policy.js';
 import { type RegistrationInput, register } from '../domain/registrations/register.js';
 import { sendAddressConflict, sendInternal, sendValidationFailed } from '../http/errors.js';
@@ -27,9 +28,7 @@ export interface RegistrationRouteDeps {
   resetTokenSigningKey?: string;
 }
 
-// メールアドレスの長さの上限 [assumed]。パスワードの規則は password-policy.ts（security.md §3.2）。
-const EMAIL_MAX_LENGTH = 254;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
+// メールアドレスの形は domain/auth/email.ts の isEmailInput。パスワードの規則は password-policy.ts（security.md §3.2）。
 const BIRTHDAY_PATTERN = /^([0-9]{2})-([0-9]{2})$/;
 const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -51,7 +50,7 @@ export function parseRegistrationBody(body: unknown): RegistrationInput | undefi
   const address = parseAddress(b.address);
   if (address.kind !== 'in_pool') return undefined;
   const { email, password, age } = b;
-  if (typeof email !== 'string' || email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) return undefined;
+  if (!isEmailInput(email)) return undefined;
   if (typeof password !== 'string' || !checkPassword(password).ok) return undefined;
   if (typeof age !== 'number' || !Number.isInteger(age) || age < 0 || age > 999) return undefined;
   const birthday = parseBirthday(b.birthday);

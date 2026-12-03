@@ -37,6 +37,29 @@ export function linkToken(text: string): string {
   return m![1]!;
 }
 
+/** 再設定のメールの本文から、リンクのトークンを取り出す（YGO-120）。 */
+export function resetLinkToken(text: string): string {
+  const m = /^https:\/\/town\.example\.invalid\/reset-password#token=([A-Za-z0-9_-]{43})$/m.exec(text);
+  expect(m).not.toBeNull();
+  return m![1]!;
+}
+
+/** 確認のメールの送り直し・再設定の依頼を送る（YGO-120）。ip を省くと毎回別の IP。 */
+export function postAuthRequest(
+  t: TestApp,
+  path: '/api/v1/email-verification-requests' | '/api/v1/password-reset-requests',
+  payload: unknown,
+  ip: string = newTestIp(),
+): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'POST',
+    url: path,
+    payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    headers: { 'content-type': 'application/json' },
+    remoteAddress: ip,
+  });
+}
+
 /** Set-Cookie から `__Host-session=…` の組（要求の Cookie のヘッダに使う形）を取り出す。 */
 export function sessionCookieOf(res: LightMyRequestResponse): string {
   const raw = res.headers['set-cookie'];
