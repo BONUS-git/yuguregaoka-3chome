@@ -52,8 +52,8 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | カラム | 説明 |
 |--------|------|
 | `id` UUID PK | 内部 ID（変更不可、ADR-0082） |
-| `nickname` text | 任意の表示名（FR-009） |
-| `bio` text | 自己紹介文（FR-008） |
+| `nickname` text | 任意の表示名（FR-009）。NULL は未設定。長さ（1〜30 コードポイント）と文字の条件は `PATCH /api/v1/me` が確かめ、DB に CHECK は置かない `[assumed]`（api.md §7 F-02） |
+| `bio` text | 自己紹介文（FR-008）。NULL は未設定。長さ（1〜400 コードポイント）と文字の条件は `PATCH /api/v1/me` が確かめ、DB に CHECK は置かない `[assumed]`（api.md §7 F-02） |
 | `age_at_registration` smallint NOT NULL | 登録のときに住民が入れた年齢（FR-113、ADR-0093 の D1）。CHECK(`age_at_registration BETWEEN 0 AND 999`)。登録のあとは書き換えない（D2） |
 | `age_base_date` date NOT NULL | 年齢を進める起点の日。登録した日の JST の日付（ADR-0093 の D3）。登録のあとは書き換えない |
 | `birthday_month` smallint NOT NULL | 誕生日の月（FR-127、ADR-0093 の D3・D5）。CHECK(`birthday_month BETWEEN 1 AND 12`)。架空でよい。登録のあとは書き換えない（D2） |

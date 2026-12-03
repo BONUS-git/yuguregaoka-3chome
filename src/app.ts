@@ -8,6 +8,7 @@ import type { RateLimiter } from './rate-limit/limiter.js';
 import { registerAddressRoutes } from './routes/addresses.js';
 import { registerEmailVerificationRoutes } from './routes/email-verifications.js';
 import { registerMeRoutes } from './routes/me.js';
+import { registerProfileRoutes } from './routes/profiles.js';
 import { registerRegistrationRoutes } from './routes/registrations.js';
 import { registerSessionRoutes } from './routes/sessions.js';
 
@@ -37,7 +38,10 @@ export interface AppDeps {
 // テストは listen せず、inject と printRoutes で確かめる（ポートを開かない）。
 // 経路は依存の有無によらず常に登録する（ルートの一覧が依存で変わらない）。
 export function buildApp(deps: AppDeps = {}): FastifyInstance {
-  const app = Fastify({ logger: false });
+  // maxParamLength: Fastify の既定（100）を超える経路の引数は経路に当たらず、別の本文の 404 になる。
+  // `GET /profiles/{address}` の長い住所も認証（401）のあと NOT_FOUND_BODY の 404 にするため、Node の要求の頭の
+  // 大きさの既定の上限（16 KiB）より大きくして、どの長さの住所も経路に当てる（YGO-110）[assumed]。
+  const app = Fastify({ logger: false, routerOptions: { maxParamLength: 65536 } });
   app.decorate('clock', deps.clock ?? systemClock);
 
   // 本文の解釈の失敗など、Fastify が返す 4xx は 400 `validation_failed`、それ以外は 500 `internal`（api.md §5）[assumed]。
@@ -56,7 +60,8 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     resetTokenSigningKey: deps.resetTokenSigningKey,
   });
   registerSessionRoutes(app, { db: deps.db, keys: deps.keys, rateLimiter: deps.rateLimiter });
-  registerMeRoutes(app, { db: deps.db });
+  registerMeRoutes(app, { db: deps.db, rateLimiter: deps.rateLimiter });
+  registerProfileRoutes(app, { db: deps.db, rateLimiter: deps.rateLimiter });
   registerEmailVerificationRoutes(app, {
     db: deps.db,
     rateLimiter: deps.rateLimiter,

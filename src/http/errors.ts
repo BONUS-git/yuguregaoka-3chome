@@ -67,7 +67,19 @@ export function sendTokenInvalid(reply: FastifyReply): FastifyReply {
   return reply.code(400).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(TOKEN_INVALID_BODY);
 }
 
-export const INTERNAL_BODY =errorBody('internal', 'サーバーで問題が起きました。');
+/**
+ * プロフィールのない住所の 404 の本文（YGO-110、api.md §7 F-01・ADR-0084 の D16）。空き家・行のない住所・
+ * プールにない住所・解釈できない住所・確認が済んでいない登録・退去を受け付けた住民の住所を分けないため、
+ * 本文はこの 1 つの定数だけから作る。文面は [assumed]。
+ */
+export const NOT_FOUND_BODY = errorBody('not_found', '見つかりません。');
+
+/** 404 `not_found` を送る。プロフィールの 404 はこの関数だけを通す。 */
+export function sendNotFound(reply: FastifyReply): FastifyReply {
+  return reply.code(404).header('content-type', JSON_TYPE).header('cache-control', 'no-store').send(NOT_FOUND_BODY);
+}
+
+export const INTERNAL_BODY = errorBody('internal', 'サーバーで問題が起きました。');
 
 /** 500 `internal` を送る。スタックトレースや内部の ID は返さない（api.md §5）。 */
 export function sendInternal(reply: FastifyReply): FastifyReply {

@@ -1,15 +1,23 @@
-// GET /api/v1/me（api.md §7 F-02、FR-001・YGO-098）。セッションが要る（http/session-auth.ts の preHandler）。
+// GET・PATCH /api/v1/me（api.md §7 F-02、FR-001・FR-008・FR-009、YGO-098・YGO-110）。セッションが要る（http/session-auth.ts）。
+// GET /me:
 // - 通れば 200・`Cache-Control: no-store`・本文 {address, nickname, bio}。住民の ID・居住の ID は返さない（api.md §5）。
 // - セッションがない・切れたは 401（SESSION_REQUIRED_BODY）。今の居住記録がない住民も同じ 401 [assumed]。
-// - age・birthday は YGO-113・YGO-114、PATCH /me は YGO-110、流量の制限は YGO-125 が足す。
+// - age・birthday は YGO-113・YGO-114、GET /me の流量の制限は YGO-125 が足す。
+// PATCH /me（YGO-110）。確かめる順 [assumed]:
+//   1. onRequest（本文を読む前）: 認証（401）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行、429）。
+//   2. 本文の形（domain/residents/me.ts の parseMePatch、400 `validation_failed`。`age`・`birthday` を含む知らないキーも 400）。
+//   3. 更新（1 文）。200 の本文は GET /me と同じ形で、`Cache-Control: no-store`。省いた項目は変えない。
+// - 絵文字の 400 は YGO-111、`reject` の段の 422 `content_rejected` は FR-126 の M のチケットが足す。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { getMe } from '../domain/residents/me.js';
-import { sendSessionRequired } from '../http/errors.js';
+import { getMe, parseMePatch, updateMe } from '../domain/residents/me.js';
+import { sendInternal, sendSessionRequired, sendValidationFailed } from '../http/errors.js';
 import { requireSession } from '../http/session-auth.js';
+import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 
 export interface MeRouteDeps {
   db?: pg.Pool;
+  rateLimiter?: RateLimiter;
 }
 
 export function registerMeRoutes(app: FastifyInstance, deps: MeRouteDeps): void {
@@ -19,4 +27,26 @@ export function registerMeRoutes(app: FastifyInstance, deps: MeRouteDeps): void 
     if (!me) return sendSessionRequired(reply);
     return reply.code(200).header('cache-control', 'no-store').send(me);
   });
+
+  app.patch(
+    '/api/v1/me',
+    {
+      onRequest: [
+        requireSession(deps),
+        async (request, reply) => {
+          if (!deps.rateLimiter) return sendInternal(reply);
+          const limited = await deps.rateLimiter.hit('default', { residentId: request.residentId! });
+          if (limited.limited) return replyRateLimited(reply);
+          return undefined;
+        },
+      ],
+    },
+    async (request, reply) => {
+      const patch = parseMePatch(request.body);
+      if (patch === undefined) return sendValidationFailed(reply);
+      const me = await updateMe(deps.db!, request.residentId!, patch);
+      if (!me) return sendSessionRequired(reply);
+      return reply.code(200).header('cache-control', 'no-store').send(me);
+    },
+  );
 }
