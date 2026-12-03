@@ -22,14 +22,32 @@
 // DELETE /api/v1/sessions/current（ログアウト、FR-098・YGO-115、ADR-0090 の D4）。
 //   1. onRequest: 認証（401）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行、429）。どちらでも行は消さない。
 //   2. 今のセッションの行を消し、204・`Cache-Control: no-store`・Cookie を消す Set-Cookie（Max-Age=0）。
+//
+// GET /api/v1/sessions（セッションの一覧、FR-100・YGO-116、ADR-0090 の D3、domain/auth/session-list.ts）。
+//   1. onRequest: 認証（401 `unauthenticated`）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行、429）。
+//   2. 200・`Cache-Control: no-store`・`{"sessions":[{"id","created_at","last_seen_at","current"}]}`。
+//      時刻は UTC の ISO 8601 [assumed]。件数は返さない。並びは新しい順 [assumed]。
+// DELETE /api/v1/sessions/{id}（セッションの取り消し、FR-100・YGO-116、ADR-0090 の D3・D4）。再認証は求めない。
+//   1. onRequest: 認証（401）→ 既定の流量の制限（429）。どちらでも行は消さない。
+//   2. id の形（ハイフンつきの UUID でなければ DB を引かずに 404 `not_found`）。
+//   3. その住民の有効なセッションの行を消す。消せなければ（ほかの住民・存在しない・期限切れ）同じ本文の 404。
+//   4. 204・`Cache-Control: no-store`。消したのが今のセッションならログアウトと同じく Cookie を消す Set-Cookie も返す。
+//   静的な `/api/v1/sessions/current` は Fastify が引数つきの経路より先に当てるので、ログアウトはこの経路に来ない。
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../adapters/keys/index.js';
 import { type LoginInput, login } from '../domain/auth/login.js';
 import { logout } from '../domain/auth/logout.js';
+import { listSessions, normalizeSessionId, revokeSession } from '../domain/auth/session-list.js';
 import { reauthenticate } from '../domain/auth/reauthenticate.js';
 import { clearedSessionCookie, sessionCookie } from '../domain/auth/sessions.js';
-import { sendInternal, sendReauthenticationFailed, sendUnauthenticated, sendValidationFailed } from '../http/errors.js';
+import {
+  sendInternal,
+  sendNotFound,
+  sendReauthenticationFailed,
+  sendUnauthenticated,
+  sendValidationFailed,
+} from '../http/errors.js';
 import { requireSession } from '../http/session-auth.js';
 import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 
@@ -130,6 +148,29 @@ export function registerSessionRoutes(app: FastifyInstance, deps: SessionRouteDe
         .header('cache-control', 'no-store')
         .header('set-cookie', clearedSessionCookie())
         .send();
+    },
+  );
+
+  app.get(
+    '/api/v1/sessions',
+    { onRequest: [requireSession(deps), residentRateLimit(deps, 'default')] },
+    async (request, reply) => {
+      const sessions = await listSessions({ db: deps.db!, clock: app.clock }, request.residentId!, request.sessionId!);
+      return reply.code(200).header('cache-control', 'no-store').send({ sessions });
+    },
+  );
+
+  app.delete<{ Params: { id: string } }>(
+    '/api/v1/sessions/:id',
+    { onRequest: [requireSession(deps), residentRateLimit(deps, 'default')] },
+    async (request, reply) => {
+      const id = normalizeSessionId(request.params.id);
+      if (id === undefined) return sendNotFound(reply);
+      const revoked = await revokeSession({ db: deps.db!, clock: app.clock }, request.residentId!, id);
+      if (!revoked) return sendNotFound(reply);
+      reply.code(204).header('cache-control', 'no-store');
+      if (id === request.sessionId) reply.header('set-cookie', clearedSessionCookie());
+      return reply.send();
     },
   );
 }
