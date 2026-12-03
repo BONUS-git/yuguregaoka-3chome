@@ -62,11 +62,19 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     resetTokenSigningKey: deps.resetTokenSigningKey,
   });
   registerSessionRoutes(app, { db: deps.db, keys: deps.keys, rateLimiter: deps.rateLimiter });
-  registerMeRoutes(app, { db: deps.db, rateLimiter: deps.rateLimiter });
+  registerMeRoutes(app, {
+    db: deps.db,
+    keys: deps.keys,
+    rateLimiter: deps.rateLimiter,
+    enqueue: deps.enqueue,
+    resetTokenSigningKey: deps.resetTokenSigningKey,
+  });
   registerProfileRoutes(app, { db: deps.db, rateLimiter: deps.rateLimiter });
   registerEmailVerificationRoutes(app, {
     db: deps.db,
+    keys: deps.keys,
     rateLimiter: deps.rateLimiter,
+    enqueue: deps.enqueue,
     resetTokenSigningKey: deps.resetTokenSigningKey,
   });
   registerAuthRequestRoutes(app, {

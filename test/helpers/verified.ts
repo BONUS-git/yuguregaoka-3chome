@@ -137,6 +137,28 @@ export function patchMe(t: TestApp, payload: unknown, cookie?: string): Promise<
   });
 }
 
+/**
+ * PUT /api/v1/me/email・PUT /api/v1/me/password（YGO-124）。payload が文字列ならそのまま送り、Content-Type は
+ * contentType（既定 application/json）。cookie を省くと Cookie のヘッダなし。
+ */
+export function putMe(
+  t: TestApp,
+  path: '/api/v1/me/email' | '/api/v1/me/password',
+  payload: unknown,
+  cookie?: string,
+  contentType = 'application/json',
+): Promise<LightMyRequestResponse> {
+  const headers: Record<string, string> = { 'content-type': contentType };
+  if (cookie !== undefined) headers.cookie = cookie;
+  return t.app.inject({
+    method: 'PUT',
+    url: path,
+    payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    headers,
+    remoteAddress: newTestIp(),
+  });
+}
+
 export interface VerifiedRegistration {
   body: RegistrationBody;
   registration: LightMyRequestResponse;

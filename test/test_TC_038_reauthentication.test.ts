@@ -9,8 +9,8 @@ import { postReauthentication, putProbe, reauthProbe, sessionRowOf } from './hel
 import { buildTestWorker, getMe, registerVerifyLogin } from './helpers/verified.js';
 
 // TC-038（FR-098）: 再認証（ADR-0090 の D5、security.md §3.4・§3.5、api.md §7 F-02、YGO-115）。
-// 再認証の要る M1 の経路（PUT /api/v1/me/email・PUT /api/v1/me/password）は YGO-124 が作るので、同じ順
-// （認証 → `PUT /api/v1/me/email` の流量の制限 → 再認証の確かめ → 処理）のテストだけの経路で確かめる。
+// 再認証の確かめは、再認証の要る M1 の経路（PUT /api/v1/me/email・PUT /api/v1/me/password、TC-029・TC-030・TC-084）と同じ順
+// （認証 → `PUT /api/v1/me/email` の流量の制限 → 再認証の確かめ → 処理）のテストだけの経路で、処理に届いた回数まで確かめる。
 // 10 分を過ぎた（ちょうど 10 分を含む）操作は 401 `reauthentication_required` で処理に届かない。違うパスワードは
 // 401 `reauthentication_failed` でセッションは残る。正しいパスワードのあとは通る。住民ごとに 15 分 10 回を超えると 429。
 // 値はどれも偽物。

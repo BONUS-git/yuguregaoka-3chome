@@ -12,7 +12,8 @@ import { type TestApp, newTestIp } from './app.js';
 export const REAUTH_PROBE_PATH = '/test-only/reauth-probe';
 
 /**
- * 再認証の要る経路の形をまねたテストだけの経路を足す（M1 の本物の経路 `PUT /api/v1/me/email` は YGO-124 が作る）。
+ * 再認証の要る経路の形をまねたテストだけの経路を足す（本物の経路 `PUT /api/v1/me/email`・`PUT /api/v1/me/password` の
+ * 守りは TC-084 が確かめる）。
  * 順は ADR-0090 の D5 のとおり: 認証 → 流量の制限（`PUT /api/v1/me/email` の規則、住民ごと 3 回／1 時間）→ 再認証 → 処理。
  * 処理まで届いた回数を hits に数える（「何も変えない」を確かめる）。
  */
