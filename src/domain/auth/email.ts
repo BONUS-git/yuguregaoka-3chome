@@ -35,3 +35,12 @@ export function encryptEmail(email: string, residentId: string, ring: Keyring): 
 export function decryptEmail(stored: Buffer, version: number, residentId: string, ring: Keyring): string {
   return open(stored, version, residentId, ring).toString('utf8');
 }
+
+/** メールアドレスの長さの上限 [assumed]。登録・確認のメールの送り直し・再設定の依頼の本文で同じに使う。 */
+export const EMAIL_MAX_LENGTH = 254;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
+
+/** 本文のメールアドレスの形（文字列・254 文字以下・`@` の前後に空白と `@` でない文字がある）[assumed]。 */
+export function isEmailInput(v: unknown): v is string {
+  return typeof v === 'string' && v.length <= EMAIL_MAX_LENGTH && EMAIL_PATTERN.test(v);
+}

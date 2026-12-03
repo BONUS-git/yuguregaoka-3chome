@@ -809,7 +809,7 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 **宛先と本文の組み立て**（worker のメモリの中だけで平文にする）:
 - 宛先: `email_verification`・`password_reset` は `auth_tokens.resident_id` の `credentials.email_encrypted` を、`email_change` は `auth_tokens.new_email_encrypted` を、`email_change_notice` は `auth_tokens.old_email_encrypted` を、`registration_attempt_notice` は `resident_id` の `credentials.email_encrypted` を、`EMAIL_KEYRING` で復号する（AAD は `db.md` §2 の各列のとおり）。
 - トークン（リンクのメールだけ）: `auth_tokens.mail_token_encrypted` を `EMAIL_KEYRING` で復号する（AAD は `id` と用途 `auth_token_mail`、ADR-0102 の D7）。`auth_tokens.token_hash` の鍵（`RESET_TOKEN_SIGNING_KEY`）は web だけが持ち、worker はトークンを作りも確かめもしない（`environment.md` §8.1）。
-- 本文: リンクのメールは、`kind` ごとの決まった文面に、リンク（`PUBLIC_BASE_URL` の画面の URL の後ろに `#token=<トークン>`。確認の画面のパスは `/verify-email` `[assumed]`）と期限（`auth_tokens.expires_at` を JST で）を入れる `[assumed]`。トークンは URL のフラグメントに置き、サーバーのアクセスログと `Referer` に出さない。画面（C1）がフラグメントから読んで `POST /api/v1/email-verifications`・`POST /api/v1/password-resets` の本文で送る。`email_change_notice` は、メールアドレスが変わったことと変わった日時（`used_at` を JST で）だけの決まった文面で、リンクも新しいアドレスも載せない `[assumed]`。`registration_attempt_notice` は、送るときの `credentials.email_verified_at` で 2 つに分けた決まった文面で、どちらも、このメールアドレスで登録の要求があったが、すでに登録に使われていること・心当たりがなければ何もしなくてよいこと、を書く。確認が済んだ住民には、パスワードを忘れたなら再設定の依頼（`POST /api/v1/password-reset-requests`）ができること、を足す。確認が済まない登録には、前の確認のメールで登録を済ませられること・届いていなければ確認のメールの送り直しの依頼（`POST /api/v1/email-verification-requests`）ができること・確認しないまま登録から 24 時間を過ぎると登録は消えること、を足し、再設定の案内は書かない（再設定のメールは確認が済んだ住民にしか送られない、ADR-0080 の D7）。この知らせで確認のメールは送り直さない。リンク・要求で選ばれた住所・要求の IP を載せない（ADR-0102 の D8）`[assumed]`。どの種類も、住所・ニックネーム・年齢・誕生日は載せない。
+- 本文: リンクのメールは、`kind` ごとの決まった文面に、リンク（`PUBLIC_BASE_URL` の画面の URL の後ろに `#token=<トークン>`。確認の画面のパスは `/verify-email`、再設定の画面のパスは `/reset-password` `[assumed]`）と期限（`auth_tokens.expires_at` を JST で）を入れる `[assumed]`。トークンは URL のフラグメントに置き、サーバーのアクセスログと `Referer` に出さない。画面（C1）がフラグメントから読んで `POST /api/v1/email-verifications`・`POST /api/v1/password-resets` の本文で送る。`email_change_notice` は、メールアドレスが変わったことと変わった日時（`used_at` を JST で）だけの決まった文面で、リンクも新しいアドレスも載せない `[assumed]`。`registration_attempt_notice` は、送るときの `credentials.email_verified_at` で 2 つに分けた決まった文面で、どちらも、このメールアドレスで登録の要求があったが、すでに登録に使われていること・心当たりがなければ何もしなくてよいこと、を書く。確認が済んだ住民には、パスワードを忘れたなら再設定の依頼（`POST /api/v1/password-reset-requests`）ができること、を足す。確認が済まない登録には、前の確認のメールで登録を済ませられること・届いていなければ確認のメールの送り直しの依頼（`POST /api/v1/email-verification-requests`）ができること・確認しないまま登録から 24 時間を過ぎると登録は消えること、を足し、再設定の案内は書かない（再設定のメールは確認が済んだ住民にしか送られない、ADR-0080 の D7）。この知らせで確認のメールは送り直さない。リンク・要求で選ばれた住所・要求の IP を載せない（ADR-0102 の D8）`[assumed]`。どの種類も、住所・ニックネーム・年齢・誕生日は載せない。
 - 宛先・トークン・本文を、ログ・例外のメッセージ・ジョブの出力に書かない（`security.md` §2.5）。
 
 **手順**:
@@ -818,11 +818,12 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 3. 宛先と、リンクのメールならトークンを復号し、本文を組み、メールのアダプタで送る。
 4. 送れたら、送った値の 2 列（`mail_token_*` か `old_email_*`）を NULL にする（トークンと前のアドレスの暗号文を DB に残さない）。`registration_attempt_notice` は書く列がなく、送ったら終わる。
 
-**M1 の実装**（YGO-096）: ハンドラは `src/jobs/handlers/mail-send.ts`。M1 で送る `kind` は `email_verification` だけで、ほかの `kind` は、それを積む経路の FR のチケットが足すまで `MailKindNotImplementedError` で失敗にし、送らず列も変えない `[assumed]`。手順 1〜4 はトランザクションを張らずに 1 本ずつ問い合わせ、送るあいだに行を握らない `[assumed]`。再試行が尽きたときの `mail_failed` は YGO-123 が足す。
+**M1 の実装**（YGO-096・YGO-120）: ハンドラは `src/jobs/handlers/mail-send.ts`。M1 で送る `kind` は `email_verification`（登録と送り直し）と `password_reset`（再設定の依頼。心当たりがなければ捨ててよく、パスワードは変わらないことを書く `[assumed]`）で、ほかの `kind` は、それを積む経路の FR のチケットが足すまで `MailKindNotImplementedError` で失敗にし、送らず列も変えない `[assumed]`。手順 1〜4 はトランザクションを張らずに 1 本ずつ問い合わせ、送るあいだに行を握らない `[assumed]`。再試行が尽きたときの `mail_failed` は YGO-123 が足す。
 
 **冪等性**:
 - 同じ種類・同じ行の J18 は `singletonKey` で同時に 2 つ走らない。送ったあと 4 の前に落ちると、再試行でまれに 2 通届く。J12・J15 と同じく許容する `[assumed]`。リンクの 2 通は同じトークンなので、使えるのはどちらか 1 回だけ（ADR-0102 の D6）。
 - 送り直しは新しいトークンの行と新しい J18 になる。前のトークンは消えるので、前のメールのリンクは 400 `token_invalid` になる。
+- 再設定の依頼も同じで、同じ住民の前のまだ使っていない `password_reset` の行を同じトランザクションで消してから、新しいトークンの行と新しい J18 を作る。前の再設定のメールのリンクは使えなくなり、使えるリンクはいつも最後の 1 通だけになる `[assumed]`。
 - `registration_attempt_notice` は `singletonKey` が `resident_id` ごとなので、キューで待つあいだに同じ住民へ積んだ知らせは 1 通にまとまる。送ったあとの新しい要求は、また 1 通になる（登録の流量の制限の中、`security.md` §3.5）（ADR-0102 の D8）。
 - `registration_attempt_notice` は送った印の列を持たない（手順 4 で書く列がない）ので、同じジョブが 2 回動く（送ったあと完了を書く前に落ちて再試行する、など）と 2 通届く。リンクを持たない知らせで害が小さいので、これを許す `[assumed]`（ADR-0102 の D8）。
 

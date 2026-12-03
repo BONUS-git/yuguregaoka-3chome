@@ -13,6 +13,9 @@ export const TOKEN_BYTES = 32;
 /** 確認のトークンの期限（登録から 24 時間、ADR-0087 の D1）。 */
 export const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
+/** 再設定のトークンの期限（発行から 30 分、ADR-0080 の D2）。 */
+export const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
+
 /** 送る前のトークンの AAD の用途。 */
 export const MAIL_TOKEN_AAD_PURPOSE = 'auth_token_mail';
 
