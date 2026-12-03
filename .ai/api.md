@@ -157,7 +157,7 @@ db.md §4 の状態遷移に合わせる。
 | 状態コード | code |
 |---|---|
 | 400 | `validation_failed`、`body_too_long`、`token_invalid`（メールの確認・パスワードの再設定のトークンが違う・切れた・使った。どれかは区別しない、ADR-0080 の D6・D7） |
-| 401 | `unauthenticated`（ログインの失敗も、メールアドレスがない・パスワードが違う・確認が済んでいない・二要素認証のコードが違う、のどれも同じ、ADR-0080 の D5）、`second_factor_required`（二要素認証を有効にしたモデレーターが、正しいパスワードを `totp_code` なしで送った。セッションは作らない、ADR-0090 の D6）、`reauthentication_required`（再認証が要る操作で、直近 10 分以内に再認証していない。何も変えていない、ADR-0090 の D5）、`reauthentication_failed`（再認証のパスワードが違う。セッションは残す、ADR-0090 の D5） |
+| 401 | `unauthenticated`（ログインの失敗も、メールアドレスがない・パスワードが違う・確認が済んでいない・二要素認証のコードが違う、のどれも同じ、ADR-0080 の D5。認証の要る経路で、セッションがない・切れた・取り消した・退去を受け付けた住民のときも、ログインの失敗とは別の 1 つの本文で同じ code `[assumed]`）、`second_factor_required`（二要素認証を有効にしたモデレーターが、正しいパスワードを `totp_code` なしで送った。セッションは作らない、ADR-0090 の D6）、`reauthentication_required`（再認証が要る操作で、直近 10 分以内に再認証していない。何も変えていない、ADR-0090 の D5）、`reauthentication_failed`（再認証のパスワードが違う。セッションは残す、ADR-0090 の D5） |
 | 403 | `forbidden`（admin 経路のみ。モデレーターでない・二要素認証を済ませていないセッション、ADR-0090 の D6） |
 | 404 | `not_found` |
 | 409 | `conflict`（登録で選んだ住所を割り当てられない。行のある住所と、同じ住所を同時に選んだ登録の負けた側を分けない、ADR-0082 の D3。ほかに二要素認証を有効にしたあとの作り直しなど） |
@@ -222,7 +222,7 @@ db.md §4 の状態遷移に合わせる。
 | `PUT` | `/api/v1/me/email` | メールアドレスを変える。再認証が要る。新しいアドレスに確認のメールを送り、確認が済むまで今のアドレスのまま。新しいアドレスをほかの住民が使っていても同じ 202。流量の制限を超えたら 429 `rate_limited` で、メールは送らない（security.md §3.5）。新しいアドレスをほかの住民が使っていないときだけ、同じトランザクションで変更の確認のトークン（`auth_tokens.new_email_encrypted` に新しいアドレス）を作り、J18 `mail.send`（`kind = email_change`）を積む（ADR-0090 の D7、async.md §4 J18） | 202, 400, 401, 429 | FR-092, ADR-0090 |
 | `POST` | `/api/v1/me/second-factor` | 二要素認証（TOTP）の秘密を作り、1 度だけ返す（モデレーターだけ。ほかは 404）。再認証が要る。有効にしたあとは 409（`conflict`） | 201, 401, 404, 409 | NFR-019, ADR-0090 |
 | `POST` | `/api/v1/me/second-factor/confirmation` | `totp_code` で二要素認証を有効にし、今のセッションを二要素認証を済ませたものにする。違えば 400（`validation_failed`） | 204, 400, 404 | NFR-019, ADR-0090 |
-| `GET` | `/api/v1/me` | 自分のプロフィールを返す。今の年齢（`age`、誕生日に JST の日付で進めたもの）と誕生日（`birthday`、`MM-DD`）を含む（ADR-0093 の D3・D4） | 200 | FR-008, FR-113, FR-127, ADR-0093 |
+| `GET` | `/api/v1/me` | 自分のプロフィールを返す。Cookie の `__Host-session` のセッションで本人を引く（§4 の preHandler、db.md §2 sessions の認証の確かめ）。セッションがない・形が違う・切れた・取り消した・退去を受け付けた住民と、今の居住記録がない住民は、どれも同じ本文の 401（`unauthenticated`、文面はログインの失敗とは別）`[assumed]`。本文は今の居住記録（`tenancies.is_current`）の住所 `address`・`nickname`・`bio`（どちらも未設定なら `null`）と、今の年齢（`age`、誕生日に JST の日付で進めたもの）と誕生日（`birthday`、`MM-DD`）だけで、住民・居住・住所・セッションの ID は返さない（ADR-0093 の D3・D4、§5）。200 も 401 も `Cache-Control: no-store` | 200, 401 | FR-001, FR-008, FR-113, FR-127, ADR-0093 |
 | `PATCH` | `/api/v1/me` | ニックネーム・自己紹介を更新する。`age` と `birthday` は受け取らず、要求にどちらかがあれば 400（`validation_failed`）で、何も変えない（ADR-0093 の D2）。絵文字を含めば 400（`validation_failed`）、`reject` の段に当たれば 422（`content_rejected`）で、どちらも何も変えない（ADR-0070、§2.4） | 200, 400, 422, 429 | FR-009, FR-113, FR-124, FR-126, FR-127, ADR-0093, ADR-0070 |
 | `DELETE` | `/api/v1/me` | 退去を受け付ける（§2.4 参照）。再認証が要り、直近 10 分以内に再認証していなければ 401（`reauthentication_required`）で何も変えない | 202, 401 | FR-093, ADR-0091, ADR-0090 |
 | `GET` | `/api/v1/interest-categories` | 興味の一覧（`active` なものの `key`・`label`）だけを返す。認証なしで呼べる。興味ごとの住民の数などの件数は返さない | 200 | FR-109, ADR-0039 |
