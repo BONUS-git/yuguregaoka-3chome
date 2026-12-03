@@ -84,17 +84,22 @@ export async function purgeExpiredUnverifiedRegistrations(
 /** J14 が 1 回の問い合わせで引く登録の数（async.md §4 J14 の 1,000 件ずつ）。 */
 export const EXPIRED_BATCH_SIZE = 1000;
 
-/** 期限を過ぎた確認が済まない登録の住民の ID を、多くて limit 件引く（ロックしない。消すのは 1 件ずつのトランザクション）。 */
+/**
+ * 期限を過ぎた確認が済まない登録の住民の ID を、多くて limit 件引く（ロックしない。消すのは 1 件ずつのトランザクション）。
+ * exclude は同じ回の中で消せなかった登録。除かないと、古い順に引くので同じ行を何度も引き続ける（YGO-142）。
+ */
 export async function findExpiredUnverifiedResidents(
   db: pg.Pool | pg.ClientBase,
   now: Date,
   limit: number = EXPIRED_BATCH_SIZE,
+  exclude: readonly string[] = [],
 ): Promise<string[]> {
   const r = await db.query<{ resident_id: string }>(
     `SELECT resident_id FROM credentials
      WHERE email_verified_at IS NULL AND created_at < $1
-     ORDER BY created_at, resident_id LIMIT $2`,
-    [unverifiedCutoff(now), limit],
+       AND NOT (resident_id = ANY($2::uuid[]))
+     ORDER BY created_at, resident_id LIMIT $3`,
+    [unverifiedCutoff(now), exclude, limit],
   );
   return r.rows.map((x) => x.resident_id);
 }
