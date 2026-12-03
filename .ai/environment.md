@@ -338,7 +338,7 @@ infra/
 | `RATE_LIMIT_HMAC_KEY` | 流量の制限の数えの `key` の HMAC の鍵（ADR-0088 の D3） | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
 | `LETTER_KEYRING` | 手紙の鍵の版の一覧（本番は鍵管理で包んだデータ鍵）| web・worker | はい | 偽の鍵（§3.3）|
 | `LETTER_KEY_CURRENT_VERSION` | いま暗号化に使う版 | web・worker | いいえ | `1` |
-| `EMAIL_KEYRING`・`EMAIL_KEY_CURRENT_VERSION` | メールアドレスと TOTP の秘密の暗号化の鍵（版付き。`credentials`・`auth_tokens` の暗号化の列に使う。J18 が送る前のトークンと前のメールアドレスの列 `auth_tokens.mail_token_encrypted`・`old_email_encrypted` も含む、ADR-0102 の D3・D7・`async.md` §4 J18）| web・worker | はい（版の番号は いいえ）| 偽の鍵・`1` |
+| `EMAIL_KEYRING`・`EMAIL_KEY_CURRENT_VERSION` | メールアドレスと TOTP の秘密の暗号化の鍵（版付き。`credentials`・`auth_tokens` の暗号化の列に使う。J18 が送る前のトークン・確かめる前の新しいメールアドレス・前のメールアドレスの列 `auth_tokens.mail_token_encrypted`・`new_email_encrypted`・`old_email_encrypted` も含む、ADR-0102 の D3・D7・`async.md` §4 J18）| web・worker | はい（版の番号は いいえ）| 偽の鍵・`1` |
 | `EMAIL_HMAC_KEYRING`・`EMAIL_HMAC_KEY_CURRENT_VERSION` | メールアドレスの検索の HMAC の鍵（版付き。入れ替えのあいだだけ 2 つの版を持つ）| web | はい（版の番号は いいえ）| 偽の鍵・`1` |
 | `KMS_KEY_ID` | データ鍵を包む鍵管理の鍵 | web・worker | いいえ | なし（偽の鍵を使う）|
 | `OBJECT_STORAGE_BUCKET` | バケットの名前 | web・worker | いいえ | なし（ファイルのアダプタ。`.local/storage/`）|

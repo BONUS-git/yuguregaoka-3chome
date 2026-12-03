@@ -140,12 +140,13 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | `old_email_key_version` int NULL | `old_email_encrypted` を暗号化した鍵の版 |
 
 - CHECK: `purpose = 'email_change'` のときだけ、`new_email_encrypted` と `new_email_key_version` のどちらにも値がある。`mail_token_*` と `old_email_*` は、それぞれ 2 列どちらも NULL か、どちらも値がある。`old_email_*` は `purpose = 'email_change'` かつ `used_at IS NOT NULL` の行だけが持てる。
-- 確かめ: `token_hash` で引き、`purpose` が経路に合い、`used_at IS NULL` かつ `expires_at > now()` の行だけを通す（外れればどれも 400 `token_invalid`）。通したら同じトランザクションで `used_at` を書く。
+- 確かめ: `token_hash` で引き、`purpose` が経路に合い（`POST /api/v1/email-verifications` は `email_verification` と `email_change`、`POST /api/v1/password-resets` は `password_reset`）、`used_at IS NULL` かつ `expires_at > now()` の行だけを通す（外れればどれも 400 `token_invalid`）。通したら同じトランザクションで `used_at` を書く。
+- `email_change` の行は、新しいアドレスがどの `credentials` の行（自分の今のアドレス・確認が済まない登録・退去を受け付けた住民を含む）の `email_hmac` にも鍵輪のどの版でも当たらないときだけ作る（当たれば何も書かずに同じ 202）`[assumed]`。確認のときに、新しいアドレスがほかの住民の `credentials` に当たれば（要求のあとの登録など）何も変えずに 400 `token_invalid` にする。同時の書き込みで `credentials_email_hmac_key` の一意に負けたときも巻き戻して同じ 400 `[assumed]`。確認が通ったら `credentials` の `email_encrypted`・`email_hmac`（いま使う版）を書き換え、`email_verified_at` は変えない。セッションは消さない `[assumed]`。
 - 同じ住民・同じ `purpose` の新しい行を作るときは、同じトランザクションでまだ使っていない前の行を消す `[assumed]`。
 - 索引: (`resident_id`) と (`expires_at`)。J14 が `expires_at < now()` の行を消す。退去では J7 の手順 0 が消す（ADR-0091 の D8・D14）。`mail_token_*`・`old_email_*` は行と一緒に消える（ADR-0102 の D7。CASCADE も別の手順も使わない）。
 - 行を作るのと同じトランザクションで `mail_token_*` を書き、J18 `mail.send` を積む（`async.md` §4 J18）。`token_hash` の鍵は web だけが持つので、worker はトークンを作れず、この列を復号して読む。
 - `keys.reencrypt`（`kind: 'email'`）は、`mail_token_key_version`・`old_email_key_version` が版 `from_version` の行も暗号化し直す。
-- 値の形（`src/domain/auth/tokens.ts`）: リンクに載せるトークンは 32 バイトの乱数の base64url（`=` なし、43 文字）で、`token_hash` はその文字列の HMAC-SHA-256 `[assumed]`。`mail_token_encrypted` の AAD は文字列 `<id>:auth_token_mail`、保存値は nonce（12 バイト）‖ 暗号文 ‖ 認証タグ（16 バイト）で、`credentials.email_encrypted` と同じ形 `[assumed]`。AAD に `id` を使うので、`id` は API が先に作って INSERT に入れる。
+- 値の形（`src/domain/auth/tokens.ts`）: リンクに載せるトークンは 32 バイトの乱数の base64url（`=` なし、43 文字）で、`token_hash` はその文字列の HMAC-SHA-256 `[assumed]`。`mail_token_encrypted` の AAD は文字列 `<id>:auth_token_mail`、`new_email_encrypted` の AAD は `<resident_id>:email_change`（`src/domain/auth/email-change.ts`）、`old_email_encrypted` の AAD は `<id>:email_change_notice`（`src/domain/auth/verify-email.ts`）`[assumed]`、保存値は nonce（12 バイト）‖ 暗号文 ‖ 認証タグ（16 バイト）で、`credentials.email_encrypted` と同じ形 `[assumed]`。AAD に `id` を使うので、`id` は API が先に作って INSERT に入れる。
 
 #### `staff_roles` — ロールの付与（ADR-0102 の D2・ADR-0020）
 
