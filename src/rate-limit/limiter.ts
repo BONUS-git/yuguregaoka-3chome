@@ -4,7 +4,8 @@
 // GET /api/v1/profiles/{address}（YGO-110）・PATCH /api/v1/me（既定の規則 'default'、YGO-110）・
 // POST /api/v1/sessions/current/reauthentication（YGO-115）・DELETE /api/v1/sessions/current（既定の規則 'default'、YGO-115）・
 // POST /api/v1/email-verifications（YGO-097）・POST /api/v1/email-verification-requests と
-// POST /api/v1/password-reset-requests（どちらも IP とメールアドレスの 2 回に分けて数える、YGO-120）。
+// POST /api/v1/password-reset-requests（どちらも IP とメールアドレスの 2 回に分けて数える、YGO-120）・
+// POST /api/v1/password-resets（YGO-121）。
 // ほかの経路は使う FR のチケットがつなぐ。
 // - 数えは本来の処理とは別に、渡したプール（pg.Pool）の 1 文で先に書く。呼ぶ側のトランザクションが戻っても残る。
 // - 上限を超えた要求も数える。1 つの要求に当たる規則はすべて数え、どれか 1 つでも超えたら limited。
