@@ -95,7 +95,7 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 | `updated_at` timestamptz | — |
 
 - 一意: UNIQUE(`email_hmac_key_version`, `email_hmac`)。
-- CHECK: `totp_secret_encrypted` と `totp_key_version` は、どちらも NULL か、どちらも値がある。`totp_enabled_at` は秘密があるときだけ値を持てる（ADR-0102 の D3）。二要素認証の作り直しと解除（運用者の CLI）は TOTP の 4 列を NULL にする。HMAC の鍵の入れ替えのあいだは、ログインと登録の重複の確かめで、鍵輪の新旧の両方の版の HMAC を (版, 値) の組で引く（`environment.md` §8.3）。
+- CHECK: `totp_secret_encrypted` と `totp_key_version` は、どちらも NULL か、どちらも値がある。`totp_enabled_at` は秘密があるときだけ値を持てる（ADR-0102 の D3）。二要素認証の作り直しと解除（運用者の CLI）は TOTP の 4 列を NULL にする。HMAC の鍵の入れ替えのあいだは、ログイン・登録の重複の確かめ（期限切れの登録の照合を含む）・メールアドレスの変更の使用中の確かめで、鍵輪の新旧の両方の版の HMAC を (版, 値) の組で引く（`environment.md` §8.3）。登録は、住所の行を作ったあと（409 が先）に、要求のメールアドレスが鍵輪のどれかの版でどれかの `credentials` の行に当たれば、何も作らずに新しい登録と同じ 201 にする（ADR-0080 の D4・ADR-0102 の D8）。
 - 索引: (`email_key_version`)・(`email_hmac_key_version`)・(`totp_key_version`)（NULL の行は引かない部分索引）。再暗号化と HMAC の作り直しが、古い版の残りの行を 1,000 件ずつ引くため。
 - 退去で行ごと消す（J7 の最初の手順、`security.md` §2.4・ADR-0091）。バックアップから戻したときは `erasure.replay` が消す（§6）。
 
@@ -190,7 +190,7 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 
 **確認が済まない登録の期限**（ADR-0087。OQ-046 → 決定、2026-11-25）: メールの確認が済まない登録（`credentials.email_verified_at IS NULL`）が住所を押さえるのは `credentials.created_at` から 24 時間 `[assumed]`。
 期限を過ぎた登録は、J14 が登録ごとに 1 つのトランザクションで `auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に行を消す（`address_book_daily_counts` は `residents` の削除の CASCADE。`erasure_log` には記録しない）。
-登録のトランザクションも、割り当ての前に、要求の住所（`addresses.address_text`）か要求のメールアドレスの `email_hmac` に当たる期限切れの登録を同じ順に消す（D5）。行が消えた住所は「`addresses` に行がない住所」に戻り、候補と空き家に戻る（D6）。
+登録のトランザクションも、割り当ての前に、要求の住所（`addresses.address_text`）か要求のメールアドレスの `email_hmac`（鍵輪のどれかの版の (版, 値) の組）に当たる期限切れの登録を同じ順に消す（D5）。行が消えた住所は「`addresses` に行がない住所」に戻り、候補と空き家に戻る（D6）。
 期限切れの登録は `credentials` の `email_verified_at IS NULL AND created_at < $1` で引く。`$1` は時計の時刻から 24 時間を引いた時刻で、コードが引数で渡す（§1 の 8、ADR-0112）。ちょうど 24 時間の登録はまだ住所を押さえる。
 消す前に当たった `credentials` の行を `FOR UPDATE` でロックして条件を確かめ直し、同時に確認が済んだ登録・先に消された登録は消さない。登録の経路と J14 は同じ関数（`src/domain/registrations/expired.ts`）を呼ぶ。列・索引は足さない（確認が済まない行は少なく、J14 は毎日 1 回）。
 

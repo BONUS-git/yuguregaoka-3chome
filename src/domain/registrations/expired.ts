@@ -8,14 +8,18 @@
 // resident_interests（M5）を作るチケットが auth_tokens の次に足す（gaps.md G-089）。
 // address_book_daily_counts（M5）は residents の削除の CASCADE で消える（ADR-0087 の D4）。
 import type pg from 'pg';
+import { emailHmacPairsCondition } from '../auth/email.js';
 
 /** 確認が済まない登録が住所を押さえる時間（ADR-0087 の D1）。 */
 export const UNVERIFIED_HOLD_MS = 24 * 60 * 60 * 1000;
 
-/** 消す登録の選び方。J14 は住民の ID、登録の経路は要求の住所かメールアドレスの HMAC（ADR-0087 の D5）。 */
+/**
+ * 消す登録の選び方。J14 は住民の ID、登録の経路は要求の住所かメールアドレスの HMAC（ADR-0087 の D5）。
+ * HMAC は鍵輪のすべての版の (版, 値) の組で渡し、鍵の入れ替えのあいだ前の版で入った登録も見つける（environment.md §8.3）。
+ */
 export type ExpiredMatch =
   | { residentId: string }
-  | { address: string; emailHmac: { version: number; value: Buffer } };
+  | { address: string; emailHmacs: readonly { version: number; value: Buffer }[] };
 
 /** その時刻で期限を過ぎたとみなす credentials.created_at の上限（これより前なら期限切れ）。 */
 export function unverifiedCutoff(now: Date): Date {
@@ -33,23 +37,27 @@ export async function purgeExpiredUnverifiedRegistrations(
   match: ExpiredMatch,
 ): Promise<number> {
   const cutoff = unverifiedCutoff(now);
-  const found =
-    'residentId' in match
-      ? await tx.query<{ resident_id: string }>(
-          `SELECT c.resident_id FROM credentials c
-           WHERE c.email_verified_at IS NULL AND c.created_at < $1 AND c.resident_id = $2
-           FOR UPDATE OF c`,
-          [cutoff, match.residentId],
-        )
-      : await tx.query<{ resident_id: string }>(
-          `SELECT c.resident_id FROM credentials c
-           WHERE c.email_verified_at IS NULL AND c.created_at < $1
-             AND ((c.email_hmac_key_version = $2 AND c.email_hmac = $3)
-                  OR EXISTS (SELECT 1 FROM tenancies t JOIN addresses a ON a.id = t.address_id
-                             WHERE t.resident_id = c.resident_id AND a.address_text = $4))
-           FOR UPDATE OF c`,
-          [cutoff, match.emailHmac.version, match.emailHmac.value, match.address],
-        );
+  let found: pg.QueryResult<{ resident_id: string }>;
+  if ('residentId' in match) {
+    found = await tx.query<{ resident_id: string }>(
+      `SELECT c.resident_id FROM credentials c
+       WHERE c.email_verified_at IS NULL AND c.created_at < $1 AND c.resident_id = $2
+       FOR UPDATE OF c`,
+      [cutoff, match.residentId],
+    );
+  } else {
+    const values: unknown[] = [cutoff, match.address];
+    const byEmail = emailHmacPairsCondition(match.emailHmacs, values);
+    found = await tx.query<{ resident_id: string }>(
+      `SELECT c.resident_id FROM credentials c
+       WHERE c.email_verified_at IS NULL AND c.created_at < $1
+         AND (${byEmail}
+              OR EXISTS (SELECT 1 FROM tenancies t JOIN addresses a ON a.id = t.address_id
+                         WHERE t.resident_id = c.resident_id AND a.address_text = $2))
+       FOR UPDATE OF c`,
+      values,
+    );
+  }
   const ids = found.rows.map((r) => r.resident_id);
   if (ids.length === 0) return 0;
 

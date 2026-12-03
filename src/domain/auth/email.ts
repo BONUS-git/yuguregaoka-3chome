@@ -4,7 +4,11 @@ import { createHmac } from 'node:crypto';
 import type { Keyring } from '../../adapters/keys/index.js';
 import { open, seal } from './aead.js';
 
-/** 検索用の HMAC-SHA-256。小文字にそろえてから計算する（db.md §2 の email_hmac [assumed]）。いま使う版で計算する。 */
+/**
+ * 検索用の HMAC-SHA-256。小文字にそろえてから計算する（db.md §2 の email_hmac [assumed]）。いま使う版で計算する。
+ * 書き込み（credentials.email_hmac に入れる値）専用。照合と使用中の確かめには emailHmacsAllVersions を使う
+ * （HMAC の鍵の入れ替えのあいだ、前の版で入った行も見つける、environment.md §8.3）。
+ */
 export function emailHmac(email: string, ring: Keyring): { value: Buffer; version: number } {
   const version = ring.currentVersion;
   const value = createHmac('sha256', ring.key(version)).update(email.toLowerCase(), 'utf8').digest();
@@ -21,6 +25,22 @@ export function emailHmacsAllVersions(email: string, ring: Keyring): { value: Bu
     version,
     value: createHmac('sha256', ring.key(version)).update(normalized, 'utf8').digest(),
   }));
+}
+
+/**
+ * credentials（別名 c）を (版, 値) の組のどれかで絞る条件の SQL。値は values に足し、その場所の `$n` を書く。
+ * 組が空なら何にも当たらない `(false)`。
+ */
+export function emailHmacPairsCondition(
+  hmacs: readonly { value: Buffer; version: number }[],
+  values: unknown[],
+): string {
+  if (hmacs.length === 0) return '(false)';
+  const pairs = hmacs.map((h) => {
+    values.push(h.version, h.value);
+    return `(c.email_hmac_key_version = $${values.length - 1} AND c.email_hmac = $${values.length})`;
+  });
+  return `(${pairs.join(' OR ')})`;
 }
 
 /**
