@@ -13,3 +13,19 @@ const EMOJI_RE = /[\p{Emoji_Presentation}\p{Emoji_Modifier}\p{Regional_Indicator
 export function containsEmoji(text: string): boolean {
   return EMOJI_RE.test(text);
 }
+
+// 入力欄で絵文字を残さないための取り除き（FR-124 の TC-062、YGO-136）。判定は上の containsEmoji だけを使い、
+// 別の判定を書かない。文字列を見える 1 文字（書記素のまとまり）に分け、絵文字を含むまとまりを丸ごと落とす [assumed]。
+// まとまりごとに落とすので、家族の ZWJ 列・キーキャップ・肌の色・国旗・`★` と U+FE0F のような組み合わせが、
+// U+200D・U+FE0F・`#` などの切れ端を残さずに消える。Intl.Segmenter は Node と現行のブラウザーにあり、依存は足さない。
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/** 絵文字を含む見える 1 文字を取り除いた文字列を返す。絵文字のない部分（顔文字・★ など）はそのまま。 */
+export function removeEmoji(text: string): string {
+  if (!containsEmoji(text)) return text;
+  let out = '';
+  for (const { segment } of GRAPHEMES.segment(text)) {
+    if (!containsEmoji(segment)) out += segment;
+  }
+  return out;
+}
