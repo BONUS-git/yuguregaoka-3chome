@@ -1,5 +1,5 @@
 # YGO-136 M1 TC-062 プロフィールの入力欄に絵文字を残さない
-状態: open
+状態: done
 M: M1
 種類: 基盤構築
 
@@ -29,3 +29,9 @@ M: M1
 2. YGO-131・YGO-110・YGO-111 のチケットの 2 行目が `状態: done`。
 3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-062` を含む `testcase` が passed で、`skipped` がない。
 4. テストの値はどれも偽の値。
+
+## 確かめた事実
+- 前に要る YGO-131・YGO-110・YGO-111 のチケットの 2 行目は、どれも `状態: done`。
+- 入力欄の部品は `src/client/profile/ProfileFields.tsx`（ニックネームと自己紹介）。判定は YGO-111 の `containsEmoji` だけを使い、取り除きの `removeEmoji` を同じ `src/domain/text/emoji.ts` に足した。見える 1 文字（書記素）ごとに `containsEmoji` で確かめて丸ごと落とすので、組み合わせの絵文字の切れ端（U+200D・U+FE0F・U+20E3）が残らない `[assumed]`。IME の変換の途中は値をそのまま持ち、変換が終わったときに取り除く `[assumed]`。
+- テスト `test/test_TC_062_profile_input_no_emoji.test.tsx` の 12 件（名前はどれも `TC-062` で始まる）が jsdom で通った。`sh scripts/check.sh` はネットワークなしで終了コード 0・`check: ok`、`test-results/junit.xml` に `skipped`・`failure` はない。
+- 依存は足していない（`Intl.Segmenter` は Node とブラウザーに組み込み）。テストの値はどれも偽のもの。
