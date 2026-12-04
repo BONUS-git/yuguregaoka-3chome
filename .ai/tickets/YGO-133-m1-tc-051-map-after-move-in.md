@@ -1,5 +1,5 @@
 # YGO-133 M1 TC-051 入居のあとの地図
-状態: open
+状態: done
 M: M1
 種類: 基盤構築
 
@@ -24,6 +24,8 @@ M: M1
 - 入居のあとの地図で、自分の家が中心にあり、窓（見える範囲）は土台の 2 倍。
 - 画面が呼ぶ API は許された集合の中だけ。許された集合は `.ai/architecture.md` の C1 の地図の画面の 4 つ（`GET /api/v1/me`・`GET /api/v1/addresses/candidates`・`GET /api/v1/address-book`・`GET /api/v1/addresses/occupancy`。ADR-0084 の D4・D5）。テストは差し替えた `fetch` に来た要求をすべて記録し、集合の外がないことを確かめる。
 - M1 でこの画面が実際に呼ぶのは `GET /api/v1/me`（自分の家）と `GET /api/v1/addresses/occupancy`（入居の層）の 2 つにする `[assumed]`。住所録（知り合いの家の印）の経路は M1 の範囲の外で、候補の印は登録の画面のもの（ADR-0084 の D4・D5）。許された集合は 4 つのままで、テストも 4 つの集合で確かめる。
+- 画面は `src/client/map/ResidentMapScreen.tsx`。自分の家の印は地図の部品の印の種類 `home`（1 辺 14 の輪郭だけの黒い四角で、入居の層の上に描く）`[assumed]`。
+- me と occupancy は開いたときに 1 回ずつ呼び、429 や失敗でも取り直さない。me が読めなければ決まった文だけを出し、occupancy が読めなければ入居の層なしで出す `[assumed]`。
 
 ## 直さないところと理由
 - 地図の部品そのもの（TC-044）: YGO-132。
