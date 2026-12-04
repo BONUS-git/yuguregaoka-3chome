@@ -1,5 +1,5 @@
 # YGO-134 M1 TC-052・TC-053・TC-055 登録の画面の候補の印と一覧の選択
-状態: open
+状態: done
 M: M1
 種類: 基盤構築
 
@@ -22,8 +22,9 @@ M: M1
 
 ## 範囲
 - 対象: FR-114 の TC-052・TC-053・TC-055（どれも部品）。
-- 画面は `src/client/` に置く `[assumed]`。テストは `test/test_TC_052_…`・`test/test_TC_053_…`・`test/test_TC_055_…` の `.test.tsx`。
-- TC-052: 候補の印と一覧の見出しが同じ。選択は 1 つの状態で、選んだ印は見分けられる。候補でない空き家を選ぶと、一覧のそばに住所が出る。
+- 画面は `src/client/registration/RegistrationAddressPicker.tsx` `[assumed]`。地図の部品 `src/client/map/TownMap.tsx`（YGO-132）に印の種類 `candidate` と任意の選ぶ形（`selection`）を足して使い、同じことをする部品は作らない。入居の一覧の読み方は `src/client/map/occupancy.ts` に出し、入居のあとの地図の画面（YGO-133）と共有する（その画面の振る舞いは変えない）。テストは `test/test_TC_052_…`・`test/test_TC_053_…`・`test/test_TC_055_…` の `.test.tsx` と、共通の道具 `test/registration-picker-fixture.tsx`。
+- 印の形 `[assumed]`（白黒、ADR-0084 の D8 の範囲）: 候補は灰色の塗りの四角（1 辺 10）、選んだ候補は黒の塗りの太い線の四角（1 辺 12）、選んだ空き家は白の塗りの太い線の四角（1 辺 10）。読み上げの名前は「候補 / 空き家 <住所>」と、選んでいる印の「 選んでいます」だけ（D9）。
+- TC-052: 候補の印と一覧の見出しが同じ。選択は 1 つの状態で、選んだ印は見分けられる。候補でない空き家を選ぶと、一覧のそばに住所が出る。`candidates` と `occupancy` を GET で 1 回ずつだけ呼び、429 でも取り直さない（security.md §3.5 の流量の制限）。
 - TC-053: Tab と矢印キーで印のあいだを移り、Enter と Space で選べる。
 - TC-055: 印の層に `on*` の属性がない。目印の文字列 `EXAMPLE_MARKER_DO_NOT_USE` と数が、印と代替テキストに出ない（A-16）。
 - `fetch` はテストで差し替える。
@@ -38,3 +39,4 @@ M: M1
 2. YGO-131・YGO-132・YGO-090・YGO-091・YGO-117 のチケットの 2 行目が `状態: done`。
 3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-052`・`TC-053`・`TC-055` をそれぞれ含む `testcase` が passed で、`skipped` がない。
 4. テストの値はどれも偽の値。
+5. 画面が `candidates` と `occupancy` を GET で 1 回ずつだけ呼び、429 でも取り直さないこと（security.md §3.5 の、2 つを合わせた IP ごとの流量の制限に合わせる）を TC-052 が確かめる。

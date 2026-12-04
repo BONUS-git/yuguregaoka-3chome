@@ -16,11 +16,12 @@ import { TownMap } from './TownMap.js';
 import type { MapMark } from './TownMap.js';
 import { MAP_HEIGHT, MAP_WIDTH, mapPositionOf } from './layout.js';
 import type { MapPosition } from './layout.js';
+import { OCCUPANCY_PATH, getJson, loadOccupancyMarks } from './occupancy.js';
 
-/** この画面が M1 で呼ぶ API（許された集合の部分。ADR-0084 の D5）。 */
+/** この画面が M1 で呼ぶ API（許された集合の部分。ADR-0084 の D5）。occupancy の読み方は occupancy.ts。 */
 export const MAP_SCREEN_API = {
   me: '/api/v1/me',
-  occupancy: '/api/v1/addresses/occupancy',
+  occupancy: OCCUPANCY_PATH,
 } as const;
 
 /** 窓の幅と高さ（土台の 2 倍）。 */
@@ -37,37 +38,11 @@ type ScreenState =
   | { readonly kind: 'error' }
   | { readonly kind: 'ready'; readonly home: string; readonly houses: readonly MapMark[] };
 
-async function getJson(path: string, signal: AbortSignal): Promise<{ ok: boolean; body: unknown }> {
-  const res = await fetch(path, {
-    method: 'GET',
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-    signal,
-  });
-  if (res.status !== 200) return { ok: false, body: undefined };
-  return { ok: true, body: (await res.json()) as unknown };
-}
-
 /** me の応答から住所だけを読む。形が違えば null。 */
 function readHome(body: unknown): string | null {
   if (typeof body !== 'object' || body === null) return null;
   const address = (body as { address?: unknown }).address;
   return typeof address === 'string' ? address : null;
-}
-
-/** occupancy の応答から入居の層の印を読む。形の合う要素だけを使い、全体の形が違えば空。 */
-function readHouses(body: unknown): MapMark[] {
-  if (typeof body !== 'object' || body === null) return [];
-  const houses = (body as { houses?: unknown }).houses;
-  if (!Array.isArray(houses)) return [];
-  const marks: MapMark[] = [];
-  for (const h of houses as unknown[]) {
-    if (typeof h !== 'object' || h === null) continue;
-    const { address, occupied } = h as { address?: unknown; occupied?: unknown };
-    if (typeof address !== 'string' || typeof occupied !== 'boolean') continue;
-    marks.push({ address, kind: occupied ? 'occupied' : 'vacant' });
-  }
-  return marks;
 }
 
 export function ResidentMapScreen() {
@@ -80,10 +55,7 @@ export function ResidentMapScreen() {
       (r) => (r.ok ? readHome(r.body) : null),
       () => null,
     );
-    const occupancy = getJson(MAP_SCREEN_API.occupancy, signal).then(
-      (r) => (r.ok ? readHouses(r.body) : []),
-      () => [] as MapMark[],
-    );
+    const occupancy = loadOccupancyMarks(signal);
     void Promise.all([me, occupancy]).then(([home, houses]) => {
       if (signal.aborted) return;
       setState(home === null ? { kind: 'error' } : { kind: 'ready', home, houses });
