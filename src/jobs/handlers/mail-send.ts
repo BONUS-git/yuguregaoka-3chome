@@ -1,4 +1,4 @@
-// J18 `mail.send`（async.md §4 J18、YGO-096・YGO-120・YGO-124）。M1 で扱う種類は、リンクのメールの `email_verification`
+// J18 `mail.send`（async.md §4 J18、YGO-096・YGO-120・YGO-124・YGO-123）。M1 で扱う種類は、リンクのメールの `email_verification`
 // （登録と送り直しの確認）・`password_reset`（再設定）・`email_change`（メールアドレスの変更の確認。宛先は
 // auth_tokens.new_email_encrypted）と、前のアドレスへの知らせの `email_change_notice`（宛先は auth_tokens.old_email_encrypted、
 // リンクと新しいアドレスを載せない）と、使用中のメールアドレスでの登録の持ち主への知らせの `registration_attempt_notice`
@@ -8,9 +8,11 @@
 // - トランザクションは張らず、問い合わせを 1 本ずつ投げる [assumed]。送るあいだに行を握らない。途中で行が消えれば
 //   最後の UPDATE が 0 行になるだけ。
 // - 送るのが失敗すれば投げる。runner がジョブを fail にして再試行し（async.md §5）、mail_token_* は残る。
-//   再試行が尽きたときの `mail_failed` のログの行は YGO-123 が足す。
-// - 宛先・トークン・本文は、ログにも例外のメッセージにも書かない（security.md §2.5）。
-import type { JobDeps, JobHandler } from '../../job.js';
+// - 再試行が尽きる回（pg-boss の fetch が返す retryCount が retryLimit に届いた回。その回の fail でジョブは failed になる）に
+//   失敗したら、`alert=mail_failed kind=<kind> auth_token_id=<id>`（registration_attempt_notice は resident_id=<id>、
+//   決まった 5 種類のほかの kind は `kind=unknown` だけ [assumed]）を 1 行ログに書いてから投げ直す（async.md §4 J18・§7 の監視）。
+// - 宛先・トークン・本文・例外のメッセージは、ログにも例外のメッセージにも書かない（security.md §2.5）。
+import type { JobDeps, JobHandler, JobMeta } from '../../job.js';
 import { decryptEmail } from '../../domain/auth/email.js';
 import { decryptNewEmail } from '../../domain/auth/email-change.js';
 import { decryptMailToken } from '../../domain/auth/tokens.js';
@@ -269,7 +271,7 @@ async function sendRegistrationAttemptNotice(residentId: string, deps: JobDeps):
   await deps.mail.send(registrationAttemptNoticeMessage({ to, verified: row.email_verified_at !== null }));
 }
 
-export const mailSend: JobHandler<JobPayloads['mail.send']> = async (payload, deps) => {
+async function dispatch(payload: JobPayloads['mail.send'], deps: JobDeps): Promise<void> {
   const kind = payload.kind;
   if (!('auth_token_id' in payload)) {
     if (kind === 'registration_attempt_notice' && 'resident_id' in payload) {
@@ -286,4 +288,44 @@ export const mailSend: JobHandler<JobPayloads['mail.send']> = async (payload, de
     throw new MailKindNotImplementedError(kind);
   }
   await sendLinkMail(kind, payload.auth_token_id, deps);
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * 再試行が尽きたときの `alert=mail_failed` の 1 行（async.md §4 J18・§7 の監視）。kind と行の ID だけを書く。
+ * 決まった 5 種類のほかの kind と、UUID の形でない ID は、値を書かずに `kind=unknown` だけにする [assumed]。
+ */
+export function mailFailedLine(payload: unknown): string {
+  const p = (typeof payload === 'object' && payload !== null ? payload : {}) as Record<string, unknown>;
+  const kind = p.kind;
+  const idOf = (key: string): string | undefined => {
+    const v = p[key];
+    return typeof v === 'string' && UUID_PATTERN.test(v) ? v : undefined;
+  };
+  if (kind === 'registration_attempt_notice') {
+    const residentId = idOf('resident_id');
+    if (residentId !== undefined) return `alert=mail_failed kind=${kind} resident_id=${residentId}`;
+  } else if (typeof kind === 'string' && (isLinkKind(kind) || kind === 'email_change_notice')) {
+    const authTokenId = idOf('auth_token_id');
+    if (authTokenId !== undefined) return `alert=mail_failed kind=${kind} auth_token_id=${authTokenId}`;
+  }
+  return 'alert=mail_failed kind=unknown';
+}
+
+/**
+ * この回の失敗でジョブが failed になるか。pg-boss（10.x、src/plans.js）の fetch は 2 回目からの取り出しで retry_count を
+ * 1 増やした値を返し、fail は retry_count < retry_limit なら retry、そうでなければ failed にする。
+ */
+export function isLastAttempt(job: Pick<JobMeta, 'retryCount' | 'retryLimit'>): boolean {
+  return job.retryCount >= job.retryLimit;
+}
+
+export const mailSend: JobHandler<JobPayloads['mail.send']> = async (payload, deps, job) => {
+  try {
+    await dispatch(payload, deps);
+  } catch (e) {
+    if (isLastAttempt(job)) console.error(mailFailedLine(payload));
+    throw e;
+  }
 };
