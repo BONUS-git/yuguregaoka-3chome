@@ -47,9 +47,10 @@ make_tree() {
 
 ### 受け入れ条件
 EOF
-    printf '# YGO-901 例の土台\n状態: done\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
-    printf '# YGO-902 例の FR\n状態: open\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
-    printf '# YGO-903 例の FR の続き\n状態: open\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-903-example-next.md"
+    # 依存の節は表の列と同じにして、TC-091 の段（YGO-148）に掛からないようにする。
+    printf '# YGO-901 例の土台\n状態: done\nM: M1\n\n## 依存\n- 前に要るチケット: なし\n' > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
+    printf '# YGO-902 例の FR\n状態: open\nM: M1\n\n## 依存\n- 前に要るチケット: YGO-901\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
+    printf '# YGO-903 例の FR の続き\n状態: open\nM: M1\n\n## 依存\n- 前に要るチケット: YGO-901\n' > "$tmp/$1/.ai/tickets/YGO-903-example-next.md"
 }
 
 # 木に TC のテストを置く: $1 は木の名前、残りは TC の番号（例: 902）。題は番号ごとに変える。
@@ -117,7 +118,7 @@ record "TC-088 TC のテストが一部欠けているチケットは open で�
 # c. TC-902・TC-903 のテストがどちらもあり、YGO-902 が done → この段では止まらない。
 make_tree done_all
 put_tests done_all 902 903
-printf '# YGO-902 例の FR\n状態: done\nM: M1\n' > "$tmp/done_all/.ai/tickets/YGO-902-example-fr.md"
+printf '# YGO-902 例の FR\n状態: done\nM: M1\n\n## 依存\n- 前に要るチケット: YGO-901\n' > "$tmp/done_all/.ai/tickets/YGO-902-example-fr.md"
 run_tree done_all
 expect_pass done_all
 record "TC-088 TC のテストがそろったチケットが done ならこの段で止まらない" "$f"

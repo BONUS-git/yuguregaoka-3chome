@@ -8,6 +8,7 @@ M: M1
 YGO-073 で YGO-065 から分けた 2 枚目（道具の追加）。範囲は `check.sh` の DB の段と、テストが DB に繋ぐための道具（ドライバとテストの準備のコード）と、テストの準備で外への接続を失敗させること（`roadmap.md` A-07 の (4)・`tests/test-plan.md` の冒頭。M1 のすべての TC が前提にする）だけで、表（マイグレーション）と TC のテストは入れない。
 
 ## 依存
+- 前に要るチケット: YGO-075・YGO-078（`.ai/roadmap.md` §4 の表の列と同じ）
 - YGO-062（M1 のテストの土台）と YGO-078（`package.json` とロックファイル）が `状態: done` であること。`package.json`・`package-lock.json`・Vitest の段が `check.sh` で動くことを前提にする。
 - 依存の順: YGO-075（ADR-0106）と YGO-078（`package.json` とロックファイル）→ **YGO-076（このチケット）** → YGO-103（`addresses`・`tenancies`）→ YGO-077（残りの 6 表）。
   - YGO-075 が `状態: done` であること。`pg`・`@types/pg` を足す変更でロックファイルを直す根拠は ADR-0106 の D1。YGO-075 の受け入れ確認は `.ai/` だけを見て、`scripts/` に `ADR-0103` がないことはこのチケットの受け入れ確認 11 で確かめるので、YGO-075 はこのチケットを待たない。

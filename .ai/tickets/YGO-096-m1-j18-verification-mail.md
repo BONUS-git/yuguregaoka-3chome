@@ -9,11 +9,11 @@ TC-020 は「モックのメールのアダプタが受けたリンクのトー�
 ## 依存
 - 全体の順（`.ai/roadmap.md` §4「M1 の FR のチケット」）: 各チケットは、表の「前に要るチケット」に書いたチケットだけを待つ。
 - 前に要るチケット（どれも `状態: done` になるのを待つ）:
-  - YGO-062（テストの土台）
   - YGO-077（6 表のチケット。`auth_tokens`・`credentials`）
   - YGO-082（環境変数の読み込みと `MAIL_ADAPTER`）・YGO-083（モックのメールのアダプタ）・YGO-084（worker のジョブの実行）・YGO-085（KeyProvider の偽の鍵。復号）
   - YGO-094（範囲の 4。J18 を積む）
 - 待つもの:
+  - YGO-062（テストの土台）。
   - YGO-078（`package.json` とロックファイル）。
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。CI が緑になるのはそのあと。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
 

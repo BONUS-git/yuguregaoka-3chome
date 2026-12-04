@@ -9,7 +9,7 @@ M: M1
 `src/domain/registrations/register.ts` と `src/domain/registrations/expired.ts` は、メールアドレスの HMAC を鍵輪の今の版だけで作って重複を確かめる。`db.md` §2 は、HMAC の鍵の入れ替えのあいだ、ログインと登録の重複の確かめで新旧の両方の版を (版, 値) の組で引くと決めている（`environment.md` §8.3）。今は、古い版で入った住民と同じメールアドレスで 2 つ目の登録ができる。
 
 ## 依存
-- YGO-090・YGO-092・YGO-094・YGO-124（どれも done。roadmap.md §4 の行と同じ）
+- 前に要るチケット: YGO-090・YGO-092・YGO-094・YGO-124（どれも done。roadmap.md §4 の行と同じ）
 
 ## 範囲
 - 登録の重複の確かめと期限切れの登録の照合を、鍵輪のすべての版の (版, 値) で引く

@@ -8,6 +8,7 @@ M: M1
 確かめる TC: TC-073（部品）。実行を使う TC-017（J14）・TC-020（J18）は YGO-092・YGO-097。
 
 ## 依存
+- 前に要るチケット: YGO-080・YGO-081・YGO-083・YGO-085（`.ai/roadmap.md` §4 の表の列と同じ）
 - YGO-062（M1 のテストの土台）と YGO-078（`package.json` とロックファイル）の両方が `状態: done` であること。
 - YGO-103 のあとに並べる。依存の順: YGO-062 → YGO-075 と YGO-078（並んで進む）→ YGO-076 → YGO-103 → **YGO-084（このチケット）**。YGO-103 が `状態: done` であること。
 - 部品どうしの順: YGO-080・YGO-082・YGO-086 → YGO-081・YGO-083・YGO-085 → YGO-084。このチケットは YGO-080（差し替えられる時計）・YGO-081（`jobs` のキュー）・YGO-083（モックのメールのアダプタ）・YGO-085（KeyProvider の偽の鍵。J18 が `EMAIL_KEYRING` で復号する、`async.md` §4 J18）の `状態: done` を待つ。
