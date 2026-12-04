@@ -822,7 +822,7 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 3. 宛先と、リンクのメールならトークンを復号し、本文を組み、メールのアダプタで送る。
 4. 送れたら、送った値の 2 列（`mail_token_*` か `old_email_*`）を NULL にする（トークンと前のアドレスの暗号文を DB に残さない）。`registration_attempt_notice` は書く列がなく、送ったら終わる。
 
-**M1 の実装**（YGO-096・YGO-120・YGO-124・YGO-122）: ハンドラは `src/jobs/handlers/mail-send.ts`。M1 で送る `kind` は `email_verification`（登録と送り直し）・`password_reset`（再設定の依頼。心当たりがなければ捨ててよく、パスワードは変わらないことを書く `[assumed]`）・`email_change`（メールアドレスの変更の要求。新しいアドレスへ、開くまで前のアドレスのままであること・心当たりがなければ捨ててよいことを書く `[assumed]`）・`email_change_notice`（変更の確認のあと前のアドレスへ）・`registration_attempt_notice`（使用中のメールアドレスでの登録の持ち主へ。上の「本文」の 2 つの文面で、語は `[assumed]`）。`registration_attempt_notice` は登録の経路（`src/domain/registrations/register.ts`、YGO-141）が、使用中のメールアドレスのときは住所の割り当てを戻した同じトランザクションで、同時の登録で UNIQUE に負けたときは別の短いトランザクションで積む（TC-027）。決まった 5 種類のほかの `kind` は `MailKindNotImplementedError` で失敗にし、送らず列も変えない `[assumed]`（積む口が先に断るので、ふつうは届かない）。手順 1〜4 はトランザクションを張らずに 1 本ずつ問い合わせ、送るあいだに行を握らない `[assumed]`。再試行が尽きたときの `mail_failed` は YGO-123 が足す。
+**M1 の実装**（YGO-096・YGO-120・YGO-124・YGO-122・YGO-123）: ハンドラは `src/jobs/handlers/mail-send.ts`。M1 で送る `kind` は `email_verification`（登録と送り直し）・`password_reset`（再設定の依頼。心当たりがなければ捨ててよく、パスワードは変わらないことを書く `[assumed]`）・`email_change`（メールアドレスの変更の要求。新しいアドレスへ、開くまで前のアドレスのままであること・心当たりがなければ捨ててよいことを書く `[assumed]`）・`email_change_notice`（変更の確認のあと前のアドレスへ）・`registration_attempt_notice`（使用中のメールアドレスでの登録の持ち主へ。上の「本文」の 2 つの文面で、語は `[assumed]`）。`registration_attempt_notice` は登録の経路（`src/domain/registrations/register.ts`、YGO-141）が、使用中のメールアドレスのときは住所の割り当てを戻した同じトランザクションで、同時の登録で UNIQUE に負けたときは別の短いトランザクションで積む（TC-027）。決まった 5 種類のほかの `kind` は `MailKindNotImplementedError` で失敗にし、送らず列も変えない `[assumed]`（積む口が先に断るので、ふつうは届かない）。手順 1〜4 はトランザクションを張らずに 1 本ずつ問い合わせ、送るあいだに行を握らない `[assumed]`。最後の回（runner が渡す `retryCount` が `retryLimit` に届いた回。pg-boss は 2 回目からの取り出しで `retry_count` を 1 増やし、`retry_count < retry_limit` でなければ fail で `failed` にする）に失敗したら、下の「再試行と尽きたとき」の `alert=mail_failed` の 1 行を書いてから投げ直す。6 つの契機と手順 1〜4・再試行が尽きたときの確かめは TC-028（`test/test_TC_028_j18_mail_send_job.test.ts`）。
 
 **冪等性**:
 - 同じ種類・同じ行の J18 は `singletonKey` で同時に 2 つ走らない。送ったあと 4 の前に落ちると、再試行でまれに 2 通届く。J12・J15 と同じく許容する `[assumed]`。リンクの 2 通は同じトークンなので、使えるのはどちらか 1 回だけ（ADR-0102 の D6）。
@@ -833,7 +833,7 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 
 **再試行と尽きたとき**:
 - 再試行は §5（5 回、指数の間隔、1 回 300 秒まで）。再設定の 30 分の中で尽きる `[assumed]`。
-- 尽きたら、ジョブは `failed` で終わり、`mail_failed`（`kind` と `auth_token_id` だけ。`registration_attempt_notice` は `kind` と `resident_id` だけ）を 1 行ログに書く。残った `mail_token_*`・`old_email_*` は、J14 が `auth_tokens` の行を消すとき（期限切れのトークンか、確認が済まない登録の削除）に行と一緒に消える（ADR-0102 の D7）。
+- 尽きたら、ジョブは `failed` で終わり、最後の回にだけ `alert=mail_failed kind=<kind> auth_token_id=<id>`（`registration_attempt_notice` は `alert=mail_failed kind=registration_attempt_notice resident_id=<id>`）を 1 行ログに書く。決まった 5 種類のほかの `kind` と UUID の形でない ID は、値を書かずに `alert=mail_failed kind=unknown` だけにする `[assumed]`。宛先・トークン・本文・例外のメッセージは書かない（`security.md` §2.5）。残った `mail_token_*`・`old_email_*` は、J14 が `auth_tokens` の行を消すとき（期限切れのトークンか、確認が済まない登録の削除）に行と一緒に消える（ADR-0102 の D7）。
 - 住民の側は、応答（201・202・204）は変わらず、メールが届かない。リンクのメールは、確認の送り直しか再設定の依頼でやり直せる（流量の制限の中、`security.md` §3.5）。前のアドレスへの知らせと、使用中のメールアドレスでの登録の知らせ（`registration_attempt_notice`）はやり直さない `[assumed]`。
 
 **確認の期限との関係**:
@@ -952,7 +952,7 @@ worker が 2 台あっても実行は 1 回分になる。`singletonKey` と DB 
 | 公開の失敗 | 再試行。打ち切りまでに成功しなければ J6 で持ち越し。打ち切りのあとに動いた J5 は何もしない（手順 0） | 配達なし（次の便で届く） | pg-boss のジョブ履歴 |
 | 持ち越しの失敗（J6 の再試行が尽きた） | J0 がその回を `failed` にし、`alert=delivery_run_failed` を書く。中身は動かさない。後の回の公開は止めない（ADR-0094 の D5〜D7） | その回の手紙と新聞は郵便受けに出ない（準備済みの `mailbox_items` も、配達回が `done` でないので見せず、年齢の見せる条件にも数えない）。送った人には「投函済み」と見えたまま。後の便は通常どおり届く | `delivery_runs.status = 'failed'`・`finished_at` が NULL・pg-boss のジョブ履歴 |
 | worker が何便分も止まった | 再起動後、J0 が古い配達回から順に持ち越しを実行 | 複数便分が次の 1 便で届く（件数が多い） | 操作ログ |
-| 確認と再設定のメールを送れなかった（J18） | J18 が §5 の回数まで再試行する。トークンの期限（確認は登録から 24 時間、ADR-0087）を過ぎたら送らない。尽きたらジョブは `failed`、残った `mail_token_*`・`old_email_*` は `auth_tokens` の行と一緒に J14 が消す（§4 J18） | 応答（201・202・204）は変わらず、メールが届かない。確認の送り直しか再設定の依頼でやり直せる。確認の期限は延びない。前のアドレスへの知らせと使用中のメールアドレスでの登録の知らせはやり直さない | `mail_failed` のログの行（`kind` と `auth_token_id` だけ。`registration_attempt_notice` は `kind` と `resident_id` だけ）・pg-boss のジョブ履歴 |
+| 確認と再設定のメールを送れなかった（J18） | J18 が §5 の回数まで再試行する。トークンの期限（確認は登録から 24 時間、ADR-0087）を過ぎたら送らない。尽きたらジョブは `failed`、残った `mail_token_*`・`old_email_*` は `auth_tokens` の行と一緒に J14 が消す（§4 J18） | 応答（201・202・204）は変わらず、メールが届かない。確認の送り直しか再設定の依頼でやり直せる。確認の期限は延びない。前のアドレスへの知らせと使用中のメールアドレスでの登録の知らせはやり直さない | `alert=mail_failed` のログの行（`kind` と `auth_token_id` だけ。`registration_attempt_notice` は `kind` と `resident_id` だけ。§4 J18）・pg-boss のジョブ履歴 |
 | J14 が確認が済まない登録を 1 件消せない | その登録のトランザクションだけを戻して飛ばし、残りの期限切れの登録を消す。ジョブは成功で終わり、飛ばした登録は次の回にもう一度試す（§4 J14） | その住所だけが入居と出たまま候補に出ない。ほかの期限切れの住所は通常どおり候補に戻る | 飛ばした登録ごとの `alert=retention_purge_skipped`（`resident_id` と例外の名前だけ）のログの行・ジョブの出力の `skipped`（数）。同じ `resident_id` が毎日出れば、その登録を調べる |
 | J14 が `rate_limit_buckets`・期限切れの `auth_tokens` の行を消せない | その行だけを飛ばし、残りの行を消す。ジョブは成功で終わり、飛ばした行は次の回にもう一度試す（§4 J14 の「数えの行とトークンの消し方」） | 見えない（数えは窓が過ぎれば使われず、期限切れのトークンは確認にも再設定にも通らない）。表が少し大きいまま残る | 飛ばした行ごとの `alert=retention_purge_skipped table=<表の名前>`（表の名前と例外の名前だけ）のログの行・ジョブの出力の `rate_limit_buckets_skipped`・`auth_tokens_skipped`（数）。毎日出れば、その表の削除を止めているもの（トリガ・ロック）を調べる |
 | 配達の通知の失敗 | J15 が期限（新聞は公開から・手紙は枠の時刻から 30 分）まで再試行。期限を過ぎたら送らない。404・410 の購読は消す | 通知が届かないことがある。郵便受けは通常どおり（配達回は `done` のまま） | `delivery_notifications.sent_at` が NULL の行・pg-boss のジョブ履歴 |
@@ -975,14 +975,14 @@ NFR-027（可用性）・NFR-074（障害通知）に合わせる。
 | J16 で `written_by = 'template'` になった記事の割合（ADR-0039） | 1 配達回で 20% を超える（記事が 10 件より少ない回は数えない）[assumed] | 同上 |
 | 手紙の枠の J15 が枠の時刻から 10 分以上積まれない（ADR-0035） | — | 同上 |
 | J7 が 24 時間以内に完了しない | — | 同上 |
-| J18 の `mail_failed`（再試行が尽きた確認と再設定のメール） | 1 時間に 3 件以上 [assumed] | 同上 |
+| J18 の `mail_failed`（再試行が尽きた確認と再設定のメールと知らせ。`alert=mail_failed`、§4 J18） | 1 時間に 3 件以上 [assumed] | 同上 |
 | pg-boss のジョブが `failed` 状態に積み上がる | J1〜J6・J15 は 1 件でも。ほかのジョブは 24 時間で 10 件以上 [assumed] | 同上 |
 | 配達回が `failed` になった（`alert=delivery_run_failed`、ADR-0094 の D5） | 1 件でも | 同上 |
 | J14 が確認が済まない登録・`rate_limit_buckets`・期限切れの `auth_tokens` の行を消せずに飛ばした（`alert=retention_purge_skipped`、§4 J14） | 1 件でも [assumed] | 同上 |
 | J0 の心拍（`heartbeat=delivery.tick`）がない | 15 分（3 回分）| 同上 |
 | 版 `from_version` の行が残っているのに `keys.reencrypt` のジョブ（`created`・`retry`・`active`）がない（再暗号化が止まった。`environment.md` §8.3） | J0 が、今の版（`LETTER_KEY_CURRENT_VERSION` など）より古い版の行があり、そのジョブもないのを 2 回続けて見たら（10 分。暗号化の版を切り替えてから CLI でジョブを積むまでの間を拾わないため）[assumed] | 同上 |
 
-アラートは `alert=<項目の名前>` を含む 1 行をログに書き、監視のサービスがその行を拾って知らせる。その行は、J0 が上の項目を調べて書くものと、そのことが起きたジョブがその場で書くもの（J0 の `alert=delivery_run_failed`・J14 の `alert=retention_purge_skipped`）がある。`alert=` で始まる行は上の表にある項目だけにする。
+アラートは `alert=<項目の名前>` を含む 1 行をログに書き、監視のサービスがその行を拾って知らせる。その行は、J0 が上の項目を調べて書くものと、そのことが起きたジョブがその場で書くもの（J0 の `alert=delivery_run_failed`・J14 の `alert=retention_purge_skipped`・J18 の `alert=mail_failed`）がある。件数の閾値（`mail_failed` の 1 時間に 3 件など）は、監視のサービスがその行を数えて判断する `[assumed]`。`alert=` で始まる行は上の表にある項目だけにする。
 worker が止まると J0 は書けないので、J0 の心拍がないことは監視のサービスの側で見る（`environment.md` §6.6）。
 知らせる先は運用者の窓口 1 つで、どこにするかはデプロイの準備のときにマスターに聞く（OQ-085、持ち越し）。開発とテストではログに書くだけ。
 
@@ -1010,7 +1010,7 @@ worker が止まると J0 は書けないので、J0 の心拍がないことは
 | 記事の打ち切りのあとの J16 | 記事の打ち切りのあと（J3 が `template` の行を入れて組んだあと）に、動き続けていた J16 がモックの LLM の出力を書こうとしても `newspaper_articles` の行が増えず変わらないこと。そのあとの J3 の再試行と J8 の組み直しで、それぞれの版の HTML がバイト単位で同じになること（ADR-0055 の D8、`roadmap.md` A-05） |
 | 版の決定性と新聞の部分一意索引 | J4 を 2 回動かしても、住民に届く版が同じで、新聞が 1 つだけであること。2 回のあいだに興味を変えても新聞が 2 つにならないこと（`roadmap.md` A-17 (2)） |
 | LLM に渡すもの | モックの文章アダプタが受け取る入力に、手紙の本文・住所・ID・ニックネーム・住民ごとの興味の目印の文字列が入らないこと（`roadmap.md` A-17 (3)） |
-| 確認と再設定のメール（J18） | 登録・送り直し・再設定の依頼・メールアドレスの変更の要求が、同じトランザクションで `auth_tokens` の行（`mail_token_*` を含む）と J18 を 1 つずつ作り、要求が巻き戻ればどれも残らないこと。メールアドレスの変更の確認が、同じトランザクションで `credentials` の書き換え・`old_email_*`・J18（`email_change_notice`）を作り、モックが前のアドレス（`example.invalid` の偽のアドレス）にリンクのない知らせを 1 通受けること。使用中のメールアドレス（確認が済んだ住民と、確認が済まず 24 時間の中の登録の両方）での登録が、新しい登録と同じ 201 と同じ本文を返し、`residents`・`credentials`・`addresses`・`tenancies`・`auth_tokens` の行を作らず、J18（`registration_attempt_notice`、ペイロードは `{kind, resident_id}`）を 1 つだけ積み、モックが持ち主のアドレスにリンクも要求の住所も載らない知らせを 1 通受けること。その知らせが、確認が済んだ住民では再設定の依頼の案内を含み、確認が済まない登録では確認のメールの送り直しの依頼の案内を含んで再設定の案内を含まないこと。同じ住民への知らせを待つあいだに 2 回積んでも 1 通になること。期限切れの確認が済まない登録のメールアドレスでは、知らせでなく新しい登録になること（ADR-0102 の D8）。`jobs` のペイロードと、ログ・例外の出力に、トークンとメールアドレス（テストの値は `example.invalid` の偽のアドレス）の文字列が出ないこと。モックのメールのアダプタが受けたリンクのトークンで `POST /api/v1/email-verifications` が 204 になること。送ったあと `mail_token_*`・`old_email_*` が NULL になること。リンクのメールと `email_change_notice` の J18 を 2 回動かしてもモックが受けるメールが増えないこと（`registration_attempt_notice` は送った印を持たないので、2 回動かすと 2 通になることを許す。§4 J18 の冪等性）。期限を過ぎた・使った・送り直しで消えたトークンの J18 は送らないこと。モックが失敗し続けると再試行が尽きて `mail_failed` を 1 行書き、確認の期限が変わらないこと（ADR-0087） |
+| 確認と再設定のメール（J18） | 登録・送り直し・再設定の依頼・メールアドレスの変更の要求が、同じトランザクションで `auth_tokens` の行（`mail_token_*` を含む）と J18 を 1 つずつ作り、要求が巻き戻ればどれも残らないこと。メールアドレスの変更の確認が、同じトランザクションで `credentials` の書き換え・`old_email_*`・J18（`email_change_notice`）を作り、モックが前のアドレス（`example.invalid` の偽のアドレス）にリンクのない知らせを 1 通受けること。使用中のメールアドレス（確認が済んだ住民と、確認が済まず 24 時間の中の登録の両方）での登録が、新しい登録と同じ 201 と同じ本文を返し、`residents`・`credentials`・`addresses`・`tenancies`・`auth_tokens` の行を作らず、J18（`registration_attempt_notice`、ペイロードは `{kind, resident_id}`）を 1 つだけ積み、モックが持ち主のアドレスにリンクも要求の住所も載らない知らせを 1 通受けること。その知らせが、確認が済んだ住民では再設定の依頼の案内を含み、確認が済まない登録では確認のメールの送り直しの依頼の案内を含んで再設定の案内を含まないこと。同じ住民への知らせを待つあいだに 2 回積んでも 1 通になること。期限切れの確認が済まない登録のメールアドレスでは、知らせでなく新しい登録になること（ADR-0102 の D8）。`jobs` のペイロードと、ログ・例外の出力に、トークンとメールアドレス（テストの値は `example.invalid` の偽のアドレス）の文字列が出ないこと。モックのメールのアダプタが受けたリンクのトークンで `POST /api/v1/email-verifications` が 204 になること。送ったあと `mail_token_*`・`old_email_*` が NULL になること。リンクのメールと `email_change_notice` の J18 を 2 回動かしてもモックが受けるメールが増えないこと（`registration_attempt_notice` は送った印を持たないので、2 回動かすと 2 通になることを許す。§4 J18 の冪等性）。期限を過ぎた・使った・送り直しで消えたトークンの J18 は送らないこと。モックが失敗し続けると再試行が尽きて `alert=mail_failed` を最後の回にだけ 1 行書き、確認の期限が変わらないこと（ADR-0087） |
 | 投稿の記事は見出しだけ（ADR-0054） | 投稿の素材の `newspaper_articles` の行は `body` が NULL であること（LLM の行も `template` の行も）。モックの文章アダプタが投稿の素材に見出しと一緒に目印の文字列を入れたまとめを返しても、その文字列が DB と紙面の HTML のどこにも出ないこと（`roadmap.md` A-17 (6)） |
 
 ---
