@@ -86,10 +86,10 @@
 | TC-053 | FR-114 | 部品 | Tab と矢印キーで印のあいだを移り、Enter と Space で選べる |
 | TC-054 | FR-114 | 部品 | 登録が 409 なら決まった文を出し、選択を外し、候補と入居の一覧を取り直す |
 | TC-055 | FR-114 | 部品 | 印の層に `on*` の属性がない。目印の文字列 `EXAMPLE_MARKER_DO_NOT_USE` と数が、印と代替テキストに出ない（A-16） |
-| TC-056 | FR-115 | API | occupancy は認証なしで 200。全住所を番・号の数の順に並べ、項目は `address`・`occupied` だけ。セッションがあってもなくても同じ応答 |
+| TC-056 | FR-115 | API | occupancy は認証なしで 200。全住所を番・号の数の順に並べ、項目は `address`・`occupied` だけ。セッションがあってもなくても同じ応答。`Cache-Control: no-store`・`Set-Cookie` なしで、件数・状態の値を返さない |
 | TC-057 | FR-115 | API | active と dormant の住所は `occupied: true`、行なしと `vacant_*` は `false` |
 | TC-058 | FR-115 | API | 要求のときの状態を返す（登録の直後は `true`、J14 が期限切れの登録を消したあとは `false`） |
-| TC-059 | FR-115 | API | occupancy と candidates を合わせて IP ごとに 10 分 60 回まで通り、61 回目が 429 |
+| TC-059 | FR-115 | API | occupancy と candidates を合わせて IP ごとに 10 分 60 回まで通り、61 回目が 429（本文は api.md §5、`Retry-After` なし）。別の IP と次の窓は 200。流量の制限のないアプリは 500、DB のないアプリでも DB を読む前に 429 になる。書く経路（`POST` など）は 404 |
 | TC-060 | FR-124 | 単体 | 絵文字の判定: Emoji_Presentation・U+FE0F・U+20E3・Emoji_Modifier・Regional_Indicator を含むと絵文字とする。顔文字と、U+FE0F なしの ★・♪・♥・☀・☎・✉・©・®・™ は通す |
 | TC-061 | FR-124 | API | ニックネームと自己紹介（`PATCH /api/v1/me`）に絵文字があると 400 で、同じ要求のほかの項目も含めて何も変わらない。顔文字と ★ は 200。セッションがない・壊れた Cookie は本文が絵文字でも 401、同じ住民の 301 回目は絵文字の要求でも 429（401 と 429 は絵文字によらず先に返る） |
 | TC-062 | FR-124 | 部品 | 入力欄に絵文字を打っても貼っても値に残らず、顔文字と ★ は残る |
