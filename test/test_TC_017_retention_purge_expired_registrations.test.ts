@@ -70,7 +70,8 @@ beforeEach(async () => {
   await t.db.query('DELETE FROM residents');
 
   t.clock.set(TEST_START);
-  // 登録はどれも確認のトークンの行を 1 つ書く（YGO-094）。期限切れのトークンの行の掃除は YGO-125（gaps.md G-091）。
+  // 登録はどれも確認のトークンの行を 1 つ書く（YGO-094）。期限（登録から 24 時間）を過ぎたトークンの行は J14 が消す
+  // （YGO-125、TC-032）。
   const a = await register(A);
   const b = await register(B);
   await t.db.query('UPDATE credentials SET email_verified_at = $2 WHERE resident_id = $1', [b, at(10 * MINUTE)]);
@@ -107,6 +108,14 @@ describe('TC-017 J14 が期限切れの確認が済まない登録を消す', ()
   test('TC-017 24 時間 1 分では期限切れの登録の行だけを消し、どの表も増えず（erasure_log に書かない）、住所が候補に戻る', async () => {
     t.clock.set(at(DAY + MINUTE));
     const before = await countAllPublicTables(t.db);
+    // 前のテストの登録の数えのうち、時計の時刻の 1 日より前の窓の行は J14 が消す（ADR-0102 の D4）。
+    // 時刻は時計から渡し、DB の now() は使わない（ADR-0112）。
+    const cutoff = new Date(t.clock.now().getTime() - DAY);
+    const oldBuckets = (
+      await t.db.query<{ n: number }>('SELECT count(*)::int AS n FROM rate_limit_buckets WHERE window_start < $1', [
+        cutoff,
+      ])
+    ).rows[0]!.n;
     await runJ14();
     const after = await countAllPublicTables(t.db);
 
@@ -118,23 +127,22 @@ describe('TC-017 J14 が期限切れの確認が済まない登録を消す', ()
       auth_tokens: 0,
     });
     expect(await hasAddressRow(t.db, A)).toBe(false);
-    // B と C の登録の行は残る。B と C の確認のトークンはこの時点で期限を過ぎており、async.md §4 の J14 は
-    // `expires_at < now()` の auth_tokens を消すので、その行数はここでは確かめない（掃除は YGO-125、gaps.md G-091）。
-    expect(await rowsOfResident(t.db, ids.b)).toEqual({ ...ALL_FIVE, auth_tokens: expect.any(Number) });
-    expect(await rowsOfResident(t.db, ids.c)).toEqual({ ...ALL_FIVE, auth_tokens: expect.any(Number) });
+    // B と C の登録の行は残る。確認のトークンの期限は登録から 24 時間（ADR-0087 の D1）で、J14 は
+    // `expires_at < 時計の時刻` の auth_tokens を消す（ADR-0102 の D6）。TEST_START に登録した B のトークンは
+    // 期限を過ぎて消え（確認が済んだ登録のものも消える）、1 時間あとに登録した C のトークンは期限の中なので残る。
+    expect(await rowsOfResident(t.db, ids.b)).toEqual({ ...ALL_FIVE, auth_tokens: 0 });
+    expect(await rowsOfResident(t.db, ids.c)).toEqual({ ...ALL_FIVE, auth_tokens: 1 });
 
-    const shrunk = { residents: 1, credentials: 1, tenancies: 1, addresses: 1 };
+    // auth_tokens は A（登録ごと）と B（期限切れ）の 2 行が減る。rate_limit_buckets は古い窓の行だけが減る。
+    const shrunk = {
+      residents: 1,
+      credentials: 1,
+      tenancies: 1,
+      addresses: 1,
+      auth_tokens: 2,
+      rate_limit_buckets: oldBuckets,
+    };
     for (const [table, n] of Object.entries(before)) {
-      if (table === 'auth_tokens') {
-        // A のトークンは必ず消え、どの行も増えない（B・C の期限切れのトークンが消えるかは YGO-125）。
-        expect(after[table]).toBeLessThanOrEqual(n - 1);
-        continue;
-      }
-      if (table === 'rate_limit_buckets') {
-        // 前のテストの登録の数えのうち 1 日より前の窓の行は J14 が消す（YGO-125、TC-032）。どの行も増えない。
-        expect(after[table]).toBeLessThanOrEqual(n);
-        continue;
-      }
       const drop = shrunk[table as keyof typeof shrunk] ?? 0;
       expect({ table, n: after[table] }).toEqual({ table, n: n - drop });
     }
