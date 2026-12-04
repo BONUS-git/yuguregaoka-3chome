@@ -8,6 +8,7 @@ import type { RateLimiter } from './rate-limit/limiter.js';
 import { registerAddressRoutes } from './routes/addresses.js';
 import { registerAuthRequestRoutes } from './routes/auth-requests.js';
 import { registerEmailVerificationRoutes } from './routes/email-verifications.js';
+import { registerMapBaseRoute } from './routes/map-base.js';
 import { registerMeRoutes } from './routes/me.js';
 import { registerPasswordResetRoutes } from './routes/password-resets.js';
 import { registerProfileRoutes } from './routes/profiles.js';
@@ -53,6 +54,8 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     return sendInternal(reply);
   });
 
+  // 地図の土台の画像（C1 の静的なファイル、/api/v1/ の外。依存を持たない。YGO-118）。
+  registerMapBaseRoute(app);
   registerAddressRoutes(app, { db: deps.db, rateLimiter: deps.rateLimiter });
   registerRegistrationRoutes(app, {
     db: deps.db,

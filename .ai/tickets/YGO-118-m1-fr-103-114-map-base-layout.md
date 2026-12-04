@@ -1,5 +1,5 @@
 # YGO-118 M1 FR-103・FR-114 地図の土台と配置
-状態: open
+状態: done
 M: M1
 種類: 実装
 
@@ -24,6 +24,8 @@ M: M1
 - 地図の土台の SVG: 色はどれも R=G=B。script・`on*` の属性・外への参照がない。「番-号」の形の文字・住民・数がない。
 - 住民 2 人とセッションなしで、土台がバイト単位で同じ。地図の経路は occupancy（YGO-117）だけで、DB に地図の表がない。
 - 配置の定義と位置の関数: プールのすべての住所に、番の区画の中の位置を 1 つ返し、プールにない住所には返さない。
+- 土台を配る経路: web が C1 の静的なファイル（`src/client/map/town-base.svg`）を `GET /map/town-base.svg`（`/api/v1/` の外）で配る
+  （ADR-0083 の D3・`environment.md` §5、api.md §7 F-19）`[assumed]`。
 
 ## 直さないところ
 - 地図の画面の部品（TC-044・TC-051〜TC-055）: YGO-132〜YGO-135。クライアントの道具: YGO-131。
@@ -34,3 +36,6 @@ M: M1
 2. YGO-089・YGO-117 のチケットの 2 行目が `状態: done`。
 3. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-042`・`TC-043`・`TC-050` をそれぞれ含む `testcase` が passed で、`skipped` がない。
 4. テストの値はどれも偽の値。
+5. 土台を配る経路の守り（api.md §7 F-19・security.md §3.5・§7 の T-07）: Cookie を読まず `Set-Cookie` を返さない、
+   `content-type: image/svg+xml`・`x-content-type-options: nosniff`・`content-security-policy: default-src 'none'` の頭がある、
+   流量の制限に数えない（同じ IP の 100 回でも 200 で `rate_limit_buckets` が増えない）ことを、TC-043 のテストで確かめる。
