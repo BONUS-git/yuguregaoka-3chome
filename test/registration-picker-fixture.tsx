@@ -1,10 +1,13 @@
-// 登録の画面の住所の選択（src/client/registration/RegistrationAddressPicker.tsx）のテストの共通の道具（TC-052・TC-053・TC-055、YGO-134）。
+// 登録の画面の住所の選択（src/client/registration/RegistrationAddressPicker.tsx）のテストの共通の道具（TC-052・TC-053・TC-055、YGO-134）と、
+// 登録の画面の全体（RegistrationScreen.tsx）のテストの道具（TC-054・TC-065、YGO-135）。
 // fetch を差し替えて来た要求を記録し、候補と入居の一覧の偽の応答を返す。住所はどれも偽の値（environment.md §4.2）。
 // テストのファイルではない（*.test.tsx でないので vitest は直接動かさない）。
 import { render, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { MockInstance } from 'vitest';
+import type { UserEvent } from '@testing-library/user-event';
 import { RegistrationAddressPicker } from '../src/client/registration/RegistrationAddressPicker.js';
+import { RegistrationScreen } from '../src/client/registration/RegistrationScreen.js';
 
 export const CANDIDATES = '/api/v1/addresses/candidates';
 export const OCCUPANCY = '/api/v1/addresses/occupancy';
@@ -65,6 +68,78 @@ export function installFetch(over: Partial<Record<string, () => Response>> = {})
     return Promise.resolve(make ? make() : json(404, { error: 'not_found' }));
   });
   return calls;
+}
+
+/** 登録の経路（YGO-135 の TC-054・TC-065）。 */
+export const REGISTRATIONS = '/api/v1/registrations';
+
+export interface BodyCall extends Call {
+  readonly body: string | null;
+}
+
+/**
+ * 経路ごとに、その経路の何回目（1 から）の呼び出しかで応答を変えられる差し替え（YGO-135）。要求の本文も記録する。
+ * 既定は installFetch と同じ候補と入居の一覧で、登録の経路は既定では 404。
+ */
+export function installCountingFetch(over: Partial<Record<string, (n: number) => Response>> = {}): BodyCall[] {
+  const routes: Record<string, (n: number) => Response> = {
+    [CANDIDATES]: () => json(200, { candidates: CANDIDATE_LIST.map((address) => ({ address })) }),
+    [OCCUPANCY]: () => json(200, { houses: HOUSES }),
+    ...over,
+  } as Record<string, (n: number) => Response>;
+  const calls: BodyCall[] = [];
+  fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const method = (init?.method ?? 'GET').toUpperCase();
+    const body = typeof init?.body === 'string' ? init.body : null;
+    calls.push({ method, url, body });
+    const make = Object.hasOwn(routes, url) ? routes[url] : undefined;
+    try {
+      return Promise.resolve(make ? make(count(calls, url)) : json(404, { error: 'not_found' }));
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  });
+  return calls;
+}
+
+/** 登録の画面の全体を描き、読み込みが終わって地図が出るまで待つ（YGO-135）。 */
+export async function renderRegistrationScreen() {
+  const r = render(<RegistrationScreen />);
+  await waitForMap(r.container);
+  return r;
+}
+
+/** 地図（住所の選択の部品）が出るまで待つ。 */
+export async function waitForMap(container: HTMLElement): Promise<void> {
+  await waitFor(() => {
+    if (container.querySelector('[data-town-map]') === null) throw new Error('地図がまだない');
+  });
+}
+
+/** 偽のメールアドレスとパスワード（テストの値。本物と見分けがつく）。 */
+export const FAKE_EMAIL = 'test-resident@example.invalid';
+export const FAKE_PASSWORD = 'fake-password-for-tests-only';
+
+/** 登録の画面の住所のほかの入力を埋める（年齢・月・日・確かめは引数で外せる）。 */
+export async function fillRegistrationForm(
+  user: UserEvent,
+  container: HTMLElement,
+  opts: { age?: string; month?: string; day?: string; confirm?: boolean } = {},
+): Promise<void> {
+  const { age = '30', month = '04', day = '01', confirm = true } = opts;
+  await user.type(container.querySelector<HTMLInputElement>('input[name="email"]')!, FAKE_EMAIL);
+  await user.type(container.querySelector<HTMLInputElement>('input[name="password"]')!, FAKE_PASSWORD);
+  if (age !== '') await user.type(container.querySelector<HTMLInputElement>('input[name="age"]')!, age);
+  if (month !== '') await user.selectOptions(container.querySelector('select[name="birthday-month"]')!, month);
+  if (day !== '') await user.selectOptions(container.querySelector('select[name="birthday-day"]')!, day);
+  if (confirm) await user.click(container.querySelector<HTMLInputElement>('input[name="immutable-confirm"]')!);
+}
+
+export function submitButton(container: HTMLElement): HTMLButtonElement {
+  const b = container.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (b === null) throw new Error('送るボタンがない');
+  return b;
 }
 
 export function restoreFetch(): void {

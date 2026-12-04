@@ -8,7 +8,9 @@
 //   候補でない空き家を選ぶと、一覧のどれも選ばれていない形になり、一覧の下に「選んだ住所: <住所>」を出す（D7）。
 // - 候補が 200 でない（429 を含む）・形が違う・通信の失敗: 決まった文を出し、地図と空き家の層は出す [assumed]。
 //   入居の一覧が読めないときは、入居の層なしで候補の印だけを出す。
-// - 登録の要求の送信・409（TC-054）・年齢と誕生日の入力（TC-065）は YGO-135 が足す。
+// - 登録の画面の全体（RegistrationScreen.tsx、YGO-135）は、選択の状態を `selected`・`onSelect` で持ち、登録が 409 なら
+//   選択を外して `reloadKey` を 1 増やす。`reloadKey` が変わるたびに candidates と occupancy を 1 回ずつ取り直す（D7）。
+//   `selected`・`onSelect` を渡さないときは、この部品の中で選択の状態を持つ。
 import { useEffect, useId, useState } from 'react';
 import { TownMap } from '../map/TownMap.js';
 import type { MapMark } from '../map/TownMap.js';
@@ -42,12 +44,25 @@ export function readCandidates(body: unknown): string[] | null {
   return out;
 }
 
-export function RegistrationAddressPicker() {
+export interface RegistrationAddressPickerProps {
+  /** 親が持つ選択（`onSelect` と組で渡す）。 */
+  readonly selected?: string | null;
+  readonly onSelect?: (address: string | null) => void;
+  /** 変わるたびに candidates と occupancy を 1 回ずつ取り直す（登録の 409 のとき）。既定は 0。 */
+  readonly reloadKey?: number;
+}
+
+export function RegistrationAddressPicker(props: RegistrationAddressPickerProps = {}) {
   const [state, setState] = useState<PickerState>({ kind: 'loading' });
-  const [selected, setSelected] = useState<string | null>(null);
+  const [ownSelected, setOwnSelected] = useState<string | null>(null);
+  const controlled = props.onSelect !== undefined;
+  const selected = controlled ? (props.selected ?? null) : ownSelected;
+  const setSelected = props.onSelect ?? setOwnSelected;
+  const reloadKey = props.reloadKey ?? 0;
   const groupName = useId();
 
   useEffect(() => {
+    setState({ kind: 'loading' });
     const controller = new AbortController();
     const { signal } = controller;
     const candidates = getJson(CANDIDATES_PATH, signal).then(
@@ -60,7 +75,7 @@ export function RegistrationAddressPicker() {
       setState({ kind: 'ready', candidates: c, houses: h });
     });
     return () => controller.abort();
-  }, []);
+  }, [reloadKey]);
 
   if (state.kind === 'loading') return <p data-picker-status="loading">{PICKER_LOADING_TEXT}</p>;
 

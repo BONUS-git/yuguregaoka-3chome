@@ -95,7 +95,7 @@
 | TC-062 | FR-124 | 部品 | 入力欄に絵文字を打っても貼っても値に残らず、顔文字と ★ は残る |
 | TC-063 | FR-127 | API | 登録の誕生日: なし・`13-01`・`02-30`・`04-31`・`4-1`・`""`・`401` は 400。`02-29` と `12-31` は 201（A-18） |
 | TC-064 | FR-127 | API | `birthday` を返すのは `GET /me` だけ（本人の住所のプロフィールにも出ない）。目印の誕生日 `11-23` `[assumed]` が、ほかの応答・ログ・メール・ジョブのペイロードに出ない（security.md §2.5） |
-| TC-065 | FR-127 | 部品 | 登録の画面に誕生日の注意書きと「年齢と誕生日はあとから変えられません」が出る |
+| TC-065 | FR-127 | 部品 | 登録の画面に誕生日の注意書きと「年齢と誕生日はあとから変えられません」が出て、確かめるまで送れない |
 | TC-066 | NFR-063 | シェル | `scripts/check.sh` は、`test/` に `*.test.ts` があり `package.json` がないとき、`test/` に `*.test.tsx`（C1 の部品のテスト）だけがあり `package.json` がないとき（YGO-131）、`src/` があり `package.json` がないときに、「package.json がないためテストを動かせない」を出して 0 以外で終わる。どちらもないときは、その段で止まらない（YGO-072、R-067） |
 | TC-067 | NFR-063 | シェル | `scripts/check.sh` は、`migrations/*.sql` があり `package.json` がないとき、`initdb` がないとき、`initdb` の主版が `.ai/environment.md` §3.1 の PostgreSQL の行の主版（18）と違うときに、理由を出して 0 以外で終わる。`initdb`・`pg_ctl`・`psql` の主版がどれも 18 なら、道具と主版の段で止まらない（YGO-076） |
 | TC-068 | FR-092, FR-113, FR-127 | 結合 | 住民と認証の 6 表（`migrations/0002_residents_auth.sql`）が `.ai/db.md` §2 のとおり: `residents` の年齢 0〜999・月 1〜12・日 1〜31 と月日の組み合わせ（2/29 は入り、2/30・4/31 は 23514）と 4 列の NOT NULL（23502）、`credentials` の (版, HMAC) の一意と TOTP の列の組の CHECK、`sessions`・`auth_tokens` の `token_hash` の一意、`auth_tokens` の `purpose` と対の列の CHECK、`staff_roles` の `role` の CHECK と PK、`rate_limit_buckets` の `ON CONFLICT` の数え、住民を指す外部キー（`tenancies.resident_id` を含む。ない住民は 23503、指す行のある住民の DELETE も 23503）、7 つの索引（TOTP の版は部分索引）。`sessions` に IP と端末の列がない（YGO-077） |
