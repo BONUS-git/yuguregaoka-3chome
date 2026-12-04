@@ -23,6 +23,7 @@ failures=0
 total=0
 
 # 組み合わせの木を作る: $1 は木の名前。表・チケット（YGO-901 は done、YGO-902・YGO-903 は open）を置く。
+# 前に要るチケットは done の YGO-901 だけにして、TC-087 の段（前に要るチケットが open なら止まる）に掛からないようにする。
 make_tree() {
     mkdir -p "$tmp/$1/scripts" "$tmp/$1/.ai/tickets" "$tmp/$1/test"
     cp "$root/scripts/check.sh" "$tmp/$1/scripts/check.sh"
@@ -42,7 +43,7 @@ make_tree() {
 | チケット | FR | TC | 前に要るチケット |
 |----------|----|----|------------------|
 | YGO-902 | FR-901（例） | TC-902・TC-903（例を使う TC-904 は YGO-903） | YGO-901 |
-| YGO-903 | FR-902（例） | TC-904・TC-905 | YGO-902 |
+| YGO-903 | FR-902（例） | TC-904・TC-905 | YGO-901 |
 
 ### 受け入れ条件
 EOF

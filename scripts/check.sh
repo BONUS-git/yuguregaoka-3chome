@@ -96,6 +96,54 @@ if [ -d test ]; then
     }
 fi
 
+# C. テストのある TC を受け持つ行の前に要るチケットが open のまま入っていないこと（YGO-143、G-099、R-084、TC-087）。
+# 表の行の TC の列（最初の「（」より前。括弧の中はほかのチケットが受け持つ TC）の TC のどれかのテストがあれば、
+# その行の前に要るチケットの列の YGO-NNN のどれもが .ai/tickets/YGO-NNN-*.md の 2 行目で「状態: done」であること。
+# 前に要るチケットの列が「—」の行は確かめない。チケットの名前には依らない（R-076）。
+# 飛ばすことになる組み合わせ（前に要るチケットのファイルがない・2 つある・2 行目が状態の行でない）も失敗にする。
+# 表がないときは A の段がすでに止めている。
+if [ -d test ] && [ -n "$(find test -type f -name 'test_TC_[0-9][0-9][0-9]_*' | head -n 1)" ]; then
+    tab=$(printf '\t')
+    while IFS="$tab" read -r row_id row_tc row_pre; do
+        row_tcs=$(printf '%s\n' "$row_tc" | grep -oE 'TC-[0-9]{3}' || true)
+        [ -n "$row_tcs" ] || continue
+        row_any=0
+        for t in $row_tcs; do
+            tc_has_test "$t" && { row_any=1; break; }
+        done
+        [ "$row_any" = 1 ] || continue
+        pre_ids=$(printf '%s\n' "$row_pre" | grep -oE 'YGO-[0-9]{3}' || true)
+        for pre in $pre_ids; do
+            pre_files=""
+            pre_count=0
+            for p in .ai/tickets/"$pre"-*.md; do
+                [ -e "$p" ] || continue
+                pre_files="$pre_files $p"
+                pre_count=$((pre_count + 1))
+            done
+            [ "$pre_count" = 1 ] || {
+                echo "$row_id の TC（$(echo $row_tcs)）のテストがあるのに、前に要る ${pre} の .ai/tickets/${pre}-*.md が 1 つでない（${pre_count} 個）（YGO-143）" >&2
+                exit 1
+            }
+            pre_file=${pre_files# }
+            pre_st=$(sed -n '2p' "$pre_file")
+            case "$pre_st" in
+                '状態: done') ;;
+                '状態: '*)
+                    echo "$row_id の TC（$(echo $row_tcs)）のテストがあるのに、前に要る $pre が「${pre_st}」（${pre_file}。YGO-143、R-084）" >&2
+                    exit 1
+                    ;;
+                *)
+                    echo "$row_id の前に要る $pre_file の 2 行目が状態の行（状態: …）でない（YGO-143）" >&2
+                    exit 1
+                    ;;
+            esac
+        done
+    done <<EOF
+$(roadmap_m1_rows)
+EOF
+fi
+
 # テスト（test/ の下の *.test.ts と、C1 の部品のテストの *.test.tsx。YGO-131）・コード（src/）・
 # 道具（prepare.sh・vitest.config.ts・package.json）があるか。
 has_tests=0
