@@ -1,5 +1,6 @@
 // web と worker の環境変数の読み込み（YGO-082、.ai/environment.md §8.1）。
-// 各プロセスは §8.1 の「読むプロセス」の列にある変数だけを、名前で 1 つずつ読む。
+// 各プロセスは §8.1 の「読むプロセス」の列にある変数と、断るための相手のプロセスの秘密の名前だけを、
+// 名前で 1 つずつ読む（env を列挙しない）。
 // テストは env のオブジェクトを渡し、process.env を書き換えない。
 // 必須・既定・任意の区分と値の形は [assumed]（environment.md §8.1 の箇条）。
 
@@ -61,7 +62,36 @@ export const WORKER_ENV_NAMES = [
   'LOG_LEVEL',
 ] as const;
 
+// 相手のプロセスだけが持つ秘密。設定されていたら起動に失敗する（environment.md §8.1・security.md §6.1・roadmap.md A-07）。
+export const WEB_FOREIGN_SECRET_NAMES = [
+  'LLM_API_KEY',
+  'VAPID_PRIVATE_KEY',
+  'NEWS_SOURCE_CREDENTIALS',
+  'MAIL_SERVICE_CREDENTIALS',
+] as const;
+
+export const WORKER_FOREIGN_SECRET_NAMES = [
+  'SESSION_SIGNING_KEY',
+  'RESET_TOKEN_SIGNING_KEY',
+  'RATE_LIMIT_HMAC_KEY',
+  'EMAIL_HMAC_KEYRING',
+] as const;
+
 type Proc = 'web' | 'worker';
+
+// 相手の秘密が空でなく設定されていれば、名前だけを挙げる（値は出さない。空文字は設定なしと同じ）。
+function foreignSecretProblems(env: Env, names: readonly string[], proc: Proc, other: Proc): string[] {
+  const problems: string[] = [];
+  for (const name of names) {
+    const v = env[name];
+    if (v !== undefined && v !== '') {
+      problems.push(
+        `${name} がある（${other} だけが持つ秘密で、${proc} には渡さない。environment.md §8.1・security.md §6.1）`,
+      );
+    }
+  }
+  return problems;
+}
 
 // 起動に失敗する理由をすべて集めて 1 回で投げる。メッセージに秘密の値は入れない。
 export class ConfigError extends Error {
@@ -226,8 +256,13 @@ type CommonName = Extract<WebName, WorkerName>;
 
 // web と worker の両方の列にある変数を読む。
 function readCommon(r: Reader<CommonName>): CommonConfig {
+  const appEnv = r.appEnv('APP_ENV');
+  // 時計のずらしは開発だけ。staging・production で設定されていたら起動に失敗する（§8.1・roadmap.md A-07）。
+  if ((appEnv === 'staging' || appEnv === 'production') && r.optional('CLOCK_OFFSET') !== undefined) {
+    r.problems.push(`CLOCK_OFFSET は APP_ENV=${appEnv} では設定しない（開発だけ、environment.md §8.1）`);
+  }
   return {
-    appEnv: r.appEnv('APP_ENV'),
+    appEnv,
     databaseUrl: r.required('DATABASE_URL'),
     letterKeyring: r.required('LETTER_KEYRING'),
     letterKeyCurrentVersion: r.version('LETTER_KEY_CURRENT_VERSION'),
@@ -253,6 +288,7 @@ export function loadWebConfig(env: Env = process.env): WebConfig {
     emailHmacKeyring: r.required('EMAIL_HMAC_KEYRING'),
     emailHmacKeyCurrentVersion: r.version('EMAIL_HMAC_KEY_CURRENT_VERSION'),
   };
+  r.problems.push(...foreignSecretProblems(env, WEB_FOREIGN_SECRET_NAMES, 'web', 'worker'));
   if (r.problems.length > 0) throw new ConfigError('web', r.problems);
   return config;
 }
@@ -271,6 +307,7 @@ export function loadWorkerConfig(env: Env = process.env): WorkerConfig {
     newsSourceCredentials: r.optional('NEWS_SOURCE_CREDENTIALS'),
     mailServiceCredentials: r.optional('MAIL_SERVICE_CREDENTIALS'),
   };
+  r.problems.push(...foreignSecretProblems(env, WORKER_FOREIGN_SECRET_NAMES, 'worker', 'web'));
   if (r.problems.length > 0) throw new ConfigError('worker', r.problems);
   return config;
 }
