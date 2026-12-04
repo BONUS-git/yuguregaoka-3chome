@@ -361,3 +361,4 @@
 - `.ai/tickets/YGO-147-m1-ticket-dependency-cycles.md`
 - `.ai/tickets/YGO-148-g-100-check-ticket-dependency-sections.md`
 - `.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`
+- `.ai/tickets/YGO-150-after-mvp-ios-webview-app.md`
