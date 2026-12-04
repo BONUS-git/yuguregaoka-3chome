@@ -9,6 +9,10 @@
 // メールアドレスの照合（期限切れの登録の削除と使用中の確かめ）は、鍵輪のすべての版の (版, 値) の組で引く。HMAC の鍵の
 // 入れ替えのあいだも、前の版で入った行を使用中として見つける（db.md §2・environment.md §8.3、YGO-138）。
 // 書き込む email_hmac はいま使う版の値。使用中なら何も作らず、住所も押さえず、新しい登録と同じ結果にする（ADR-0080 の D4）。
+// 使用中のときは、住所の割り当てを戻して同じトランザクションで持ち主への J18 `mail.send`
+// `{kind: 'registration_attempt_notice', resident_id}` だけを積む。同時の登録で credentials の UNIQUE に負けたときは、
+// 巻き戻したあと別の短いトランザクションで、先にコミットした登録の住民に同じ知らせを積む（ADR-0102 の D8、YGO-141）。
+// 400・409・429 では積まない。
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
@@ -52,12 +56,15 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
   const token = newToken();
   const hash = tokenHash(token, deps.resetTokenSigningKey);
 
+  let lostEmailRace = false;
   const client = await deps.db.connect();
   try {
     await client.query('BEGIN');
     // 期限を過ぎた確認が済まない登録が要求の住所かメールアドレスを持っていれば、先に消す（ADR-0087 の D5）。
     // 期限の前の登録は残るので、その住所は下の INSERT で 409 になる。
     await purgeExpiredUnverifiedRegistrations(client, now, { address: input.address, emailHmacs: hmacs });
+    // 使用中のメールアドレスのとき、住所の割り当てだけを戻す地点（期限切れの登録の削除は残す、ADR-0087 の D5）。
+    await client.query('SAVEPOINT before_address');
     // 住所を押さえる。行があれば（同時の登録で先に入った行を含む）何も返らず 409（ADR-0082 の D3）。
     // 行の状態を問わず同じ 409（vacant_* も、FR-007・ADR-0062 の D3）。
     const a = await client.query<{ id: string }>(
@@ -72,15 +79,17 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
     const addressId = a.rows[0]!.id;
 
     // 使用中のメールアドレス（409 のあと、ADR-0102 の D8 の順）: 鍵輪のどれかの版で、どれかの credentials の行に当たる。
-    // 当たれば住所の行ごと戻し、新しい登録と同じ結果にする。持ち主の resident_id は、持ち主への知らせ
-    // （J18 registration_attempt_notice、TC-027・YGO-141）を積むために引いておく。
+    // 当たれば住所の割り当てを戻し、同じトランザクションで持ち主（当たった行の resident_id）への知らせ
+    // （J18 registration_attempt_notice）だけを積んで、新しい登録と同じ結果にする（ADR-0102 の D8）。
     const inUseValues: unknown[] = [];
     const inUse = await client.query<{ resident_id: string }>(
       `SELECT c.resident_id FROM credentials c WHERE ${emailHmacPairsCondition(hmacs, inUseValues)} LIMIT 1`,
       inUseValues,
     );
     if (inUse.rows.length > 0) {
-      await client.query('ROLLBACK');
+      await client.query('ROLLBACK TO SAVEPOINT before_address');
+      await enqueueAttemptNotice(deps, client, inUse.rows[0]!.resident_id);
+      await client.query('COMMIT');
       return { kind: 'accepted' };
     }
 
@@ -129,9 +138,48 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
     const err = e as { code?: string; constraint?: string };
     if (err.code === '23505' && err.constraint === EMAIL_IN_USE_CONSTRAINT) {
       // 同時の登録で、上の確かめのあとに同じメールアドレスの行が先に入ったとき: 使用中と同じに扱う（ADR-0080 の D4）。
-      // 持ち主への知らせ（J18 registration_attempt_notice）は TC-027（FR-092）のチケットで足す。
-      return { kind: 'accepted' };
+      // 持ち主への知らせは、巻き戻したあと別の短いトランザクションで積む（下、ADR-0102 の D8）。
+      lostEmailRace = true;
+    } else {
+      throw e;
     }
+  } finally {
+    client.release();
+  }
+  if (lostEmailRace) {
+    await notifyRaceWinner(deps, hmacs);
+  }
+  return { kind: 'accepted' };
+}
+
+// 持ち主への知らせ。中身は resident_id だけ（メールアドレスを含めない、security.md §2.5）。
+async function enqueueAttemptNotice(deps: RegistrationDeps, client: pg.PoolClient, residentId: string): Promise<void> {
+  await deps.enqueue(client, {
+    name: 'mail.send',
+    data: { kind: 'registration_attempt_notice', resident_id: residentId },
+  });
+}
+
+// 同時の登録で負けた側: 先にコミットした登録の resident_id を引いて知らせを積む。行がなければ（その間に消えた）積まない。
+// 失敗は、新しい登録で積む口が失敗したときと同じに投げる（経路が 500 にする）。
+async function notifyRaceWinner(
+  deps: RegistrationDeps,
+  hmacs: ReturnType<typeof emailHmacsAllVersions>,
+): Promise<void> {
+  const client = await deps.db.connect();
+  try {
+    await client.query('BEGIN');
+    const values: unknown[] = [];
+    const owner = await client.query<{ resident_id: string }>(
+      `SELECT c.resident_id FROM credentials c WHERE ${emailHmacPairsCondition(hmacs, values)} LIMIT 1`,
+      values,
+    );
+    if (owner.rows.length > 0) {
+      await enqueueAttemptNotice(deps, client, owner.rows[0]!.resident_id);
+    }
+    await client.query('COMMIT');
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => undefined);
     throw e;
   } finally {
     client.release();
