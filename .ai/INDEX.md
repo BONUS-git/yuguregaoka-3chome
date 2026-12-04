@@ -358,3 +358,5 @@
 - `.ai/tickets/YGO-144-r-087-refuse-foreign-secrets-tc-072.md`
 - `.ai/tickets/YGO-145-r-088-roadmap-rows-139-140-142.md`
 - `.ai/tickets/YGO-146-r-089-ygo-122-notice-text-and-retro.md`
+- `.ai/tickets/YGO-147-m1-ticket-dependency-cycles.md`
+- `.ai/tickets/YGO-148-g-100-check-ticket-dependency-sections.md`

@@ -12,10 +12,12 @@ J18 `mail.send` の `registration_attempt_notice`（持ち主への登録の要�
 - 全体の順（`.ai/roadmap.md` §4「M1 の FR のチケット」）: 各チケットは、表の「前に要るチケット」に書いたチケットだけを待つ。
 - 前に要るチケット（どれも `状態: done` になるのを待つ）:
   - YGO-096（J18 の確認のメール。`kind` の分け方とハンドラ）
-- YGO-141（J18 を積むことと TC-027）は待たない。TC-083 はペイロード `{kind, resident_id}` の J18 を worker で動かす部品のテストで、登録の経路を使わず、積む口の型（`src/jobs/enqueue.ts` の `registration_attempt_notice`）はすでにある。逆に YGO-141 がこのチケットを待ち、YGO-141 の done の時点で持ち主に知らせが届くようにする（`security.md` §3.1 の前提）。
 - 待つもの:
   - YGO-062（テストの土台）と YGO-078（`package.json` とロックファイル）。
   - 秘書の CI の定義（`check.yml`）の `prepare.sh` の段（ADR-0109 の D2・G-079）。このチケットの `done` は、`sh scripts/check.sh` がネットワークなしで通ることで決める `[assumed]`。
+
+## 前に要らない関係
+- YGO-141（J18 を積むことと TC-027）は待たない。TC-083 はペイロード `{kind, resident_id}` の J18 を worker で動かす部品のテストで、登録の経路を使わず、積む口の型（`src/jobs/enqueue.ts` の `registration_attempt_notice`）はすでにある。逆に YGO-141 がこのチケットを待ち、YGO-141 の done の時点で持ち主に知らせが届くようにする（`security.md` §3.1 の前提）。
 
 ## 範囲
 - 対象: J18 の `registration_attempt_notice`（TC-083 部品）。
