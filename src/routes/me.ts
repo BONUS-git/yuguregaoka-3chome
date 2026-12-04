@@ -3,7 +3,8 @@
 // - 通れば 200・`Cache-Control: no-store`・本文 {address, nickname, bio, age, birthday}。age は時計で計算した今の年齢、
 //   birthday は `MM-DD`（ADR-0093 の D3・D4、YGO-114）。住民の ID・居住の ID は返さない（api.md §5）。
 // - セッションがない・切れたは 401（SESSION_REQUIRED_BODY）。今の居住記録がない住民も同じ 401 [assumed]。
-// - GET /me の流量の制限は YGO-125 が足す。
+// - 確かめる順（YGO-125）: onRequest で認証（401、数えない）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行、
+//   表にないほかの経路と合わせて数える。429）→ 本処理。
 // PATCH /me（YGO-110）。確かめる順 [assumed]:
 //   1. onRequest（本文を読む前）: 認証（401）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行、429）。
 //   2. 本文の形（domain/residents/me.ts の parseMePatch、400 `validation_failed`。`age`・`birthday` を含む知らないキーも 400）。
@@ -67,12 +68,16 @@ export function parsePasswordChangeBody(body: unknown): string | undefined {
 }
 
 export function registerMeRoutes(app: FastifyInstance, deps: MeRouteDeps): void {
-  app.get('/api/v1/me', { preHandler: requireSession(deps) }, async (request, reply) => {
-    // preHandler が db と residentId を確かめてある。
-    const me = await getMe(deps.db!, request.residentId!, app.clock);
-    if (!me) return sendSessionRequired(reply);
-    return reply.code(200).header('cache-control', 'no-store').send(me);
-  });
+  app.get(
+    '/api/v1/me',
+    { onRequest: [requireSession(deps), residentRateLimit(deps, 'default')] },
+    async (request, reply) => {
+      // onRequest が db と residentId を確かめてある。
+      const me = await getMe(deps.db!, request.residentId!, app.clock);
+      if (!me) return sendSessionRequired(reply);
+      return reply.code(200).header('cache-control', 'no-store').send(me);
+    },
+  );
 
   app.patch(
     '/api/v1/me',

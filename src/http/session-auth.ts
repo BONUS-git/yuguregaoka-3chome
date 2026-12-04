@@ -1,4 +1,4 @@
-// 認証の要る経路の preHandler（YGO-098・YGO-115、api.md §4「認証は Fastify の preHandler で行う」）。
+// 認証の要る経路のフック（YGO-098・YGO-115、api.md §4。M1 の経路はどれも onRequest に置き、本文を読む前に確かめる）。
 // - DB がなければ 500 `internal`（依存の欠け）。
 // - Cookie の `__Host-session` がない・形が違う・セッションが通らなければ 401（http/errors.ts の SESSION_REQUIRED_BODY）。
 // - 通れば request.residentId に住民の ID、request.sessionId にセッションの ID、request.reauthenticatedAt に

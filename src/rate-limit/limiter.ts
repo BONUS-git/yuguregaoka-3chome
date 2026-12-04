@@ -2,6 +2,8 @@
 // 経路は buildApp の rateLimiter で受け取り、認証なしの経路は最初に、認証の要る経路は認証のすぐあとに呼ぶ。
 // つないだ経路: POST /api/v1/registrations（YGO-094）・POST /api/v1/sessions（YGO-095）・
 // GET /api/v1/profiles/{address}（YGO-110）・PATCH /api/v1/me（既定の規則 'default'、YGO-110）・
+// GET /api/v1/me（既定の規則 'default'、YGO-125）・PUT /api/v1/me/email と PUT /api/v1/me/password（YGO-124）・
+// GET /api/v1/sessions と DELETE /api/v1/sessions/{id}（既定の規則 'default'、YGO-116）・
 // POST /api/v1/sessions/current/reauthentication（YGO-115）・DELETE /api/v1/sessions/current（既定の規則 'default'、YGO-115）・
 // POST /api/v1/email-verifications（YGO-097）・POST /api/v1/email-verification-requests と
 // POST /api/v1/password-reset-requests（どちらも IP とメールアドレスの 2 回に分けて数える、YGO-120）・
