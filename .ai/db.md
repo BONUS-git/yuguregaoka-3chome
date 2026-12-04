@@ -189,7 +189,7 @@ DDL の正本は `migrations/` の SQL（名前の順に当てる）。この節
 登録の要求の住所は、提示した候補か地図の空き家の印から選ばれたもので、候補かどうかは確かめない。MVP で割り当てるのは `addresses` に行のない住所だけで、行を作る `INSERT` が `address_text` の UNIQUE に当たったとき（行のある住所・同じ住所を同時に選んだ登録の負けた側）は、登録のトランザクションを戻して 409（`conflict`）にする（ADR-0082 の D3・ADR-0062 の D3・D4、`[assumed]`）。表・列・索引は足さない。
 
 **確認が済まない登録の期限**（ADR-0087。OQ-046 → 決定、2026-11-25）: メールの確認が済まない登録（`credentials.email_verified_at IS NULL`）が住所を押さえるのは `credentials.created_at` から 24 時間 `[assumed]`。
-期限を過ぎた登録は、J14 が登録ごとに 1 つのトランザクションで `auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に行を消す（`address_book_daily_counts` は `residents` の削除の CASCADE。`erasure_log` には記録しない）。
+期限を過ぎた登録は、J14 が登録ごとに 1 つのトランザクションで `auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に行を消す（`address_book_daily_counts` は `residents` の削除の CASCADE。`erasure_log` には記録しない）。1 件を消せないときはその登録だけを戻して飛ばし、`alert=retention_purge_skipped` のログの行に残して、次の回にもう一度試す（`async.md` §4 J14）。
 登録のトランザクションも、割り当ての前に、要求の住所（`addresses.address_text`）か要求のメールアドレスの `email_hmac`（鍵輪のどれかの版の (版, 値) の組）に当たる期限切れの登録を同じ順に消す（D5）。行が消えた住所は「`addresses` に行がない住所」に戻り、候補と空き家に戻る（D6）。
 期限切れの登録は `credentials` の `email_verified_at IS NULL AND created_at < $1` で引く。`$1` は時計の時刻から 24 時間を引いた時刻で、コードが引数で渡す（§1 の 8、ADR-0112）。ちょうど 24 時間の登録はまだ住所を押さえる。
 消す前に当たった `credentials` の行を `FOR UPDATE` でロックして条件を確かめ直し、同時に確認が済んだ登録・先に消された登録は消さない。登録の経路と J14 は同じ関数（`src/domain/registrations/expired.ts`）を呼ぶ。列・索引は足さない（確認が済まない行は少なく、J14 は毎日 1 回）。

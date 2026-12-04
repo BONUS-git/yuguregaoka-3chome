@@ -1,7 +1,7 @@
 // ジョブを取って動かす口（YGO-084、async.md §5「M1 の worker のジョブの実行」）。
 // worker の入口（src/worker.ts）とテストが同じ道を通る。キューから 1 件取り、名前で登録したハンドラに
 // 中身・依存（JobDeps）・ジョブの情報（JobMeta）を渡して待ち、成功なら complete、投げたら fail にする。
-// ジョブの出力には例外の名前だけを書き、メッセージ・宛先・トークンは書かない（security.md §2.5）。
+// 成功のときハンドラが数の出力（JobOutput）を返せば complete の出力に書く。失敗のときの出力には例外の名前だけを書き、メッセージ・宛先・トークンは書かない（security.md §2.5）。
 import type { JobDeps, JobHandler, JobMeta } from '../job.js';
 import type { MailSendPayload } from './enqueue.js';
 import { M1_QUEUES, type M1QueueName } from './queues.js';
@@ -27,7 +27,7 @@ export interface FetchedJob {
 // pg-boss のうち、ここで使う形だけ（PgBoss がそのまま渡せる）。
 export interface JobQueue {
   fetch(name: string, options: { batchSize: number; includeMetadata: true }): Promise<FetchedJob[]>;
-  complete(name: string, id: string): Promise<void>;
+  complete(name: string, id: string, data?: object): Promise<void>;
   fail(name: string, id: string, data: object): Promise<void>;
 }
 
@@ -84,14 +84,19 @@ export function createJobRunner(input: { queue: JobQueue; handlers: JobHandlers;
     const [job] = await queue.fetch(name, { batchSize: 1, includeMetadata: true });
     if (job === undefined) return null;
     const meta: JobMeta = { id: job.id, name: job.name, retryCount: job.retryCount, retryLimit: job.retryLimit };
+    let output: Awaited<ReturnType<JobHandler<unknown>>>;
     try {
-      await (handler as JobHandler<unknown>)(job.data, deps, meta);
+      output = await (handler as JobHandler<unknown>)(job.data, deps, meta);
     } catch (e) {
       const errorName = e instanceof Error ? e.name : 'Error';
       await queue.fail(name, job.id, { error: errorName });
       return { id: job.id, name, ok: false };
     }
-    await queue.complete(name, job.id);
+    if (output === undefined) {
+      await queue.complete(name, job.id);
+    } else {
+      await queue.complete(name, job.id, output);
+    }
     return { id: job.id, name, ok: true };
   };
 

@@ -677,7 +677,7 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 | `letters`（`state IN ('returned', 'suppressed')`）と、その `letter_recipients` | `settled_at < now() - interval '30 days'`（ADR-0091 の D2 [assumed]）。`reports` に `content_kind = 'letter'`・`content_id` がその手紙の行があれば消さない（D4）。`erasure_log` に記録しない（D6） |
 | `letters`（`state = 'delivered'`）と、その `letter_recipients`・`mailbox_items`（`kind = 'letter'`・`item_id` がその手紙の行） | `settled_at < now() - interval '30 days'`（送信済みに出す期間を過ぎた、ADR-0091 の D5 [assumed]）で、かつその手紙の `mailbox_items` に `deleted_at IS NULL` の行が 1 つもない（受取人全員が削除した。受取人の退去で行が消えたものを含む、ADR-0091 の D3）。3 つの表を同じトランザクションで消す。`reports` の行があれば消さない（D4）。`erasure_log` に記録しない（D6） |
 | `sessions`（期限切れ）と、それを指す `push_subscriptions`・`delivery_notifications` | `expires_at < now()`（ADR-0091 の保持期間 [assumed]）。外部キーを CASCADE にしないので、同じトランザクションで `delivery_notifications` → `push_subscriptions` → `sessions` の順に消す。`erasure_log` に記録しない（D6）。ログアウトしたセッションの行は API が消す（`security.md` §2.1） |
-| メールの確認が済まない登録（`auth_tokens`・`resident_interests`・`tenancies`・`addresses`・`credentials`・`residents`） | `credentials.email_verified_at IS NULL AND credentials.created_at < $1`（`$1` は実行の始めに時計から読んだ時刻 − 24 時間、§1 の 8・ADR-0112。ちょうど 24 時間の登録は残す。ADR-0087 の D1・D4・ADR-0091 の D14 [assumed]。OQ-046 → 決定）。1,000 件ずつ住民の ID を引き、登録ごとに 1 つのトランザクションで `credentials` の行を `FOR UPDATE` でロックして条件を確かめ直してから（登録の経路と同じ関数 `src/domain/registrations/expired.ts`）、`auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に消す（外部キーを CASCADE にしないので指す側から。`address_book_daily_counts` は `residents` の削除の CASCADE）。確認が済まない登録はログインできないので、ほかに指す行はない。`erasure_log` に記録しない。行が消えた住所は使われたことのない住所として候補に戻る（D6）。J14 は毎日 1 回なので、期限を過ぎた登録の住所は最長で登録から約 48 時間、入居と出る（D7）。同じ住所か同じメールアドレスの登録の要求は、J14 を待たずに同じ順で消す（D5、`api.md` §7 F-02） |
+| メールの確認が済まない登録（`auth_tokens`・`resident_interests`・`tenancies`・`addresses`・`credentials`・`residents`） | `credentials.email_verified_at IS NULL AND credentials.created_at < $1`（`$1` は実行の始めに時計から読んだ時刻 − 24 時間、§1 の 8・ADR-0112。ちょうど 24 時間の登録は残す。ADR-0087 の D1・D4・ADR-0091 の D14 [assumed]。OQ-046 → 決定）。1,000 件ずつ住民の ID を引き、登録ごとに 1 つのトランザクションで `credentials` の行を `FOR UPDATE` でロックして条件を確かめ直してから（登録の経路と同じ関数 `src/domain/registrations/expired.ts`）、`auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に消す（外部キーを CASCADE にしないので指す側から。`address_book_daily_counts` は `residents` の削除の CASCADE）。確認が済まない登録はログインできないので、ほかに指す行はない。`erasure_log` に記録しない。行が消えた住所は使われたことのない住所として候補に戻る（D6）。J14 は毎日 1 回なので、期限を過ぎた登録の住所は最長で登録から約 48 時間、入居と出る（D7）。同じ住所か同じメールアドレスの登録の要求は、J14 を待たずに同じ順で消す（D5、`api.md` §7 F-02）。1 件を消せない（外部キー違反など）ときは、その登録のトランザクションだけを戻して飛ばし、同じ回の残りの問い合わせから除いて続ける。飛ばした登録ごとに `alert=retention_purge_skipped`（`resident_id` と例外の名前だけ。例外のメッセージと住所は書かない）を 1 行ログに書く `[assumed]`。ジョブは成功で終わり、出力に `{ purged, skipped }`（数だけ。どの登録かはログの行で分かる）を書く `[assumed]`。飛ばした登録は次の回にもう一度試す `[assumed]`。接続が取れない・期限切れの登録を引く問い合わせの失敗はジョブの失敗で、§5 の再試行に従う `[assumed]` |
 | `rate_limit_buckets` | `window_start < now() - interval '1 day'`（ADR-0102 の D4・ADR-0091 の D14。いちばん長い窓が 1 日、ADR-0088）。`erasure_log` に記録しない |
 | `auth_tokens`（期限切れ） | `expires_at < now()`（ADR-0102 の D6・ADR-0091 の D14 [assumed]）。使った行も期限まで残す。J18 が送れずに残った `mail_token_*`・`old_email_*` も行と一緒に消える（ADR-0102 の D7）。`erasure_log` に記録しない |
 | `moderation_queue` | `coalesce(processed_at, created_at) < now() - interval '1 year'`（1 年は ADR-0091、起点は ADR-0095 の D4 [assumed]）。持ち越した行は持ち越した時刻から、`processed_at` が NULL のまま残った行は入れた時刻から数える |
@@ -894,7 +894,8 @@ web がジョブを積み、worker が取り出して動かすので、`devDepen
 - 取って動かす口は `src/jobs/runner.ts` の `createJobRunner`。ハンドラは M1 のキューの名前ごとに任意で 1 つ登録し、中身は FR のチケットが
   登録する。登録していない名前・M1 の外の名前は、ジョブを取る前に `JobRunnerError` で断る。
 - ジョブは 1 件ずつ取り（`batchSize` 1）、順に動かす `[assumed]`。ハンドラが終われば `complete`、投げれば `fail` で、再試行は上の表の
-  設定に従う。ジョブの出力には例外の名前だけを書き、メッセージ・宛先・トークンは書かない（`security.md` §2.5）`[assumed]`。
+  設定に従う。ハンドラが数の出力（`src/job.ts` の `JobOutput`。数だけで ID・値・宛先は入れない）を返せば、`complete` の出力に書く `[assumed]`。
+  失敗のときのジョブの出力には例外の名前だけを書き、メッセージ・宛先・トークンは書かない（`security.md` §2.5）`[assumed]`。
 - `drain()` は登録した名前ごとにキューが空になるまで動かし、1 回の呼び出しで 100 件までとする `[assumed]`。`start()` は 2 秒ごとに
   `drain()` を動かし `[assumed]`、`stop()` は動いている `drain()` を待ってから pg-boss とプールを閉じる。テストはポートを開かずに
   `runOnce`・`drain` を呼んで終わるまで待つ。
@@ -948,6 +949,7 @@ worker が 2 台あっても実行は 1 回分になる。`singletonKey` と DB 
 | 持ち越しの失敗（J6 の再試行が尽きた） | J0 がその回を `failed` にし、`alert=delivery_run_failed` を書く。中身は動かさない。後の回の公開は止めない（ADR-0094 の D5〜D7） | その回の手紙と新聞は郵便受けに出ない（準備済みの `mailbox_items` も、配達回が `done` でないので見せず、年齢の見せる条件にも数えない）。送った人には「投函済み」と見えたまま。後の便は通常どおり届く | `delivery_runs.status = 'failed'`・`finished_at` が NULL・pg-boss のジョブ履歴 |
 | worker が何便分も止まった | 再起動後、J0 が古い配達回から順に持ち越しを実行 | 複数便分が次の 1 便で届く（件数が多い） | 操作ログ |
 | 確認と再設定のメールを送れなかった（J18） | J18 が §5 の回数まで再試行する。トークンの期限（確認は登録から 24 時間、ADR-0087）を過ぎたら送らない。尽きたらジョブは `failed`、残った `mail_token_*`・`old_email_*` は `auth_tokens` の行と一緒に J14 が消す（§4 J18） | 応答（201・202・204）は変わらず、メールが届かない。確認の送り直しか再設定の依頼でやり直せる。確認の期限は延びない。前のアドレスへの知らせと使用中のメールアドレスでの登録の知らせはやり直さない | `mail_failed` のログの行（`kind` と `auth_token_id` だけ。`registration_attempt_notice` は `kind` と `resident_id` だけ）・pg-boss のジョブ履歴 |
+| J14 が確認が済まない登録を 1 件消せない | その登録のトランザクションだけを戻して飛ばし、残りの期限切れの登録を消す。ジョブは成功で終わり、飛ばした登録は次の回にもう一度試す（§4 J14） | その住所だけが入居と出たまま候補に出ない。ほかの期限切れの住所は通常どおり候補に戻る | 飛ばした登録ごとの `alert=retention_purge_skipped`（`resident_id` と例外の名前だけ）のログの行・ジョブの出力の `skipped`（数）。同じ `resident_id` が毎日出れば、その登録を調べる |
 | 配達の通知の失敗 | J15 が期限（新聞は公開から・手紙は枠の時刻から 30 分）まで再試行。期限を過ぎたら送らない。404・410 の購読は消す | 通知が届かないことがある。郵便受けは通常どおり（配達回は `done` のまま） | `delivery_notifications.sent_at` が NULL の行・pg-boss のジョブ履歴 |
 | リストアした | web を止めたまま `erasure.replay` が、消去の控えの住民ごとに J7 をやり直し、`erasure_log` の 3 つの表の残りの行を消し、J14 を 1 回動かす。ジョブが終わってから web を戻す（ADR-0096 の D4）。戻した時点より後の住民の操作は戻らない（D6） | 再生のあいだは使えない。戻したあとは、戻した時点より後の操作（郵便受けの削除・ログアウトなど）がなかったことになる | 消去の控え（`erasure/`）・`erasure_log`・pg-boss のジョブ履歴・操作ログ |
 
@@ -971,10 +973,11 @@ NFR-027（可用性）・NFR-074（障害通知）に合わせる。
 | J18 の `mail_failed`（再試行が尽きた確認と再設定のメール） | 1 時間に 3 件以上 [assumed] | 同上 |
 | pg-boss のジョブが `failed` 状態に積み上がる | J1〜J6・J15 は 1 件でも。ほかのジョブは 24 時間で 10 件以上 [assumed] | 同上 |
 | 配達回が `failed` になった（`alert=delivery_run_failed`、ADR-0094 の D5） | 1 件でも | 同上 |
+| J14 が確認が済まない登録を消せずに飛ばした（`alert=retention_purge_skipped`、§4 J14） | 1 件でも [assumed] | 同上 |
 | J0 の心拍（`heartbeat=delivery.tick`）がない | 15 分（3 回分）| 同上 |
 | 版 `from_version` の行が残っているのに `keys.reencrypt` のジョブ（`created`・`retry`・`active`）がない（再暗号化が止まった。`environment.md` §8.3） | J0 が、今の版（`LETTER_KEY_CURRENT_VERSION` など）より古い版の行があり、そのジョブもないのを 2 回続けて見たら（10 分。暗号化の版を切り替えてから CLI でジョブを積むまでの間を拾わないため）[assumed] | 同上 |
 
-アラートは、J0 が上の項目を調べて `alert=<項目の名前>` を含む 1 行をログに書き、監視のサービスがその行を拾って知らせる。
+アラートは `alert=<項目の名前>` を含む 1 行をログに書き、監視のサービスがその行を拾って知らせる。その行は、J0 が上の項目を調べて書くものと、そのことが起きたジョブがその場で書くもの（J0 の `alert=delivery_run_failed`・J14 の `alert=retention_purge_skipped`）がある。`alert=` で始まる行は上の表にある項目だけにする。
 worker が止まると J0 は書けないので、J0 の心拍がないことは監視のサービスの側で見る（`environment.md` §6.6）。
 知らせる先は運用者の窓口 1 つで、どこにするかはデプロイの準備のときにマスターに聞く（OQ-085、持ち越し）。開発とテストではログに書くだけ。
 

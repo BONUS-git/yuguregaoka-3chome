@@ -24,4 +24,8 @@ export interface JobMeta {
   retryLimit: number;
 }
 
-export type JobHandler<P> = (payload: P, deps: JobDeps, job: JobMeta) => Promise<void>;
+// ハンドラが返すジョブの出力（pg-boss の complete の出力に書く）。中身は数だけで、ID・値・宛先は入れない [assumed]
+// （出力はジョブの履歴の集計にし、個々の行を指すものはログの行に書く。async.md §4 J14）。何も返さなければ出力は書かない。
+export type JobOutput = Readonly<Record<string, number>>;
+
+export type JobHandler<P> = (payload: P, deps: JobDeps, job: JobMeta) => Promise<void | JobOutput>;
