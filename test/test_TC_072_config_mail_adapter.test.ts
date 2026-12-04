@@ -14,6 +14,7 @@ import {
 
 // TC-072（NFR-016、部品）のテスト。web と worker の設定の読み込みと MAIL_ADAPTER の選択を確かめる（YGO-082）。
 // 設定を使う API の流れは YGO-097 の結合のテストで確かめる。
+// 相手のプロセスの秘密と staging・production の CLOCK_OFFSET で断ることは TC-090 で確かめる（YGO-140・YGO-144）。
 // 値はすべて偽の値（environment.md §4.2・§8.1）。
 
 const KEY = 'EXAMPLE_KEY_DO_NOT_USE';
@@ -231,78 +232,6 @@ describe('環境変数の読み込みと MAIL_ADAPTER の選択', () => {
     expect([...k.read].filter((n) => !workerMay.includes(n))).toEqual([]);
     expect(k.read.has('MAIL_ADAPTER')).toBe(true);
     expect(k.enumerated()).toBe(false);
-  });
-
-  const Q = 'TC-072 設定の読み込み（YGO-140、部品）';
-  const FAKE_SECRET = 'EXAMPLE_MARKER_DO_NOT_USE';
-
-  function configErrorOf(fn: () => unknown): ConfigError {
-    try {
-      fn();
-    } catch (e) {
-      expect(e).toBeInstanceOf(ConfigError);
-      return e as ConfigError;
-    }
-    throw new Error('ConfigError にならなかった');
-  }
-
-  test(`${Q} 相手の秘密の名前は environment.md §8.1 の箇条のとおり`, () => {
-    expect([...WEB_FOREIGN_SECRET_NAMES]).toEqual([
-      'LLM_API_KEY',
-      'VAPID_PRIVATE_KEY',
-      'NEWS_SOURCE_CREDENTIALS',
-      'MAIL_SERVICE_CREDENTIALS',
-    ]);
-    expect([...WORKER_FOREIGN_SECRET_NAMES]).toEqual([
-      'SESSION_SIGNING_KEY',
-      'RESET_TOKEN_SIGNING_KEY',
-      'RATE_LIMIT_HMAC_KEY',
-      'EMAIL_HMAC_KEYRING',
-    ]);
-  });
-
-  test(`${Q} web は worker だけの秘密が 1 つあると、名前を出し値を出さずに失敗する`, () => {
-    for (const name of WEB_FOREIGN_SECRET_NAMES) {
-      const err = configErrorOf(() => loadWebConfig(webEnv({ [name]: FAKE_SECRET })));
-      expect(err.problems).toHaveLength(1);
-      expect(err.problems[0]).toContain(name);
-      expect(err.message).not.toContain(FAKE_SECRET);
-    }
-  });
-
-  test(`${Q} worker は web だけの秘密が 1 つあると、名前を出し値を出さずに失敗する`, () => {
-    for (const name of WORKER_FOREIGN_SECRET_NAMES) {
-      const err = configErrorOf(() => loadWorkerConfig(workerEnv({ [name]: FAKE_SECRET })));
-      expect(err.problems).toHaveLength(1);
-      expect(err.problems[0]).toContain(name);
-      expect(err.message).not.toContain(FAKE_SECRET);
-    }
-  });
-
-  test(`${Q} 相手の秘密が空文字なら設定なしと同じで、失敗しない`, () => {
-    const webEmpty = Object.fromEntries(WEB_FOREIGN_SECRET_NAMES.map((n) => [n, '']));
-    const workerEmpty = Object.fromEntries(WORKER_FOREIGN_SECRET_NAMES.map((n) => [n, '']));
-    expect(() => loadWebConfig(webEnv(webEmpty))).not.toThrow();
-    expect(() => loadWorkerConfig(workerEnv(workerEmpty))).not.toThrow();
-  });
-
-  test(`${Q} staging・production で CLOCK_OFFSET があると web・worker とも失敗する`, () => {
-    for (const appEnv of ['staging', 'production']) {
-      for (const err of [
-        configErrorOf(() => loadWebConfig(webEnv({ APP_ENV: appEnv, CLOCK_OFFSET: '60' }))),
-        configErrorOf(() => loadWorkerConfig(workerEnv({ APP_ENV: appEnv, CLOCK_OFFSET: '60' }))),
-      ]) {
-        expect(err.problems).toHaveLength(1);
-        expect(err.problems[0]).toContain('CLOCK_OFFSET');
-        expect(err.problems[0]).toContain(`APP_ENV=${appEnv}`);
-      }
-    }
-  });
-
-  test(`${Q} staging で CLOCK_OFFSET が空文字なら失敗しない`, () => {
-    expect(loadWebConfig(webEnv({ APP_ENV: 'staging', CLOCK_OFFSET: '' })).clockOffsetSeconds).toBeUndefined();
-    expect(loadWorkerConfig(workerEnv({ APP_ENV: 'staging', CLOCK_OFFSET: '' })).clockOffsetSeconds).toBeUndefined();
-    expect(loadWorkerConfig(workerEnv({ APP_ENV: 'development', CLOCK_OFFSET: '60' })).clockOffsetSeconds).toBe(60);
   });
 
   test(`${P} web は MAIL_ADAPTER を読まないので、決まった値の外でも失敗しない`, () => {
