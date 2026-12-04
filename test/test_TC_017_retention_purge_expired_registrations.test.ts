@@ -130,6 +130,11 @@ describe('TC-017 J14 が期限切れの確認が済まない登録を消す', ()
         expect(after[table]).toBeLessThanOrEqual(n - 1);
         continue;
       }
+      if (table === 'rate_limit_buckets') {
+        // 前のテストの登録の数えのうち 1 日より前の窓の行は J14 が消す（YGO-125、TC-032）。どの行も増えない。
+        expect(after[table]).toBeLessThanOrEqual(n);
+        continue;
+      }
       const drop = shrunk[table as keyof typeof shrunk] ?? 0;
       expect({ table, n: after[table] }).toEqual({ table, n: n - drop });
     }
@@ -192,14 +197,16 @@ describe('TC-017 J14 は消せない登録を飛ばし、残りを消して成�
 
     const row = await jobRow(jobId);
     expect(row.state).toBe('completed');
-    expect(row.output).toEqual({ purged: 1, skipped: 1 });
+    // 登録の数（purged・skipped）を確かめる。rate_limit_buckets と auth_tokens の数は TC-032（YGO-125）が確かめる。
+    expect(row.output).toEqual(expect.objectContaining({ purged: 1, skipped: 1 }));
     // 出力は数だけで、飛ばした登録の ID と住所は入らない（security.md §2.5）。
     expect(JSON.stringify(row.output)).not.toContain(ids.a);
     expect(JSON.stringify(row.output)).not.toContain(A);
 
     expect(await rowsOfResident(t.db, d)).toEqual(NONE);
     expect(await hasAddressRow(t.db, D)).toBe(false);
-    expect(await rowsOfResident(t.db, ids.a)).toEqual({ ...ALL_FIVE, auth_tokens: 1 });
+    // 飛ばした A の登録の行は残る。A の確認のトークンは期限を過ぎているので、J14 の auth_tokens の掃除が消す（YGO-125）。
+    expect(await rowsOfResident(t.db, ids.a)).toEqual({ ...ALL_FIVE, auth_tokens: 0 });
     expect(await residentAt(t.db, B)).toBe(ids.b);
     expect(await residentAt(t.db, C)).toBe(ids.c);
 
@@ -211,14 +218,14 @@ describe('TC-017 J14 は消せない登録を飛ばし、残りを消して成�
   test('TC-017 飛ばした登録は次の回の J14 で消える', async () => {
     await blockA();
     t.clock.set(at(DAY + 3 * MINUTE));
-    expect((await jobRow(await runJ14())).output).toEqual({ purged: 1, skipped: 1 });
+    expect((await jobRow(await runJ14())).output).toEqual(expect.objectContaining({ purged: 1, skipped: 1 }));
 
     await t.db.query('DELETE FROM sessions WHERE resident_id = $1', [ids.a]);
     // 次の日の回。C（A の 1 時間あとの登録）もこの時刻で期限を過ぎるので、A と C の 2 件を消す。
     t.clock.set(at(2 * DAY));
     const row = await jobRow(await runJ14());
     expect(row.state).toBe('completed');
-    expect(row.output).toEqual({ purged: 2, skipped: 0 });
+    expect(row.output).toEqual(expect.objectContaining({ purged: 2, skipped: 0 }));
     expect(skipLines()).toHaveLength(1); // 前の回の 1 行だけで、この回は書かない
     expect(await rowsOfResident(t.db, ids.a)).toEqual(NONE);
     expect(await pickCandidates(t.db, ADDRESS_POOL.length)).toContain(A);
