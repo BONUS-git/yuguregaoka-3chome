@@ -1,8 +1,9 @@
 // J18 `mail.send`（async.md §4 J18、YGO-096・YGO-120・YGO-124）。M1 で扱う種類は、リンクのメールの `email_verification`
 // （登録と送り直しの確認）・`password_reset`（再設定）・`email_change`（メールアドレスの変更の確認。宛先は
 // auth_tokens.new_email_encrypted）と、前のアドレスへの知らせの `email_change_notice`（宛先は auth_tokens.old_email_encrypted、
-// リンクと新しいアドレスを載せない）。`registration_attempt_notice` は YGO-122 が足す。足すまでは MailKindNotImplementedError で
-// 失敗にし、送らず、列も変えない [assumed]。
+// リンクと新しいアドレスを載せない）と、使用中のメールアドレスでの登録の持ち主への知らせの `registration_attempt_notice`
+// （YGO-122、宛先は resident_id の credentials.email_encrypted、送るときの email_verified_at で文面を 2 つに分ける。ADR-0102 の D8）。
+// 決まった 5 種類のほかの kind は MailKindNotImplementedError で失敗にし、送らず、列も変えない [assumed]。
 // - 時刻はジョブの始めに時計から 1 回だけ読む（ADR-0112）。
 // - トランザクションは張らず、問い合わせを 1 本ずつ投げる [assumed]。送るあいだに行を握らない。途中で行が消えれば
 //   最後の UPDATE が 0 行になるだけ。
@@ -118,7 +119,36 @@ export function emailChangeNoticeMessage(input: { to: string; changedAt: Date })
   return { to: input.to, subject: EMAIL_CHANGE_NOTICE_SUBJECT, text };
 }
 
-type LinkKind = 'email_verification' | 'password_reset' | 'email_change';
+export const REGISTRATION_ATTEMPT_NOTICE_SUBJECT = '夕暮ヶ丘三丁目 このメールアドレスでの登録の要求';
+
+/**
+ * 使用中のメールアドレスでの登録の、持ち主への知らせの文面（async.md §4 J18 の本文、ADR-0102 の D8）。
+ * リンク・要求で選ばれた住所・要求の IP・住所・ニックネーム・年齢・誕生日は載せない。語は [assumed]。
+ * - verified（確認が済んだ住民）: パスワードの再設定の依頼の案内を足す。
+ * - 確認が済まない登録: 前の確認のメールで済ませられること・送り直しの依頼・24 時間で消えることを足し、再設定の案内は書かない。
+ */
+export function registrationAttemptNoticeMessage(input: { to: string; verified: boolean }): MailMessage {
+  const common = [
+    'このメールアドレスで、夕暮ヶ丘三丁目への登録の要求がありました。',
+    'このメールアドレスは、すでに登録に使われているため、新しい登録はしていません。',
+    '心当たりがなければ、何もしなくてかまいません。このメールは捨ててください。',
+  ];
+  const extra = input.verified
+    ? [
+        '',
+        'パスワードを忘れたときは、夕暮ヶ丘三丁目の画面から、パスワードの再設定を依頼できます。',
+      ]
+    : [
+        '',
+        'このメールアドレスの登録は、まだメールアドレスの確認が済んでいません。',
+        '前に届いた確認のメールのリンクを開くと、登録が済みます。',
+        '確認のメールが届いていなければ、夕暮ヶ丘三丁目の画面から、確認のメールの送り直しを依頼できます。',
+        '確認しないまま登録から 24 時間を過ぎると、その登録は消えます。',
+      ];
+  return { to: input.to, subject: REGISTRATION_ATTEMPT_NOTICE_SUBJECT, text: [...common, ...extra].join('\n') };
+}
+
+type LinkKind ='email_verification' | 'password_reset' | 'email_change';
 
 const MESSAGE_OF: Readonly<Record<LinkKind, typeof verificationMessage>> = Object.freeze({
   email_verification: verificationMessage,
@@ -215,9 +245,37 @@ async function sendEmailChangeNotice(id: string, deps: JobDeps): Promise<void> {
   await deps.db.query('UPDATE auth_tokens SET old_email_encrypted = NULL, old_email_key_version = NULL WHERE id = $1', [id]);
 }
 
+type AttemptRow = {
+  email_encrypted: Buffer;
+  email_key_version: number;
+  email_verified_at: Date | null;
+};
+
+/**
+ * `registration_attempt_notice`（ADR-0102 の D8）: resident_id で residents と credentials を引き、退去を受け付けた住民
+ * （residents.deleted_at あり）か credentials の行がなければ、送らずに成功で終わる（手順 1）。送るときの
+ * email_verified_at で文面を分ける。書く列はなく、送ったら終わる（手順 4）。アダプタが投げればそのまま投げ、再試行になる。
+ */
+async function sendRegistrationAttemptNotice(residentId: string, deps: JobDeps): Promise<void> {
+  const r = await deps.db.query<AttemptRow>(
+    `SELECT c.email_encrypted, c.email_key_version, c.email_verified_at
+     FROM credentials c JOIN residents r ON r.id = c.resident_id
+     WHERE c.resident_id = $1 AND r.deleted_at IS NULL`,
+    [residentId],
+  );
+  const row = r.rows[0];
+  if (row === undefined) return;
+  const to = decryptEmail(row.email_encrypted, row.email_key_version, residentId, deps.keys.email);
+  await deps.mail.send(registrationAttemptNoticeMessage({ to, verified: row.email_verified_at !== null }));
+}
+
 export const mailSend: JobHandler<JobPayloads['mail.send']> = async (payload, deps) => {
   const kind = payload.kind;
   if (!('auth_token_id' in payload)) {
+    if (kind === 'registration_attempt_notice' && 'resident_id' in payload) {
+      await sendRegistrationAttemptNotice(payload.resident_id, deps);
+      return;
+    }
     throw new MailKindNotImplementedError(kind);
   }
   if (kind === 'email_change_notice') {
