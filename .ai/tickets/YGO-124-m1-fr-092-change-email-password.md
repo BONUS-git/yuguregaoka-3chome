@@ -40,4 +40,4 @@ M: M1
 - 確認のときの競合: 要求のあとに新しいアドレスがほかの住民に使われていれば（一意制約に負けたときも）巻き戻して 400 `token_invalid`。
 - 暗号化の AAD: `new_email_encrypted` は `<resident_id>:email_change`、`old_email_encrypted` は `<id>:email_change_notice`。
 - 変更の確認は今のセッションを消さない。パスワードの変更は今のパスワードを求めず、今のセッションのほかの行を消す。
-- `src/jobs/handlers/mail-send.ts` は YGO-122（open）も触る。`registration_attempt_notice` は YGO-122 が足すまで `MailKindNotImplementedError` のまま（TC-077 の「送らない kind」の例はこれに変えた）。後にマージする側が両方の kind を残す。
+- `src/jobs/handlers/mail-send.ts` は YGO-122 も触る。`registration_attempt_notice` の文面は YGO-122 が入れ（TC-083）、TC-077 の「送らない kind」は決まった 5 種類のほかの `kind` をハンドラに直接渡す形で確かめる。

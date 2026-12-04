@@ -5,8 +5,9 @@ import { FAKE_KEY_PREFIX } from '../src/adapters/keys/index.js';
 import type { MockMailAdapter } from '../src/adapters/mail/index.js';
 import { ADDRESS_POOL } from '../src/domain/addresses/pool.js';
 import { tokenHash } from '../src/domain/auth/tokens.js';
-import { createEnqueue, type Enqueue } from '../src/jobs/enqueue.js';
+import { createEnqueue, type Enqueue, type MailSendPayload } from '../src/jobs/enqueue.js';
 import { M1_HANDLERS } from '../src/jobs/handlers/index.js';
+import { MailKindNotImplementedError, mailSend } from '../src/jobs/handlers/mail-send.js';
 import { buildWorker, type Worker } from '../src/worker.js';
 import {
   TEST_START,
@@ -238,16 +239,19 @@ describe('TC-077 J18 確認のメール（email_verification）', () => {
     }
   });
 
-  test('TC-077 M1 で送らない kind の J18 は MailKindNotImplementedError で失敗し、送らず mail_token_* も変えない', async () => {
+  test('TC-077 決まった 5 種類のほかの kind は MailKindNotImplementedError で失敗し、送らず mail_token_* も変えない', async () => {
     const r = await register(ADDRESS_POOL[9010]!);
-    await t.db.query('DELETE FROM pgboss.job');
-    // registration_attempt_notice の文面は YGO-122 が足す。
-    const id = await enqueue(t.db, {
-      name: 'mail.send',
-      data: { kind: 'registration_attempt_notice', resident_id: r.residentId },
-    });
-    expect(await worker.runOnce('mail.send')).toEqual({ id, name: 'mail.send', ok: false });
-    expect((await jobRow(id!)).output).toEqual({ error: 'MailKindNotImplementedError' });
+    // 積む口は決まった 5 種類のほかの kind を断る（TC-071）ので、ハンドラを直接呼ぶ。
+    const meta = { id: randomUUID(), name: 'mail.send', retryCount: 0, retryLimit: 5 };
+    const unknownWithToken = { kind: 'example_unknown_kind', auth_token_id: r.token.id } as unknown as MailSendPayload;
+    const unknownWithResident = { kind: 'example_unknown_kind', resident_id: r.residentId } as unknown as MailSendPayload;
+    for (const payload of [unknownWithToken, unknownWithResident]) {
+      const err = await mailSend(payload, worker.deps, meta).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect(err).toBeInstanceOf(MailKindNotImplementedError);
+    }
     expect(mail.sent).toHaveLength(0);
     expect((await tokenRow(r.residentId)).mail_token_encrypted).not.toBeNull();
   });

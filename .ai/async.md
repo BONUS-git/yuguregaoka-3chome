@@ -818,7 +818,7 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 3. 宛先と、リンクのメールならトークンを復号し、本文を組み、メールのアダプタで送る。
 4. 送れたら、送った値の 2 列（`mail_token_*` か `old_email_*`）を NULL にする（トークンと前のアドレスの暗号文を DB に残さない）。`registration_attempt_notice` は書く列がなく、送ったら終わる。
 
-**M1 の実装**（YGO-096・YGO-120・YGO-124）: ハンドラは `src/jobs/handlers/mail-send.ts`。M1 で送る `kind` は `email_verification`（登録と送り直し）・`password_reset`（再設定の依頼。心当たりがなければ捨ててよく、パスワードは変わらないことを書く `[assumed]`）・`email_change`（メールアドレスの変更の要求。新しいアドレスへ、開くまで前のアドレスのままであること・心当たりがなければ捨ててよいことを書く `[assumed]`）・`email_change_notice`（変更の確認のあと前のアドレスへ）。`registration_attempt_notice` の文面は YGO-122 が足し、それを積むことは YGO-141 が足す（YGO-141 は YGO-122 を待つ）。足すまでは `MailKindNotImplementedError` で失敗にし、送らず列も変えない `[assumed]`。手順 1〜4 はトランザクションを張らずに 1 本ずつ問い合わせ、送るあいだに行を握らない `[assumed]`。再試行が尽きたときの `mail_failed` は YGO-123 が足す。
+**M1 の実装**（YGO-096・YGO-120・YGO-124・YGO-122）: ハンドラは `src/jobs/handlers/mail-send.ts`。M1 で送る `kind` は `email_verification`（登録と送り直し）・`password_reset`（再設定の依頼。心当たりがなければ捨ててよく、パスワードは変わらないことを書く `[assumed]`）・`email_change`（メールアドレスの変更の要求。新しいアドレスへ、開くまで前のアドレスのままであること・心当たりがなければ捨ててよいことを書く `[assumed]`）・`email_change_notice`（変更の確認のあと前のアドレスへ）・`registration_attempt_notice`（使用中のメールアドレスでの登録の持ち主へ。上の「本文」の 2 つの文面で、語は `[assumed]`）。`registration_attempt_notice` を登録の経路で積むことは YGO-141 が足す（YGO-141 は YGO-122 を待つ）。決まった 5 種類のほかの `kind` は `MailKindNotImplementedError` で失敗にし、送らず列も変えない `[assumed]`（積む口が先に断るので、ふつうは届かない）。手順 1〜4 はトランザクションを張らずに 1 本ずつ問い合わせ、送るあいだに行を握らない `[assumed]`。再試行が尽きたときの `mail_failed` は YGO-123 が足す。
 
 **冪等性**:
 - 同じ種類・同じ行の J18 は `singletonKey` で同時に 2 つ走らない。送ったあと 4 の前に落ちると、再試行でまれに 2 通届く。J12・J15 と同じく許容する `[assumed]`。リンクの 2 通は同じトークンなので、使えるのはどちらか 1 回だけ（ADR-0102 の D6）。
