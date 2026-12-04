@@ -360,3 +360,4 @@
 - `.ai/tickets/YGO-146-r-089-ygo-122-notice-text-and-retro.md`
 - `.ai/tickets/YGO-147-m1-ticket-dependency-cycles.md`
 - `.ai/tickets/YGO-148-g-100-check-ticket-dependency-sections.md`
+- `.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`
