@@ -115,7 +115,7 @@
    - `mktemp -d /tmp/ygo-pg.XXXXXX` で一時ディレクトリを作る（Unix ソケットのパスが長すぎないよう短い場所 `[assumed]`）。`initdb -U postgres -A trust -E UTF8 --no-locale` でデータを置く。
    - `postgresql.conf` に `listen_addresses=''`（TCP で待ち受けない）・`unix_socket_directories='<一時ディレクトリ>'`・`port=5432` を足し、`pg_ctl -w -t 60 start` で起こす。起きなければログを出して失敗する。ネットワークを使わない。`initdb` と `pg_ctl start` は `LC_ALL=C` で動かす（地域の設定が無効なまま起こすと macOS では postmaster が起動の途中で止まる `[assumed]`）。
    - 片付けの `trap` を EXIT・INT・TERM・HUP に掛け、成功・失敗・中断のどれでも PostgreSQL を止めて一時ディレクトリを消す。止められない・消せないときは失敗する（§4.4）。
-   - `initdb`・`pg_ctl`・`psql` が見つからない・主版が違うときは、1 の段で理由を出して**失敗する**（飛ばさない）。DB を使うテストは受け入れ条件（`roadmap.md` A-01〜A-19）なので、飛ばすと通ったように見えてしまう。
+   - `initdb`・`pg_ctl`・`psql` が見つからない・主版が違うときは、1 の段で理由を出して**失敗する**（飛ばさない）。DB を使うテストは受け入れ条件（`roadmap.md` A-01〜A-20）なので、飛ばすと通ったように見えてしまう。
    - そのため、PostgreSQL のサーバーの道具は、`check.sh` を動かす機械（手元・CI・秘書のジョブの環境）にあらかじめ入っていることを前提にする。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定、2026-11-21）。
      秘書は「マスターが用意するもの」の表を読み、DB のテストを足す前に道具があることを確かめる（`roadmap.md` §4 の M0 の依存）。
      `prepare.sh` は npm の依存だけを入れ（IaC のあとは `tofu init` も）、OS の道具は入れない [assumed]。
