@@ -144,6 +144,39 @@ $(roadmap_m1_rows)
 EOF
 fi
 
+# M1 の open のチケットに roadmap.md §4 の表の行があること（YGO-156、G-101、TC-098）。
+# .ai/tickets/YGO-NNN-*.md のうち 2 行目が「状態: open」で 3 行目が「M: M1」のチケットの ID が、
+# §4 の「M1 の土台のチケット」と「M1 の FR のチケット」の表のどちらかの行の最初の列になければ失敗にする。
+# 2 行目が「状態: open」でないチケット・3 行目が「M: M1」でないチケットは読まない。チケットの名前には依らない（R-076）。
+# 飛ばすことになる組み合わせ（M1 の open のチケットがあるのに roadmap.md・表の見出しがない・表に行がない）も失敗にする。
+m1_open=""
+for p in .ai/tickets/YGO-[0-9][0-9][0-9]-*.md; do
+    [ -e "$p" ] || continue
+    [ "$(sed -n '2p' "$p")" = '状態: open' ] || continue
+    [ "$(sed -n '3p' "$p")" = 'M: M1' ] || continue
+    m1_open="$m1_open $(basename "$p" | cut -c1-7)"
+done
+if [ -n "$m1_open" ]; then
+    if [ ! -e .ai/roadmap.md ] || ! grep -qxF '### M1 の土台のチケット' .ai/roadmap.md \
+        || ! grep -qxF '### M1 の FR のチケット' .ai/roadmap.md; then
+        echo "M1 の open のチケット（$(echo $m1_open)）があるのに、.ai/roadmap.md §4 に「M1 の土台のチケット」と「M1 の FR のチケット」の表がない（YGO-156、G-101）" >&2
+        exit 1
+    fi
+    m1_ids=$(roadmap_m1_rows | cut -f1)
+    [ -n "$m1_ids" ] || {
+        echo "M1 の open のチケット（$(echo $m1_open)）があるのに、.ai/roadmap.md §4 の M1 の表にチケットの行がない（YGO-156、G-101）" >&2
+        exit 1
+    }
+    m1_missing=""
+    for id in $m1_open; do
+        printf '%s\n' "$m1_ids" | grep -qxF -- "$id" || m1_missing="$m1_missing $id"
+    done
+    [ -z "$m1_missing" ] || {
+        echo "M1 の open のチケット（$(echo $m1_missing)）に .ai/roadmap.md §4 の M1 の表の行がない（行を置き、前に要るチケットの列を依存の節と同じにする。YGO-156、G-101）" >&2
+        exit 1
+    }
+fi
+
 # テスト（test/ の下の *.test.ts と、C1 の部品のテストの *.test.tsx。YGO-131）・コード（src/）・
 # 道具（prepare.sh・vitest.config.ts・package.json）があるか。
 has_tests=0

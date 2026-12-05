@@ -14,7 +14,7 @@
 - どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備（`test/setup.ts`）で、外への接続を失敗させる。
 - メールは ADR-0033 のモックのアダプタで確かめる（外の SMTP には送らない）。
 - 偽の値は `.ai/environment.md` §4.2 のとおり: メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、存在しない住所は `夕暮ヶ丘三丁目 99-1`、鍵は `EXAMPLE_KEY_DO_NOT_USE`（鍵輪の変数だけは `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をカンマで並べる。例 `EXAMPLE_KEY_DO_NOT_USE:email:1`、§3.3）、漏れを探す目印の文字列は `EXAMPLE_MARKER_DO_NOT_USE` `[assumed]`。
-- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083、TC-076 は YGO-131、TC-077 は YGO-096、TC-087 は YGO-143、TC-088・TC-089 は YGO-126、TC-090 は YGO-140）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
+- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083、TC-076 は YGO-131、TC-077 は YGO-096、TC-087 は YGO-143、TC-088・TC-089 は YGO-126、TC-090 は YGO-140、TC-098 は YGO-156）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
 
 ## 種類
 
@@ -122,6 +122,7 @@
 | TC-089 | NFR-063 | シェル | `scripts/check.sh` は、`test/` の `test_TC_NNN_<題>` の `<題>`（`.test.ts`・`.test.tsx`・`.sh` を除いた名前）が同じファイルが 2 つ以上あるとき（TC の番号を変えたときに古い写しが残った形、`.test.ts` と `.test.tsx` の組を含む）に、そのパスを出して 0 以外で終わる。題が違えば、この段で止まらない（R-083、YGO-126） |
 | TC-090 | NFR-016 | 単体 | 相手のプロセスの秘密と本番の時計のずらしで起動を断る（`src/config.ts`）: `loadWebConfig` は worker の列の秘密（`LLM_API_KEY`・`VAPID_PRIVATE_KEY`・`NEWS_SOURCE_CREDENTIALS`・`MAIL_SERVICE_CREDENTIALS`）、`loadWorkerConfig` は web の列の秘密（`SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING`）が空でなく設定されていれば `ConfigError` で断る。`APP_ENV` が `staging`・`production` で `CLOCK_OFFSET` があれば web・worker とも断る。複数あれば 1 つのエラーにまとめて出す。エラーには変数の名前を出し、値は出さない。空文字は設定なしと同じで断らない（`.ai/environment.md` §8.1・`.ai/security.md` §6.1・`.ai/roadmap.md` A-07 の (2)(3)）（YGO-140・YGO-144） |
 | TC-097 | FR-092 | API | 使用中のメールアドレスでの登録の応答（`POST /api/v1/registrations`、api.md §5・§7 F-02、security.md §3.1・§3.5、ADR-0102 の D8・ADR-0080 の D4・ADR-0088、YGO-122）: 確認が済んだ住民・確認が済まず登録から 24 時間の中の登録・使われていないメールアドレスで、状態（201）・本文のバイト・`date` のほかのヘッダが同じで、`Set-Cookie` がない。大文字の形の使用中のメールアドレスでも同じ。使用中なら `rate_limit_buckets` のほかのどの表の行も増えず、選んだ住所に行ができず、別のメールアドレスでその住所に登録できる。400 と 409 はメールアドレスの確かめより先で、使用中かどうかで応答が変わらない。使用中のメールアドレスの要求も同じ IP の 1 時間 3 回・1 日 10 回（上限を超えた要求も数える）に数えられ、超えた 429 `rate_limited` の本文は使用中かどうかで同じで `Retry-After` がなく、行を作らない。1 時間の窓・1 日の窓が変われば 201 に戻る（J18 を積むことは TC-027） |
+| TC-098 | NFR-063 | シェル | `scripts/check.sh` は、`.ai/tickets/` のチケットのうち 2 行目が `状態: open` で 3 行目が `M: M1` のものの ID が、`.ai/roadmap.md` §4 の「M1 の土台のチケット」と「M1 の FR のチケット」の表のどちらの行の最初の列にもないとき、その ID を出して 0 以外で終わる。2 行目が `状態: done` のチケット・3 行目が M1 でないチケットは読まない。M1 の open のチケットがあるのに `roadmap.md`・表の見出し・表の行がないとき、行が M1 の表の外にだけあるときも 0 以外で終わる。M1 の open のチケットにどれも行があれば、この段で止まらない（G-101、YGO-156） |
 
 ## M1 の外の TC
 

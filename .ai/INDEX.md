@@ -49,7 +49,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-090・TC-097。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-090・TC-097・TC-098。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
@@ -368,3 +368,4 @@
 - `.ai/tickets/YGO-153-r-092-wal-01-into-adr.md`
 - `.ai/tickets/YGO-154-r-093-ygo-149-kind-and-acceptance.md`
 - `.ai/tickets/YGO-155-m1-ygo-149-family-dependency-cycle.md`
+- `.ai/tickets/YGO-156-g-101-check-m1-open-tickets-have-rows.md`
