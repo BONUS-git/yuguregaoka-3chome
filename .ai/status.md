@@ -4,8 +4,8 @@
 
 - 段階: 実装
 - 今の M: M1
-- 点検 2 件
-- チケット 130/143
+- 点検 3 件
+- チケット 132/143
 - TC 82/87
 - FR の TC 22/22
 - gaps のチケットなし 1
@@ -20,7 +20,8 @@
 - [x] M1 の FR にすべてテスト項目（`.ai/tests/test-plan.md` の TC）がある
 - [ ] M1 の TC のテストがすべて通っている（skip と結果のないものは通っていない）
 - [?] CI（GitHub Actions）が緑（マージの時点では未確定。コンソールで見る）
-- [ ] M1 に向かう gaps の行にすべてチケットがある
+- [ ] M1 に向かう gaps の行（`[外待ち]` の行を除く）にすべてチケットがある
+- [x] M1 に向かう `[外待ち]` の gaps の行がない（外の作業が済んだら、印を外してチケットを切るか、行を閉じる）
 - [x] 地図（`.ai/INDEX.md`）に切れも漏れもない
 - [x] M1 の FR にかかわる図があり、その「確かめた M」が M1
 - [x] 準備書（`.ai/deploy/readiness.md`）の「確かめた M」が M1
@@ -154,15 +155,16 @@
 - YGO-147 M1 チケットの前に要る関係の循環を解く
 - YGO-151 R-090 今決める K-022〜024 が 2 回の仕分けで手付かず
 - YGO-152 R-091 MVP の範囲の変更を FR なしで M1 に入れた
+- YGO-153 R-092 マスターの採用 WAL-01 が正本の文書にない
 - YGO-155 M1 YGO-149〜154 の前に要る関係の循環を解く
 - YGO-156 G-101 M1 の open のチケットに §4 の表の行がないなら check.sh を失敗にする
 - YGO-161 YGO-149〜160 に残る前に要る関係の循環を解く
+- YGO-164 K-023 ADR-0009 を WebView のアプリ化の方針を含む ADR で置き換える（YGO-149 の子 C）
 
 ## 未実装（M1 のチケットで done でない）
 - YGO-101 G-079 秘書の check.yml の prepare.sh の段を確かめて記録する（open）
 - YGO-148 G-100 チケットの依存の節が表と違う・循環するなら check.sh を失敗にする（open）
 - YGO-149 MVP の範囲の変更: スマホの端末で使える形と、ネイティブ化を見据えたリファクタリングを MVP に含める（open）
-- YGO-153 R-092 マスターの採用 WAL-01 が正本の文書にない（open）
 - YGO-154 R-093 YGO-149 が子チケットと TC を先送りした親（open）
 - YGO-157 M1 TC-094・TC-095 トークンの認証（YGO-149 の子 E）（open）
 - YGO-158 M1 TC-093 API の呼び出しと業務のロジックを UI から分ける（YGO-149 の子 F）（open）
@@ -170,7 +172,6 @@
 - YGO-160 M1 TC-092 スマホの幅とタッチの操作（YGO-149 の子 H）（open）
 - YGO-162 M1 brief-map と roadmap に MVP の範囲の文を書く（YGO-149 の子 A）（open）
 - YGO-163 G-103 mvp.md に FR-128〜FR-131 を足し状態の行を確認の事実に合わせる（YGO-149 の子 B）（open）
-- YGO-164 K-023 ADR-0009 を WebView のアプリ化の方針を含む ADR で置き換える（YGO-149 の子 C）（open）
 - YGO-165 K-024 ADR-0090 をトークンの認証を含む ADR で置き換える（YGO-149 の子 D）（open）
 
 ## 暫定対応（`.ai/gaps.md` の暫定）
@@ -259,3 +260,5 @@
 - G-104（M2）R-095。`login.ts` と `mail-token-request.ts` が HMAC の (版, 値) の条件を `emailHmacPairsCondition` を使わずに手書きしている。今は鍵輪の版が空にならないので不具合はなく、振る舞いを変えない整理で M1 の TC にかからない。軽微な指摘は今の M に向けない決まり（G-075）により、認証の部品を次に触る M2 に向ける `[assumed]`。閉じる条件: 2 か所が `emailHmacPairsCondition` を使い、既存の TC がそのまま通る
 - G-105（M2）R-096。PATCH `/api/v1/me` の `onRequest` が `residentRateLimit(deps, 'default')` と同じ処理を無名の関数で書き、`residentRateLimit` が `sessions.ts` に置かれている。振る舞いを変えない整理で M1 の TC にかからないので、G-075 により M2 に向け、G-093 の (b) で Cookie だけの経路の共通の onRequest のフックを作るチケットが、同じ変更で `residentRateLimit` を共通の場所に移し、PATCH `/me` をそれにそろえる `[assumed]`。閉じる条件: PATCH `/me` が `residentRateLimit` を使い、部品が `sessions.ts` の外の共通の場所にある
 - G-106（M2）R-097。`emailToCount` が `sessions.ts` と `auth-requests.ts` に 2 つあり、IP ごとの制限の `onRequest` が `registrations.ts`・`sessions.ts`・`auth-requests.ts` でくり返されている。振る舞いを変えない整理で M1 の TC にかからないので、G-075 により M2 に向け、G-105 と同じチケットが 1 か所にまとめる（例: `ipRateLimit(deps, route, subjects)`）`[assumed]`。閉じる条件: 3 つの経路が同じ関数を使い、既存の流量の制限の TC がそのまま通る
+- G-107（M2）YGO-164（K-023）が ADR-0009 を ADR-0115 で置き換えた。`.ai/` の外の 2 つの注記（`scripts/check.sh` の 6 の段の「Vitest を動かす（ADR-0009、…）」と `src/app.ts` の「web のアプリを組み立てる（ADR-0009）」）が、置き換えた ADR の番号のまま残る。YGO-164 は `.ai/` の外を変えない指示の変更なので直さなかった。注記だけで振る舞いは変わらず M1 の TC にかからないので、G-075 により M1 に向けず、その 2 つのファイルを次に触る M2 の変更で ADR-0115 に直す `[assumed]`。閉じる条件: `.ai/` の外のコードと台本に `ADR-0009` が残らない
+- G-108（向かう M なし）ADR-0115 の D4 で SPA を WebView で包んでアプリにするが、WebView の中では Web Push（ADR-0076）を受けられないことがある。アプリでの配達の通知の手段（Capacitor の通知のプラグインと APNs、またはアプリでは通知を出さず Web Push のブラウザに任せる、など）は、今の M（M1）の外の設計の細部なので ADR にせず、ここに暫定を置く。暫定: MVP のあいだの配達の通知は Web Push（ADR-0076）のままで、アプリの通知は作らない `[assumed]`。YGO-150 を始める前に、MVP の後の段階を計画する変更で、通知の手段を YGO-150 の範囲と受け入れ確認に足すか、別のチケットに切る。閉じる条件: アプリでの配達の通知の手段が ADR で決まり、それを受け持つチケットがある
