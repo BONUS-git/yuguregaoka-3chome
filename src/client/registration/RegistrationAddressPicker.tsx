@@ -11,38 +11,23 @@
 // - 登録の画面の全体（RegistrationScreen.tsx、YGO-135）は、選択の状態を `selected`・`onSelect` で持ち、登録が 409 なら
 //   選択を外して `reloadKey` を 1 増やす。`reloadKey` が変わるたびに candidates と occupancy を 1 回ずつ取り直す（D7）。
 //   `selected`・`onSelect` を渡さないときは、この部品の中で選択の状態を持つ。
+// - API の呼び出し・応答の読み分け・状態（loading・ready）は UI から分けたモジュール（src/client/api/ の
+//   loadAddressPicker、FR-129）が決める。この部品は fetch を直接呼ばず、状態を置いて描くだけ。
 import { useEffect, useId, useState } from 'react';
+import { API_PATHS, clientApi } from '../api/index.js';
+import type { AddressPickerState } from '../api/index.js';
 import { TownMap } from '../map/TownMap.js';
 import type { MapMark } from '../map/TownMap.js';
-import { getJson, loadOccupancyMarks } from '../map/occupancy.js';
+import { occupancyMarks } from '../map/occupancy.js';
 
-/** 候補の経路（api.md §7 の F-01）。 */
-export const CANDIDATES_PATH = '/api/v1/addresses/candidates';
+/** 候補の経路（api.md §7 の F-01）。正本は src/client/api/paths.ts。 */
+export const CANDIDATES_PATH = API_PATHS.candidates;
 
 /** 決まった文 [assumed]（数を入れない）。 */
 export const PICKER_LOADING_TEXT = '住所の候補を読み込んでいます';
 export const CANDIDATES_ERROR_TEXT = '住所の候補を読み込めませんでした。地図の空き家の印から選べます';
 export const CANDIDATE_LIST_LEGEND = '住所の候補';
 export const SELECTED_ADDRESS_PREFIX = '選んだ住所: ';
-
-type PickerState =
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'ready'; readonly candidates: readonly string[] | null; readonly houses: readonly MapMark[] };
-
-/** candidates の応答から住所だけを読む（重複は 1 つにする）。全体の形が違えば null。 */
-export function readCandidates(body: unknown): string[] | null {
-  if (typeof body !== 'object' || body === null) return null;
-  const list = (body as { candidates?: unknown }).candidates;
-  if (!Array.isArray(list)) return null;
-  const out: string[] = [];
-  for (const c of list as unknown[]) {
-    if (typeof c !== 'object' || c === null) continue;
-    const address = (c as { address?: unknown }).address;
-    if (typeof address !== 'string' || address.length === 0 || out.includes(address)) continue;
-    out.push(address);
-  }
-  return out;
-}
 
 export interface RegistrationAddressPickerProps {
   /** 親が持つ選択（`onSelect` と組で渡す）。 */
@@ -53,7 +38,7 @@ export interface RegistrationAddressPickerProps {
 }
 
 export function RegistrationAddressPicker(props: RegistrationAddressPickerProps = {}) {
-  const [state, setState] = useState<PickerState>({ kind: 'loading' });
+  const [state, setState] = useState<AddressPickerState>({ kind: 'loading' });
   const [ownSelected, setOwnSelected] = useState<string | null>(null);
   const controlled = props.onSelect !== undefined;
   const selected = controlled ? (props.selected ?? null) : ownSelected;
@@ -65,14 +50,9 @@ export function RegistrationAddressPicker(props: RegistrationAddressPickerProps 
     setState({ kind: 'loading' });
     const controller = new AbortController();
     const { signal } = controller;
-    const candidates = getJson(CANDIDATES_PATH, signal).then(
-      (r) => (r.ok ? readCandidates(r.body) : null),
-      () => null,
-    );
-    const houses = loadOccupancyMarks(signal);
-    void Promise.all([candidates, houses]).then(([c, h]) => {
+    void clientApi.loadAddressPicker(signal).then((next) => {
       if (signal.aborted) return;
-      setState({ kind: 'ready', candidates: c, houses: h });
+      setState(next);
     });
     return () => controller.abort();
   }, [reloadKey]);
@@ -81,7 +61,7 @@ export function RegistrationAddressPicker(props: RegistrationAddressPickerProps 
 
   const candidates = state.candidates ?? [];
   const marks: MapMark[] = [
-    ...state.houses,
+    ...occupancyMarks(state.houses),
     ...candidates.map((address): MapMark => ({ address, kind: 'candidate' })),
   ];
   const selectedIsCandidate = selected !== null && candidates.includes(selected);
