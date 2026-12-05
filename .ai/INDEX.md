@@ -209,6 +209,7 @@
 - `.ai/reviews/0008-phase-evaluation-2026-12-01.md` — 段階の評価（2026-12-01、R-080〜R-082）
 - `.ai/reviews/0009-phase-evaluation-2026-12-02.md` — 段階の評価（2026-12-02、R-083〜R-086）
 - `.ai/reviews/0010-phase-evaluation-2026-12-04.md` — 段階の評価（2026-12-04、R-087〜R-089）
+- `.ai/reviews/0011-phase-evaluation-2026-12-05.md` — 段階の評価（2026-12-05、R-090〜R-094）
 
 ## チケット（`.ai/tickets/`）
 
@@ -362,3 +363,7 @@
 - `.ai/tickets/YGO-148-g-100-check-ticket-dependency-sections.md`
 - `.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`
 - `.ai/tickets/YGO-150-after-mvp-ios-webview-app.md`
+- `.ai/tickets/YGO-151-r-090-k-022-cut-ygo-149-children.md`
+- `.ai/tickets/YGO-152-r-091-ygo-149-scope-as-fr.md`
+- `.ai/tickets/YGO-153-r-092-wal-01-into-adr.md`
+- `.ai/tickets/YGO-154-r-093-ygo-149-kind-and-acceptance.md`
