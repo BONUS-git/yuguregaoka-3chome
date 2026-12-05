@@ -5,7 +5,7 @@
 - 段階: 実装
 - 今の M: M1
 - 点検 3 件
-- チケット 135/143
+- チケット 136/143
 - TC 83/87
 - FR の TC 22/22
 - gaps のチケットなし 1
@@ -161,6 +161,7 @@
 - YGO-156 G-101 M1 の open のチケットに §4 の表の行がないなら check.sh を失敗にする
 - YGO-158 M1 TC-093 API の呼び出しと業務のロジックを UI から分ける（YGO-149 の子 F）
 - YGO-161 YGO-149〜160 に残る前に要る関係の循環を解く
+- YGO-162 M1 brief-map と roadmap に MVP の範囲の文を書く（YGO-149 の子 A）
 - YGO-164 K-023 ADR-0009 を WebView のアプリ化の方針を含む ADR で置き換える（YGO-149 の子 C）
 - YGO-165 K-024 ADR-0090 をトークンの認証を含む ADR で置き換える（YGO-149 の子 D）
 
@@ -171,7 +172,6 @@
 - YGO-157 M1 TC-094・TC-095 トークンの認証（YGO-149 の子 E）（open）
 - YGO-159 M1 TC-096 api.md の契約の版とクライアント（YGO-149 の子 G）（open）
 - YGO-160 M1 TC-092 スマホの幅とタッチの操作（YGO-149 の子 H）（open）
-- YGO-162 M1 brief-map と roadmap に MVP の範囲の文を書く（YGO-149 の子 A）（open）
 - YGO-163 G-103 mvp.md に FR-128〜FR-131 を足し状態の行を確認の事実に合わせる（YGO-149 の子 B）（open）
 
 ## 暫定対応（`.ai/gaps.md` の暫定）
