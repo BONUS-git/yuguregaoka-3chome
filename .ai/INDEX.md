@@ -376,3 +376,4 @@
 - `.ai/tickets/YGO-158-ygo-149-f-client-module.md`
 - `.ai/tickets/YGO-159-ygo-149-g-api-contract-version.md`
 - `.ai/tickets/YGO-160-ygo-149-h-responsive-touch.md`
+- `.ai/tickets/YGO-161-m1-ygo-149-family-remaining-cycle.md`
