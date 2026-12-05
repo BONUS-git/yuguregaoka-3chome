@@ -2,14 +2,16 @@
 
 M1 で動くコンポーネントと、そのあいだの呼び出し。ID は `architecture.md` §2 の C1〜C13 と同じ。M1 で使わない C4 のジョブ・C5〜C13 の大半は描かない（全体の図は `architecture.md` §3）。
 
-- FR: FR-001, FR-002, FR-003, FR-007, FR-010, FR-091, FR-092, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127
-- ADR: 0010, 0033, 0061, 0062, 0070, 0080, 0082, 0083, 0084, 0087, 0088, 0093, 0100, 0116, 0117
+- FR: FR-001, FR-002, FR-003, FR-007, FR-010, FR-091, FR-092, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127, FR-129
+- ADR: 0010, 0033, 0061, 0062, 0070, 0080, 0082, 0083, 0084, 0087, 0088, 0093, 0100, 0113, 0115, 0116, 0117
 - 確かめた M: M1
 
 ```mermaid
 flowchart TB
     subgraph Browser["ブラウザ"]
-        C1["C1 Web クライアント（React SPA）<br/>登録の画面・ログイン・プロフィール<br/>地図: 共有の白黒の SVG（img）<br/>＋ 印の層（自分の家・候補・空き家）<br/>＋ 入居の層・配置の定義と関数"]
+        C1["C1 Web クライアントの画面の部品（React SPA）<br/>登録の画面・ログイン・プロフィール<br/>地図: 共有の白黒の SVG（img）<br/>＋ 印の層（自分の家・候補・空き家）<br/>＋ 入居の層・配置の定義と関数"]
+        C1api["C1 クライアントのモジュール（src/client/api/）<br/>React と DOM に依らない（FR-129）<br/>要求の組み立て・入力の検査・<br/>応答とエラーの読み分け・画面の状態の移り変わり"]
+        C1 -->|"関数を呼ぶ（fetch を直接呼ばない）"| C1api
     end
 
     subgraph Web["web プロセス"]
@@ -26,7 +28,7 @@ flowchart TB
 
     C7[("C7 PostgreSQL<br/>residents・credentials・sessions・staff_roles<br/>auth_tokens<br/>rate_limit_buckets・addresses・tenancies・jobs")]
 
-    C1 -->|"HTTPS / JSON<br/>GET addresses/candidates・occupancy<br/>POST registrations・sessions など"| C2
+    C1api -->|"HTTPS / JSON<br/>GET addresses/candidates・occupancy・me<br/>POST registrations・sessions など"| C2
     C2 --> C3w
     C2 --> C5r
     C2 --> C9
@@ -40,6 +42,7 @@ flowchart TB
 
 ## 読み方
 
+- C1 の中は、画面の部品（React）と、UI から独立したクライアントのモジュール（`src/client/api/`）に分かれる（FR-129、ADR-0113 の D1）。C2 を呼ぶのはモジュールだけで、画面の部品は `fetch` を直接呼ばない。モジュールは React と DOM に依らないので、MVP の後の WebView のアプリ（ADR-0115）からも同じモジュールを使える。TC-093 が確かめる。
 - 地図の画像・配置の定義は C1 の静的なファイルで、地図のための API は入居の一覧だけ。DB の地図の表と、座標を返す経路はない（ADR-0083 の D3）。
 - 地図の土台の SVG（`src/client/map/town-base.svg`）は、web が `/api/v1/` の外の `GET /map/town-base.svg` で配る（認証なし・流量の制限の外。api.md §7 F-19）。
 - C2 は登録の住所が候補かどうかを確かめない。プールにない住所は 400、C3 が割り当てられない住所は 409（ADR-0082 の D3）。

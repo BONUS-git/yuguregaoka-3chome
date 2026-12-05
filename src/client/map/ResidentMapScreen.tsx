@@ -11,17 +11,21 @@
 //   - occupancy が 200 でない（429 を含む）・形が違う・通信の失敗: 入居の層を出さず、土台と自分の家の印を出す。誤りの文は出さない。
 //   - 自分の住所が配置にない: 自分の家の印を付けず、土台の中心を窓の中心にする。誤りは出さない（ADR-0084 の D4）。
 // - 印は押しても何も起きない（ログインしたあとの選べない形、ADR-0083 の D1 (a)）。窓に住所や数のラベルを足さない（D9）。
+// - API の呼び出し・応答の読み分け・画面の状態（loading・error・ready）は UI から分けたモジュール（src/client/api/ の
+//   loadMapScreen、FR-129）が決める。この部品は fetch を直接呼ばず、状態を置いて描くだけ。
 import { useEffect, useState } from 'react';
+import { API_PATHS, clientApi } from '../api/index.js';
+import type { MapScreenState } from '../api/index.js';
 import { TownMap } from './TownMap.js';
 import type { MapMark } from './TownMap.js';
 import { MAP_HEIGHT, MAP_WIDTH, mapPositionOf } from './layout.js';
 import type { MapPosition } from './layout.js';
-import { OCCUPANCY_PATH, getJson, loadOccupancyMarks } from './occupancy.js';
+import { occupancyMarks } from './occupancy.js';
 
-/** この画面が M1 で呼ぶ API（許された集合の部分。ADR-0084 の D5）。occupancy の読み方は occupancy.ts。 */
+/** この画面が M1 で呼ぶ API（許された集合の部分。ADR-0084 の D5）。経路の正本は src/client/api/paths.ts。 */
 export const MAP_SCREEN_API = {
-  me: '/api/v1/me',
-  occupancy: OCCUPANCY_PATH,
+  me: API_PATHS.me,
+  occupancy: API_PATHS.occupancy,
 } as const;
 
 /** 窓の幅と高さ（土台の 2 倍）。 */
@@ -33,32 +37,15 @@ export const MAP_LOADING_TEXT = '地図を読み込んでいます';
 /** 自分の住所を読めなかったときの決まった文 [assumed]。 */
 export const MAP_ERROR_TEXT = '地図を出せませんでした。開き直してください';
 
-type ScreenState =
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'error' }
-  | { readonly kind: 'ready'; readonly home: string; readonly houses: readonly MapMark[] };
-
-/** me の応答から住所だけを読む。形が違えば null。 */
-function readHome(body: unknown): string | null {
-  if (typeof body !== 'object' || body === null) return null;
-  const address = (body as { address?: unknown }).address;
-  return typeof address === 'string' ? address : null;
-}
-
 export function ResidentMapScreen() {
-  const [state, setState] = useState<ScreenState>({ kind: 'loading' });
+  const [state, setState] = useState<MapScreenState>({ kind: 'loading' });
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const me = getJson(MAP_SCREEN_API.me, signal).then(
-      (r) => (r.ok ? readHome(r.body) : null),
-      () => null,
-    );
-    const occupancy = loadOccupancyMarks(signal);
-    void Promise.all([me, occupancy]).then(([home, houses]) => {
+    void clientApi.loadMapScreen(signal).then((next) => {
       if (signal.aborted) return;
-      setState(home === null ? { kind: 'error' } : { kind: 'ready', home, houses });
+      setState(next);
     });
     return () => controller.abort();
   }, []);
@@ -68,8 +55,8 @@ export function ResidentMapScreen() {
 
   const homePos = mapPositionOf(state.home);
   const center: MapPosition = homePos ?? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 };
-  const marks: MapMark[] =
-    homePos === null ? [...state.houses] : [...state.houses, { address: state.home, kind: 'home' }];
+  const houses = occupancyMarks(state.houses);
+  const marks: MapMark[] = homePos === null ? houses : [...houses, { address: state.home, kind: 'home' }];
 
   return (
     <div

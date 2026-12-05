@@ -8,12 +8,16 @@
 // - 409: 決まった文を出し、選択を外し、candidates と occupancy を 1 回ずつ取り直す（D7。前に使われた住所か、同時の登録で
 //   負けたかを分けない）。201: 確認のメールの文（使用中のメールアドレスでも同じ、ADR-0080 の D4）。400・429・ほか・通信の失敗:
 //   決まった文で、選択は残し、取り直さない。どの文にも数・住所・理由を入れず、応答の本文は読まない。
+// - 入力の検査・送る本文・要求・結果の読み分けと状態の移り変わりは UI から分けたモジュール（src/client/api/ の register・
+//   canSendRegistration・registrationTransitionOf、FR-129）が決める。この部品は fetch を直接呼ばない。
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
+import { API_PATHS, canSendRegistration, clientApi, registrationTransitionOf } from '../api/index.js';
+import type { RegistrationInput } from '../api/index.js';
 import { RegistrationAddressPicker } from './RegistrationAddressPicker.js';
 
-/** 登録の経路（api.md §7 F-02）。 */
-export const REGISTRATIONS_PATH = '/api/v1/registrations';
+/** 登録の経路（api.md §7 F-02）。正本は src/client/api/paths.ts。 */
+export const REGISTRATIONS_PATH = API_PATHS.registrations;
 
 /** 決まった文。 */
 export const REGISTRATION_CONFLICT_TEXT = 'この住所は選べませんでした。ほかの住所を選んでください';
@@ -25,12 +29,6 @@ export const REGISTRATION_ERROR_TEXT = '登録できませんでした。入力�
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
-
-/** 年齢の入力を 0〜999 の整数に読む。読めなければ null。 */
-export function readAge(value: string): number | null {
-  if (!/^[0-9]{1,3}$/.test(value)) return null;
-  return Number(value);
-}
 
 type Outcome = 'idle' | 'sending' | 'accepted' | 'conflict' | 'error';
 
@@ -48,42 +46,17 @@ export function RegistrationScreen() {
   const noticeId = `${id}-birthday-notice`;
   const immutableId = `${id}-immutable-notice`;
 
-  const ageValue = readAge(age);
-  const canSend =
-    outcome !== 'sending' &&
-    selected !== null &&
-    email.length > 0 &&
-    password.length > 0 &&
-    ageValue !== null &&
-    month !== '' &&
-    day !== '' &&
-    confirmed;
+  const input: RegistrationInput = { address: selected, email, password, age, month, day, confirmed };
+  const canSend = canSendRegistration(input, outcome === 'sending');
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!canSend || selected === null || ageValue === null) return;
+    if (!canSend) return;
     setOutcome('sending');
-    let status: number | null;
-    try {
-      const res = await fetch(REGISTRATIONS_PATH, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ address: selected, email, password, age: ageValue, birthday: `${month}-${day}` }),
-      });
-      status = res.status;
-    } catch {
-      status = null;
-    }
-    if (status === 201) {
-      setOutcome('accepted');
-    } else if (status === 409) {
-      setSelected(null);
-      setReloadKey((k) => k + 1);
-      setOutcome('conflict');
-    } else {
-      setOutcome('error');
-    }
+    const t = registrationTransitionOf(await clientApi.register(input));
+    if (t.clearSelection) setSelected(null);
+    if (t.reload) setReloadKey((k) => k + 1);
+    setOutcome(t.outcome);
   }
 
   if (outcome === 'accepted') {
