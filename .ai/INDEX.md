@@ -367,3 +367,4 @@
 - `.ai/tickets/YGO-152-r-091-ygo-149-scope-as-fr.md`
 - `.ai/tickets/YGO-153-r-092-wal-01-into-adr.md`
 - `.ai/tickets/YGO-154-r-093-ygo-149-kind-and-acceptance.md`
+- `.ai/tickets/YGO-155-m1-ygo-149-family-dependency-cycle.md`
