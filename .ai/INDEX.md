@@ -15,6 +15,7 @@
 | 架空の街の地図（画像・印・入居の層） | `.ai/diagrams/m1-components.md`・`.ai/diagrams/m1-usecases.md` | `.ai/architecture.md` §2 の C1、`.ai/api.md` §7 F-19、ADR-0061・0083・0084 |
 | 住所の列挙と探り（入居の一覧・プロフィールの 404・流量の制限） | `.ai/diagrams/m1-components.md` | `.ai/security.md` §3.5 の規則の表・§7 の T-05、`.ai/api.md` §7 F-01・F-19、`.ai/roadmap.md` A-12、ADR-0084 の D16・ADR-0088 |
 | 年齢と誕生日 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-registration-sequence.md` | `.ai/db.md` §2 の `residents`、`.ai/api.md` §7 F-02、ADR-0093 |
+| UI から独立したクライアントのモジュール（API の呼び出し・入力の検査・応答の読み分け・画面の状態の移り変わり、`src/client/api/`） | `.ai/diagrams/m1-components.md` | `.ai/requirements.md` の FR-129、`.ai/architecture.md` §2 の C1、`.ai/tests/test-plan.md` の TC-093、ADR-0113・ADR-0115、`.ai/tickets/YGO-158-ygo-149-f-client-module.md` |
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b)（FR-128〜FR-131 は roadmap だけにあり、(b) には YGO-149 の子 B の YGO-163 が足す） |
 | スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行、`.ai/tests/test-plan.md` の TC-092〜TC-096、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |

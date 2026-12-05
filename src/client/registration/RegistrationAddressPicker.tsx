@@ -14,10 +14,11 @@
 import { useEffect, useId, useState } from 'react';
 import { TownMap } from '../map/TownMap.js';
 import type { MapMark } from '../map/TownMap.js';
-import { getJson, loadOccupancyMarks } from '../map/occupancy.js';
+import { loadOccupancyMarks } from '../map/occupancy.js';
+import { API_PATHS, clientApi } from '../api/index.js';
 
-/** 候補の経路（api.md §7 の F-01）。 */
-export const CANDIDATES_PATH = '/api/v1/addresses/candidates';
+/** 候補の経路（api.md §7 の F-01）。呼び出しと読み方は src/client/api/（FR-129）。 */
+export const CANDIDATES_PATH = API_PATHS.candidates;
 
 /** 決まった文 [assumed]（数を入れない）。 */
 export const PICKER_LOADING_TEXT = '住所の候補を読み込んでいます';
@@ -28,21 +29,6 @@ export const SELECTED_ADDRESS_PREFIX = '選んだ住所: ';
 type PickerState =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ready'; readonly candidates: readonly string[] | null; readonly houses: readonly MapMark[] };
-
-/** candidates の応答から住所だけを読む（重複は 1 つにする）。全体の形が違えば null。 */
-export function readCandidates(body: unknown): string[] | null {
-  if (typeof body !== 'object' || body === null) return null;
-  const list = (body as { candidates?: unknown }).candidates;
-  if (!Array.isArray(list)) return null;
-  const out: string[] = [];
-  for (const c of list as unknown[]) {
-    if (typeof c !== 'object' || c === null) continue;
-    const address = (c as { address?: unknown }).address;
-    if (typeof address !== 'string' || address.length === 0 || out.includes(address)) continue;
-    out.push(address);
-  }
-  return out;
-}
 
 export interface RegistrationAddressPickerProps {
   /** 親が持つ選択（`onSelect` と組で渡す）。 */
@@ -65,8 +51,8 @@ export function RegistrationAddressPicker(props: RegistrationAddressPickerProps 
     setState({ kind: 'loading' });
     const controller = new AbortController();
     const { signal } = controller;
-    const candidates = getJson(CANDIDATES_PATH, signal).then(
-      (r) => (r.ok ? readCandidates(r.body) : null),
+    const candidates = clientApi.getCandidates({ signal }).then(
+      (r) => (r.kind === 'ok' ? r.value : null),
       () => null,
     );
     const houses = loadOccupancyMarks(signal);

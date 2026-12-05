@@ -16,12 +16,14 @@ import { TownMap } from './TownMap.js';
 import type { MapMark } from './TownMap.js';
 import { MAP_HEIGHT, MAP_WIDTH, mapPositionOf } from './layout.js';
 import type { MapPosition } from './layout.js';
-import { OCCUPANCY_PATH, getJson, loadOccupancyMarks } from './occupancy.js';
+import { API_PATHS, clientApi, loadMapScreen, MAP_SCREEN_INITIAL } from '../api/index.js';
+import type { MapScreenState } from '../api/index.js';
+import { loadOccupancyMarks } from './occupancy.js';
 
-/** この画面が M1 で呼ぶ API（許された集合の部分。ADR-0084 の D5）。occupancy の読み方は occupancy.ts。 */
+/** この画面が M1 で呼ぶ API（許された集合の部分。ADR-0084 の D5）。呼び出し・読み方・状態の移り変わりは src/client/api/（FR-129）。 */
 export const MAP_SCREEN_API = {
-  me: '/api/v1/me',
-  occupancy: OCCUPANCY_PATH,
+  me: API_PATHS.me,
+  occupancy: API_PATHS.occupancy,
 } as const;
 
 /** 窓の幅と高さ（土台の 2 倍）。 */
@@ -33,32 +35,15 @@ export const MAP_LOADING_TEXT = '地図を読み込んでいます';
 /** 自分の住所を読めなかったときの決まった文 [assumed]。 */
 export const MAP_ERROR_TEXT = '地図を出せませんでした。開き直してください';
 
-type ScreenState =
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'error' }
-  | { readonly kind: 'ready'; readonly home: string; readonly houses: readonly MapMark[] };
-
-/** me の応答から住所だけを読む。形が違えば null。 */
-function readHome(body: unknown): string | null {
-  if (typeof body !== 'object' || body === null) return null;
-  const address = (body as { address?: unknown }).address;
-  return typeof address === 'string' ? address : null;
-}
-
 export function ResidentMapScreen() {
-  const [state, setState] = useState<ScreenState>({ kind: 'loading' });
+  const [state, setState] = useState<MapScreenState<MapMark>>(MAP_SCREEN_INITIAL);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const me = getJson(MAP_SCREEN_API.me, signal).then(
-      (r) => (r.ok ? readHome(r.body) : null),
-      () => null,
-    );
-    const occupancy = loadOccupancyMarks(signal);
-    void Promise.all([me, occupancy]).then(([home, houses]) => {
+    void loadMapScreen(clientApi.getMe, loadOccupancyMarks, signal).then((next) => {
       if (signal.aborted) return;
-      setState(home === null ? { kind: 'error' } : { kind: 'ready', home, houses });
+      setState(next);
     });
     return () => controller.abort();
   }, []);

@@ -1,42 +1,20 @@
-// 入居の一覧（occupancy）の呼び方と読み方（FR-115、ADR-0084 の D5・D10、api.md §7 F-19）。
+// 入居の一覧（occupancy）から地図の印を作る（FR-115、ADR-0084 の D5・D10、api.md §7 F-19）。
+// 呼び出しと応答の読み方はクライアントのモジュール（src/client/api/、FR-129、YGO-158）にあり、ここは印への写しだけを持つ。
 // 入居のあとの地図の画面（ResidentMapScreen.tsx、YGO-133）と登録の画面（RegistrationAddressPicker.tsx、YGO-134）が
 // 同じ読み方を使う。どちらも開いたときに 1 回だけ呼び、429 や失敗でも取り直さない（security.md §3.5、ADR-0084 の D18）。
+import { clientApi } from '../api/index.js';
+import type { OccupancyHouse } from '../api/index.js';
 import type { MapMark } from './TownMap.js';
 
-/** 入居の一覧の経路。 */
-export const OCCUPANCY_PATH = '/api/v1/addresses/occupancy';
-
-/** GET で JSON を 1 回読む。200 でなければ ok: false（本文は読まない）。通信の失敗は reject のまま返す。 */
-export async function getJson(path: string, signal: AbortSignal): Promise<{ ok: boolean; body: unknown }> {
-  const res = await fetch(path, {
-    method: 'GET',
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-    signal,
-  });
-  if (res.status !== 200) return { ok: false, body: undefined };
-  return { ok: true, body: (await res.json()) as unknown };
-}
-
-/** occupancy の応答から入居の層の印を読む。形の合う要素だけを使い、全体の形が違えば空。余分な項目は読まない。 */
-export function readOccupancyMarks(body: unknown): MapMark[] {
-  if (typeof body !== 'object' || body === null) return [];
-  const houses = (body as { houses?: unknown }).houses;
-  if (!Array.isArray(houses)) return [];
-  const marks: MapMark[] = [];
-  for (const h of houses as unknown[]) {
-    if (typeof h !== 'object' || h === null) continue;
-    const { address, occupied } = h as { address?: unknown; occupied?: unknown };
-    if (typeof address !== 'string' || typeof occupied !== 'boolean') continue;
-    marks.push({ address, kind: occupied ? 'occupied' : 'vacant' });
-  }
-  return marks;
+/** 入居の一覧の家を入居の層の印にする。 */
+export function occupancyMarks(houses: readonly OccupancyHouse[]): MapMark[] {
+  return houses.map((h): MapMark => ({ address: h.address, kind: h.occupied ? 'occupied' : 'vacant' }));
 }
 
 /** occupancy を 1 回呼んで入居の層の印を返す。200 でない（429 を含む）・形が違う・通信の失敗は空（例外を外に出さない）。 */
 export function loadOccupancyMarks(signal: AbortSignal): Promise<MapMark[]> {
-  return getJson(OCCUPANCY_PATH, signal).then(
-    (r) => (r.ok ? readOccupancyMarks(r.body) : []),
+  return clientApi.getOccupancy({ signal }).then(
+    (r) => (r.kind === 'ok' ? occupancyMarks(r.value) : []),
     () => [] as MapMark[],
   );
 }

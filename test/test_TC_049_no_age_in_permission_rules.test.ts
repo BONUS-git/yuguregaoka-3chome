@@ -6,7 +6,9 @@ import { RATE_LIMIT_ROUTES, RATE_LIMIT_RULES } from '../src/rate-limit/rules.js'
 // TC-049（FR-113、単体）: 権限の規則の定義に年齢の条件がない（ADR-0057 の D1・D2、security.md §3.5・§4.2、YGO-114）。
 // - 流量の制限の規則と経路の対応（rate-limit/rules.ts）に、年齢と誕生日の項目・キーがない。
 // - src を注意書きを除いて走査し、年齢と誕生日の識別子が出るのは、登録の経路・登録の処理・年齢の計算・本人のプロフィールの
-//   4 つのファイルだけ。認証（http/session-auth.ts・domain/auth/）と流量の制限（rate-limit/）のコードには出ない。
+//   4 つのファイルと、クライアントのモジュールの登録の入力の検査（client/api/registrations.ts、FR-129・YGO-158。
+//   登録の画面の入力を送る本文にするだけで、権限の規則ではない）だけ。認証（http/session-auth.ts・domain/auth/）と
+//   流量の制限（rate-limit/）のコードには出ない。
 // DB・ネットワークは使わない。
 
 const AGE_IDENT =
@@ -17,6 +19,7 @@ const ALLOWED = [
   'src/domain/registrations/register.ts',
   'src/domain/residents/age.ts',
   'src/domain/residents/me.ts',
+  'src/client/api/registrations.ts',
 ];
 
 function sourceFiles(dir: string): string[] {
@@ -44,7 +47,7 @@ describe('TC-049 権限の規則に年齢の条件がない', () => {
     }
   });
 
-  test('TC-049 年齢と誕生日の識別子は 4 つのファイルにだけあり、認証と流量の制限のコードにはない', () => {
+  test('TC-049 年齢と誕生日の識別子は決まった 5 つのファイルにだけあり、認証と流量の制限のコードにはない', () => {
     const files = sourceFiles('src');
     expect(files).toContain('src/http/session-auth.ts');
     expect(files).toContain('src/rate-limit/rules.ts');

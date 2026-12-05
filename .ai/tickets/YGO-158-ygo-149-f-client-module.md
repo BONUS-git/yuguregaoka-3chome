@@ -1,5 +1,5 @@
 # YGO-158 M1 TC-093 API の呼び出しと業務のロジックを UI から分ける（YGO-149 の子 F）
-状態: open
+状態: done
 M: M1
 種類: 実装
 
@@ -18,7 +18,7 @@ YGO-149（WAL-01）の子 F。FR-129（API の呼び出しと業務のロジッ�
 
 ## 範囲
 - 対象: FR-129 の TC-093（部品）。
-- モジュールは `src/client/` の下で画面の部品と別のディレクトリに置く `[assumed]`。M1 の画面の使う経路（候補・入居の一覧・登録・`GET /me`）を呼ぶ関数と入力の検査・応答とエラーの読み分けを持ち、`fetch` を差し替えてテストできる。
+- モジュールは `src/client/` の下で画面の部品と別のディレクトリに置く `[assumed]`。M1 の画面の使う経路（候補・入居の一覧・登録・`GET /me`）を呼ぶ関数と入力の検査・応答とエラーの読み分け・画面の状態の移り変わり（登録の結果から次の状態を決めること、地図の画面の loading/error/ready）を持ち、`fetch` を差し替えてテストできる。
 - モジュールのファイルは `react`・`react-dom` を import せず、`document`・`window` を参照しない。画面の部品は `fetch` を直接呼ばない。
 - 図（`.ai/diagrams/m1-components.md`）に分けたモジュールを同じ変更で載せる（ADR-0113 の結果）。
 
@@ -30,6 +30,6 @@ YGO-149（WAL-01）の子 F。FR-129（API の呼び出しと業務のロジッ�
 ## 受け入れ確認
 1. このチケットの 1〜4 行目が `# YGO-158 M1 TC-093 API の呼び出しと業務のロジックを UI から分ける（YGO-149 の子 F）`・`状態: done`・`M: M1`・`種類: 実装`。
 2. 前に要るチケット（子 C・YGO-062・YGO-078）の 2 行目が `状態: done`。依存の節の前に要るチケットの行と `.ai/roadmap.md` §4 のこの行の前に要るチケットの列が同じで、`YGO-151` でなく子 C の ID がある。
-3. TC-093 のテストで、`fetch` を差し替えて要求のメソッド・パス・本文と応答の読み分け（成功・400 `validation_failed`・409・429 `rate_limited`）を確かめ、モジュールのファイルが `react`・`react-dom` を import せず `document`・`window` を参照しないこと、画面の部品のファイルが `fetch` を直接呼ばないことを確かめる。
+3. TC-093 のテストで、`fetch` を差し替えて要求のメソッド・パス・本文と応答の読み分け（成功・400 `validation_failed`・409・429 `rate_limited`）と、画面の状態の移り変わり（登録の結果から次の状態と選択の外しと取り直し、地図の画面の loading/error/ready）を確かめ、モジュールのファイルが `react`・`react-dom` を import せず `document`・`window` を参照しないこと、画面の部品のファイルが `fetch` を直接呼ばないことを確かめる。
 4. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わり、`test-results/junit.xml` で名前に `TC-093` を含む `testcase` が passed で、`skipped` がない。
 5. テストの値はどれも偽の値。
