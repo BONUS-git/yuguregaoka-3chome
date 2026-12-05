@@ -129,3 +129,5 @@
 - [0110 — 住所のプールを番と号の範囲で静的に定める](0110-address-pool-static-ban-gou-range.md)
 - [0111 — パスワードは node:crypto の Argon2id で持つ](0111-argon2id-via-node-crypto.md)
 - [0112 — DB で時刻を比べるときは時計の値を引数で渡す](0112-db-time-comparison-uses-clock-parameter.md)
+- [0113 — スマホ対応と分離・トークン・API の版を M1 に入れる](0113-mobile-web-and-native-ready-refactor-in-m1.md)
+- [0114 — スマホの幅とタッチの操作の決まり](0114-phone-width-and-touch-rules.md)
