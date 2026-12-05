@@ -18,15 +18,15 @@
 | 年齢と誕生日 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-registration-sequence.md` | `.ai/db.md` §2 の `residents`、`.ai/api.md` §7 F-02、ADR-0093 |
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b)（FR-128〜FR-131 は roadmap だけにあり、(b) には YGO-149 の子 B の YGO-163 が足す） |
-| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行、`.ai/tests/test-plan.md` の TC-092〜TC-096、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）・ADR-0116（Cookie とトークンのセッション。トークンの発行・`Authorization: Bearer`・CSRF の条件・流量の制限）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |
+| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行・MVP の範囲の文・受け入れ条件の A-20（ジョブが確かめる）と A-21（マスターが確かめる）・§7 のネイティブアプリの行、`.ai/brief-map.md` の WAL-01 の段落、`.ai/tests/test-plan.md` の TC-092〜TC-096 と「手動の確かめ」の MC-001〜MC-003、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）・ADR-0116（Cookie とトークンのセッション。トークンの発行・`Authorization: Bearer`・CSRF の条件・流量の制限）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
 | M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125・YGO-131〜YGO-136 の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
 | 要回答で止まる M・FR があるか | — | `.ai/roadmap.md` §8、ADR-0099 の D6、`.ai/open-questions.md` §2（一覧） |
-| M1 の受け入れ条件 | — | `.ai/roadmap.md` §4 の受け入れ条件（A-01〜A-18） |
+| M1 の受け入れ条件 | — | `.ai/roadmap.md` §4 の受け入れ条件（A-01〜A-21。A-21 はマスターが実機で確かめる） |
 | 取り下げたチケット（状態: done のまま。M1 の達成の確認で別に見る） | — | `.ai/roadmap.md` §4 の「取り下げたチケット」、`.ai/gaps.md` G-085、ADR-0109 |
 | M1 の FR ごとのテスト項目（TC）と `scripts/check.sh` の振る舞いのテスト（NFR-063） | — | `.ai/tests/test-plan.md`（TC-066・TC-067・TC-087・TC-088・TC-089 のシェルのテストは `test/sh/`、結果は `test-results/sh/`）、`.ai/roadmap.md` §4 の受け入れ条件、`.ai/async.md` §7 のテスト、`.ai/environment.md` §4 |
-| 要求の原文と区分 | — | `.ai/brief.md`、`.ai/brief-map.md`、`.ai/requirements.md` §3・§4 |
+| 要求の原文と区分 | — | `.ai/brief.md`、`.ai/brief-map.md`（表と、`brief.md` の見出しにまだない WAL-01 の段落）、`.ai/requirements.md` §3・§4 |
 | ジョブ・定時の処理 | — | `.ai/async.md` §2・§3（配達回の状態と J0、ADR-0094）・§4（審査キューの一意と持ち越し、ADR-0095）・§4（M1 で使うのは J14 の確認が済まない登録と数えの行と期限切れのトークンの削除と、J18 の確認と再設定のメール、ADR-0087・0117） |
 | 確認と再設定のメールを web から worker に渡す（J18） | `.ai/diagrams/m1-registration-sequence.md`・`.ai/diagrams/m1-components.md` | `.ai/async.md` §2 の J18 の行・§4 J18・§5・§6、`.ai/db.md` §2 の `auth_tokens`（送る前のトークンと前のアドレスの列）、`.ai/api.md` §2.4・§7 F-02、`.ai/environment.md` §8.1、ADR-0033・0087・0116 の D7・0117 の D7 |
 | 使用中のメールアドレスで登録したときの応答と知らせ | `.ai/diagrams/m1-registration-sequence.md`（使用中のメールアドレスの分岐） | `.ai/api.md` §7 F-02 の `POST /api/v1/registrations`・認証の経路、`.ai/async.md` §4 J18（`registration_attempt_notice`）、`.ai/security.md` §3.1、ADR-0080 の D4・0087 の D5・0117 の D8 |

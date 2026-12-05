@@ -1,5 +1,5 @@
 # YGO-162 M1 brief-map と roadmap に MVP の範囲の文を書く（YGO-149 の子 A）
-状態: open
+状態: done
 M: M1
 種類: 決定
 
