@@ -106,7 +106,7 @@
 - [0087 — 確認が済まない登録が住所を押さえるのは 24 時間](0087-unverified-registration-holds-address-24h.md)
 - [0088 — 流量の制限の既定の値と対象の経路](0088-rate-limit-defaults-and-target-routes.md)
 - [0089 — セッション・役割・流量の表と TOTP の秘密の置き場](0089-auth-tables-sessions-roles-rate-limits-totp.md)
-- [0090 — セッションと再認証の API、確かめる順と流量](0090-server-side-sessions-reauth-rate-limit-order.md)
+- [0090 — セッションと再認証の API、確かめる順と流量](0090-server-side-sessions-reauth-rate-limit-order.md)（ADR-0116 で置き換え）
 - [0091 — 退去と保持期間で住民・認証の行を消すか外す](0091-erase-and-retention-cover-auth-tables.md)
 - [0092 — 配達回は見回りで進め、持ち越せない回は failed にする](0092-delivery-runs-tick-and-failed-runs.md)（ADR-0094 で置き換え）
 - [0093 — 年齢と誕生日は必須で変えられず、配達済みの手紙で見せる](0093-age-birthday-immutable-shown-for-done-runs.md)
@@ -118,7 +118,7 @@
 - [0099 — 段階は 3 つ、MVP は M0〜M6、要回答で止めない](0099-stages-m0-m6-gates-no-blocking-oqs.md)
 - [0100 — モジュラーモノリスと 2 プロセス、ルール表は共有](0100-modular-monolith-process-placement.md)
 - [0101 — 認証の表と、送る前のトークンと前のアドレス](0101-auth-tables-and-pending-mail-values.md)
-- [0102 — 認証の表とメールの受け渡し、使用中のメールの登録](0102-auth-tables-mail-and-registered-email.md)
+- [0102 — 認証の表とメールの受け渡し、使用中のメールの登録](0102-auth-tables-mail-and-registered-email.md)（ADR-0117 で置き換え）
 - [0103 — 最初のロックファイルは依存を足す変更で作る](0103-first-lockfile-in-dependency-change.md)（ADR-0106 で置き換え）
 - [0104 — CI は prepare.sh のあとに check.sh を動かす](0104-ci-runs-prepare-then-check.md)（ADR-0105 で置き換え）
 - [0105 — CI の定義の確かめは YGO-070 が受け持つ](0105-ci-definition-check-in-ygo-070.md)（ADR-0109 で置き換え）
@@ -132,3 +132,5 @@
 - [0113 — スマホ対応と分離・トークン・API の版を M1 に入れる](0113-mobile-web-and-native-ready-refactor-in-m1.md)
 - [0114 — スマホの幅とタッチの操作の決まり](0114-phone-width-and-touch-rules.md)
 - [0115 — TypeScript・Fastify・React と WebView 化](0115-typescript-fastify-react-webview-app.md)
+- [0116 — Cookie とトークンのセッション・再認証・流量](0116-sessions-cookie-and-bearer-token-auth.md)
+- [0117 — 認証の表（Cookie とトークンのセッション）とメール](0117-auth-tables-cookie-and-token-sessions.md)

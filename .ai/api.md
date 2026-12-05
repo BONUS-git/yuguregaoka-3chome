@@ -4,7 +4,7 @@
 - 日付: 2026-11-19
 - 根拠: brief・requirements・features・architecture・db
 - チケット: YGO-005
-- 関連 ADR: 0001〜0012・0014・0015・0041・0069・0070・0071・0072・0076・0078・0080・0085・0087・0088・0090
+- 関連 ADR: 0001〜0012・0014・0015・0041・0069・0070・0071・0072・0076・0078・0080・0085・0087・0088・0116
 
 ---
 
@@ -28,7 +28,7 @@
    - 手紙のほかの書き込みも、書いたときに API がルール表の `reject` の段に当て、当たれば保存せずに 422 `content_rejected` を返す（LLM は使わない。OQ-087 → 決定、ADR-0070）。
 
 4. **外から見える識別子は住所文字列のみ**（ADR-0082、db.md §3）[inferred]
-   - 内部の UUID や `registered_tenancy_id` はレスポンスに含めない。例外は、本人のセッションの一覧（`GET /api/v1/sessions`）の `id`（`sessions.id`。取り消しの `DELETE /api/v1/sessions/{id}` で指すため、ADR-0090 の D3）だけ。
+   - 内部の UUID や `registered_tenancy_id` はレスポンスに含めない。例外は、本人のセッションの一覧（`GET /api/v1/sessions`）の `id`（`sessions.id`。取り消しの `DELETE /api/v1/sessions/{id}` で指すため、ADR-0116 の D3）だけ。
 
 5. **API の経路で LLM を呼ばない**（NFR-011）[explicit]
    - 認可やポリシーの判断に LLM を使わない。
@@ -97,14 +97,14 @@ db.md §4 の状態遷移に合わせる。
 検索語（`GET /api/v1/address-book?q=`・段階 2 の `GET /api/v1/newspapers?q=`）は絵文字だけを確かめ（400）、`reject` の段には当てない。
 
 **F-02 確認と再設定のメール**（登録・確認のメールの送り直し・パスワードの再設定の依頼・メールアドレスの変更の要求と確認、async.md §4 J18）
-1. API: 要求を処理するのと同じトランザクションで、送るときだけ（§7 F-02 の各行の条件）トークンを作り、`auth_tokens` の行（`token_hash` は鍵付きのハッシュ、ADR-0102 の D6）と、暗号化したトークンの列 `mail_token_*`（ADR-0102 の D7）を書き、J18 `mail.send` を `{kind, auth_token_id}` で積む（トークンとメールアドレスはペイロードに入れない、security.md T-03）
-   登録のメールアドレスが使用中なら、行を作らず（住所を押さえず）、J18 を `kind = registration_attempt_notice`・`{kind, resident_id}` で積む（ADR-0102 の D8）
+1. API: 要求を処理するのと同じトランザクションで、送るときだけ（§7 F-02 の各行の条件）トークンを作り、`auth_tokens` の行（`token_hash` は鍵付きのハッシュ、ADR-0117 の D6）と、暗号化したトークンの列 `mail_token_*`（ADR-0117 の D7）を書き、J18 `mail.send` を `{kind, auth_token_id}` で積む（トークンとメールアドレスはペイロードに入れない、security.md T-03）
+   登録のメールアドレスが使用中なら、行を作らず（住所を押さえず）、J18 を `kind = registration_attempt_notice`・`{kind, resident_id}` で積む（ADR-0117 の D8）
 2. API: 送るか送らないか・メールアドレスが使用中かによらず、同じ状態コードと本文を返す（201・202、ADR-0080 の D4）
 3. worker: J18 がトークンとメールアドレスを復号してリンクのメールを送り（M1 はモックのメール、ADR-0033）、`mail_token_*` を NULL にする。期限（確認は登録から 24 時間、ADR-0087）を過ぎていれば送らない
-4. メールアドレスの変更の確認（`POST /api/v1/email-verifications` に `email_change` のトークン）: API は `used_at` と `credentials` の新しいアドレスを書くのと同じトランザクションで、前のアドレスを暗号化して `old_email_*` に書き、J18（`kind = email_change_notice`）を積む。worker は前のアドレスに変わったことを知らせ、`old_email_*` を NULL にする（ADR-0090 の D7）
+4. メールアドレスの変更の確認（`POST /api/v1/email-verifications` に `email_change` のトークン）: API は `used_at` と `credentials` の新しいアドレスを書くのと同じトランザクションで、前のアドレスを暗号化して `old_email_*` に書き、J18（`kind = email_change_notice`）を積む。worker は前のアドレスに変わったことを知らせ、`old_email_*` を NULL にする（ADR-0116 の D7）
 
 **退去（DELETE /me）**
-1. API: 再認証を確かめ（直近 10 分以内でなければ 401 `reauthentication_required` で何も変えない、ADR-0090 の D5）、1 つのトランザクションで、`residents.deleted_at` を設定し、その住民の有効なセッションをすべて無効にし（`sessions.invalidated_at`）、その通知の購読を消し、`account.erase` ジョブを積む（ADR-0091 の D7）。セッションと認証情報の行はここでは消さない
+1. API: 再認証を確かめ（直近 10 分以内でなければ 401 `reauthentication_required` で何も変えない、ADR-0116 の D5）、1 つのトランザクションで、`residents.deleted_at` を設定し、その住民の有効なセッションをすべて無効にし（`sessions.invalidated_at`）、その通知の購読を消し、`account.erase` ジョブを積む（ADR-0091 の D7）。セッションと認証情報の行はここでは消さない
 2. API: `202` を返す
 3. worker: `account.erase` ジョブを受け取り、最初の手順で通知の購読の残り・セッションの行すべて・認証情報（`credentials`）の行をこの順に消して `erasure_log` に記録し（ADR-0091 の D8）、そのあと ADR-0091 の表に従い消去・組み直しを行う
 
@@ -134,14 +134,15 @@ db.md §4 の状態遷移に合わせる。
 ## §4 認証と権限の確認の位置
 
 - 認証は Fastify の onRequest のフック（本文を読む前）で行い、流量の制限（security.md §3.5）はそのすぐあとに数える。方式はメールアドレス＋パスワード（ADR-0080、OQ-028 は決定）。
-  セッションはサーバー側に持ち、複数の端末で同時に持てる（ADR-0090、OQ-036 は決定）。詳細は security.md §3。
-- 認証なしで呼べるのは次の 9 つだけ（NFR-014）: 住所の候補、入居の一覧（`GET /api/v1/addresses/occupancy`。登録の前にもいつでも見せるため。住所と `occupied` だけを返し、セッションの有無で応答を変えない、ADR-0084 の D10・D15）、登録、ログイン、興味の一覧（登録の画面で選ぶため。一覧だけを返し、住民の情報と件数は返さない、ADR-0039）、メールの確認の完了（`POST /api/v1/email-verifications`）、確認のメールの送り直し（`POST /api/v1/email-verification-requests`）、パスワードの再設定の依頼（`POST /api/v1/password-reset-requests`）、再設定の完了（`POST /api/v1/password-resets`）。
+  セッションはサーバー側に持ち、複数の端末で同時に持てる（ADR-0116、OQ-036 は決定）。詳細は security.md §3。
+- 認証の要る経路は、`__Host-session` Cookie か、要求のヘッダ `Authorization: Bearer <トークン>`（ブラウザの外の WebView のアプリから、FR-130）のどちらかで認証する。どちらも同じ `sessions` の行に結び付き、期限・取り消し・再認証・流量の制限は同じ（ADR-0116 の D1・D10・D11）。次の要求は、本文を読む前にどれも 401 `unauthenticated` で断り、何も変えず流量の制限に数えない（ADR-0116 の D9）: トークンの形が違う・知らない・期限切れ・取り消し済み、`Authorization` と `__Host-session` Cookie が両方ある、トークンでの要求で `Origin` が要求の `Host` と同じ起点でない（`Origin: null` を含む）。トークンだけで `Origin` がないか同じ起点の要求は、状態を変える要求でも通し、独自ヘッダを求めない。
+- 認証なしで呼べるのは次の 10 だけ（NFR-014）: 住所の候補、入居の一覧（`GET /api/v1/addresses/occupancy`。登録の前にもいつでも見せるため。住所と `occupied` だけを返し、セッションの有無で応答を変えない、ADR-0084 の D10・D15）、登録、ログイン、トークンの発行（`POST /api/v1/session-tokens`、ADR-0116 の D8）、興味の一覧（登録の画面で選ぶため。一覧だけを返し、住民の情報と件数は返さない、ADR-0039）、メールの確認の完了（`POST /api/v1/email-verifications`）、確認のメールの送り直し（`POST /api/v1/email-verification-requests`）、パスワードの再設定の依頼（`POST /api/v1/password-reset-requests`）、再設定の完了（`POST /api/v1/password-resets`）。
   認証の経路は、どれもアカウントがあるか・確認が済んでいるかを状態コードと応答の本文で明かさない（ADR-0080 の D4〜D7、§7 F-02）。
-- 再認証が要る 6 つの操作（§7 F-02 の再認証）は、直近 10 分以内に再認証していなければ 401 `reauthentication_required` を返し、何も変えない（ADR-0090 の D5）。
+- 再認証が要る 6 つの操作（§7 F-02 の再認証）は、直近 10 分以内に再認証していなければ 401 `reauthentication_required` を返し、何も変えない（ADR-0116 の D5）。
 - 本人のものかの確認は C3 で行う。本人のものでないときや存在しないときは `404` を返し、存在するかどうかを明かさない [inferred]。
   例外は手紙の通報（`POST /api/v1/reports` の `mailbox_item_id`）で、本人の行でないときや存在しないときも、受け付けたときと同じ `202` を返して何も保存しない（§7 F-08、ADR-0078 の D10）。
 - `/api/v1/admin/*` はロールで確認する。ロールは住民とモデレーターの 2 つで、admin 経路はモデレーターだけが呼べる（ADR-0020、security.md §4、OQ-031 は決定）。`403` を返すのは admin 経路のときだけ。
-  admin 経路は、二要素認証を済ませたセッションだけが呼べ、済ませていなければ `403`（ADR-0090 の D6）。ただし手紙を返す経路と確認待ちの手紙への操作（`GET /api/v1/admin/reports/{id}/letter`・`GET /api/v1/admin/held-letters/{id}`・`POST /api/v1/admin/held-letters/{id}/actions`）は、§7 F-08 の条件のとおり `404`。
+  admin 経路は、二要素認証を済ませたセッションだけが呼べ、済ませていなければ `403`（ADR-0116 の D6）。ただし手紙を返す経路と確認待ちの手紙への操作（`GET /api/v1/admin/reports/{id}/letter`・`GET /api/v1/admin/held-letters/{id}`・`POST /api/v1/admin/held-letters/{id}/actions`）は、§7 F-08 の条件のとおり `404`。
 - ブロックの判断は API ではしない。送った人にブロックを気づかれないよう、送信は受け付け、配達のときに `suppressed` にする（db.md §3）。
   投函のときの知り合いの判定（ADR-0065 の D2・D5・D7）と、住所録の `acquainted` でもブロックを見ない（ブロックで 422 や `acquainted` が変わると、ブロックが分かるため。security.md T-06）。
   - architecture.md C2 の入力の検証にあるのは、ブロックの登録の受け付けで、手紙を送るときにはブロックを見ない。
@@ -157,12 +158,12 @@ db.md §4 の状態遷移に合わせる。
 | 状態コード | code |
 |---|---|
 | 400 | `validation_failed`、`body_too_long`、`token_invalid`（メールの確認・パスワードの再設定のトークンが違う・切れた・使った。どれかは区別しない、ADR-0080 の D6・D7） |
-| 401 | `unauthenticated`（ログインの失敗も、メールアドレスがない・パスワードが違う・確認が済んでいない・二要素認証のコードが違う、のどれも同じ、ADR-0080 の D5。認証の要る経路で、セッションがない・切れた・取り消した・退去を受け付けた住民のときも、ログインの失敗とは別の 1 つの本文で同じ code `[assumed]`）、`second_factor_required`（二要素認証を有効にしたモデレーターが、正しいパスワードを `totp_code` なしで送った。セッションは作らない、ADR-0090 の D6）、`reauthentication_required`（再認証が要る操作で、直近 10 分以内に再認証していない。何も変えていない、ADR-0090 の D5）、`reauthentication_failed`（再認証のパスワードが違う。セッションは残す、ADR-0090 の D5） |
-| 403 | `forbidden`（admin 経路のみ。モデレーターでない・二要素認証を済ませていないセッション、ADR-0090 の D6） |
+| 401 | `unauthenticated`（ログインの失敗も、メールアドレスがない・パスワードが違う・確認が済んでいない・二要素認証のコードが違う、のどれも同じ、ADR-0080 の D5。認証の要る経路で、セッションがない・切れた・取り消した・退去を受け付けた住民のときも、ログインの失敗とは別の 1 つの本文で同じ code `[assumed]`）、`second_factor_required`（二要素認証を有効にしたモデレーターが、正しいパスワードを `totp_code` なしで送った。セッションは作らない、ADR-0116 の D6）、`reauthentication_required`（再認証が要る操作で、直近 10 分以内に再認証していない。何も変えていない、ADR-0116 の D5）、`reauthentication_failed`（再認証のパスワードが違う。セッションは残す、ADR-0116 の D5） |
+| 403 | `forbidden`（admin 経路のみ。モデレーターでない・二要素認証を済ませていないセッション、ADR-0116 の D6） |
 | 404 | `not_found` |
 | 409 | `conflict`（登録で選んだ住所を割り当てられない。行のある住所と、同じ住所を同時に選んだ登録の負けた側を分けない、ADR-0082 の D3。ほかに二要素認証を有効にしたあとの作り直しなど） |
 | 422 | `letter_needs_review`（手紙がルール表の手紙の項目の `review` の段だけに当たった。何も保存していない。当たった規則・理由は返さない、ADR-0069 の D4）、`letter_rejected`（手紙が `reject` の段に当たった。`request_review` があっても確認に回さない。何も保存していない。規則の ID・種類・段・本文の位置は返さない、ADR-0069 の D11）、`content_rejected`（手紙のほかの書き込み（掲示板の投稿・ニックネームと自己紹介・住所録のメモ・通報の理由。段階 3 の商店街の発信・マッチングの自由記述）が `reject` の段に当たった。何も保存せず、何も変えていない。規則の ID・種類・段・入力の位置は返さない、ADR-0070 の D3）、`not_acquainted`（手紙の宛先が送る人の知り合いでない。何も保存していない。住所がない・空き家・どちらも足していない・片方だけ足している・投稿から足したエントリの投稿がオープンの掲載中でなくなった、のどれも同じ決まった文面、ADR-0065 の D5・D7） |
-| 429 | `daily_limit_reached`（手紙・投稿・住所録の追加の JST の暦日ごとの上限）、`add_suspended`（相互にならない住所録の追加の停止。追加と住所を変える `PATCH` だけ。割合・件数・残り・解除の時刻は返さない、ADR-0066 の D2）、`rate_limited`（流量の制限。対象の経路・数える主体・値は security.md §3.5 の規則の表（ADR-0088）: 登録の要求・ログイン試行・再認証の試行・パスワード再設定の依頼と完了・確認メールの送り直しと確認の完了・メールアドレスの変更（ADR-0090 の D7）・入居の一覧と候補（IP ごと、ADR-0084 の D18）・通報・ブロック・プロフィール・住所録の検索と、表にないすべての経路の既定（300 回／5 分）。手紙の `letter_needs_review` と `letter_rejected` とほかの書き込みの `content_rejected` を合わせた流量の制限（値は OQ-065）も同じ code。ADR-0030・ADR-0069 の D7・ADR-0070 の D4）。どれも残りの数・解除までの時間・`Retry-After` は返さない |
+| 429 | `daily_limit_reached`（手紙・投稿・住所録の追加の JST の暦日ごとの上限）、`add_suspended`（相互にならない住所録の追加の停止。追加と住所を変える `PATCH` だけ。割合・件数・残り・解除の時刻は返さない、ADR-0066 の D2）、`rate_limited`（流量の制限。対象の経路・数える主体・値は security.md §3.5 の規則の表（ADR-0088）: 登録の要求・ログイン試行とトークンの発行（合わせて数える、ADR-0116 の D11）・再認証の試行・パスワード再設定の依頼と完了・確認メールの送り直しと確認の完了・メールアドレスの変更（ADR-0116 の D7）・入居の一覧と候補（IP ごと、ADR-0084 の D18）・通報・ブロック・プロフィール・住所録の検索と、表にないすべての経路の既定（300 回／5 分）。手紙の `letter_needs_review` と `letter_rejected` とほかの書き込みの `content_rejected` を合わせた流量の制限（値は OQ-065）も同じ code。ADR-0030・ADR-0069 の D7・ADR-0070 の D4）。どれも残りの数・解除までの時間・`Retry-After` は返さない |
 | 500 | `internal` |
 | 503 | `unavailable` |
 
@@ -208,38 +209,39 @@ db.md §4 の状態遷移に合わせる。
 
 | メソッド | パス | 要約 | 状態コード | FR / ADR |
 |---|---|---|---|---|
-| `POST` | `/api/v1/registrations` | 住所の選択と認証情報の登録。`password` は 12 文字以上・1,024 文字以下（コードポイントで数える）で、漏えいの辞書の語（NFKC にそろえて小文字にした形で比べる）でないこと。ない・文字列でない・短い・長い・辞書にある、はどれも同じ 400（`validation_failed`）で理由を分けない（security.md §3.2、FR-092）。住所は提示した候補かどうかを確かめない。住所のプールの静的な定義にない・解釈できない住所は 400（`validation_failed`）。その段階で割り当てられない住所（MVP では `addresses` に行のある住所）と、同じ住所を同時に選んで一意制約で負けた登録は、どちらも同じ 409（`conflict`）で何も作らない。割り当ての前に、要求の住所か要求のメールアドレスに当たる、確認が済まないまま 24 時間を過ぎた登録を同じトランザクションで消す（ADR-0087 の D5）。流量の制限を超えると 429（`rate_limited`、security.md §3.5）（ADR-0082 の D3）。開放式で、招待トークン・紹介者は受け取らない（ADR-0030）。任意で `interests`（興味の一覧の `key` を 5 つまで）を受け取り、`source = 'registration'` で保存する。一覧にない値・上限を超えた数は 400（`validation_failed`）（ADR-0039）。`age`（整数、0〜999）を必須で受け取る。ない・整数でない・範囲の外は 400（`validation_failed`）（ADR-0093 の D1）。`birthday`（文字列 `MM-DD`、月・日とも 2 桁。例: `04-01`）を必須で受け取る。ない・文字列でない・形が違う（`4-1`・`""` など）・暦にない月日（`13-01`・`02-30` など）は 400（`validation_failed`）。`02-29` は受け付ける。確かめない（架空でよい）（ADR-0093 の D5）。年齢で登録を断らない（`age` の範囲の外の 400 のほかに年齢の条件はない）。年齢確認・本人確認の書類・保護者の同意・年を含む生年月日の項目は受け取らない（ADR-0027 の D1・D2、ADR-0041 の D2・D4）。新しい登録の 201 では、同じトランザクションで確認のトークンを作り、確認のメールのジョブ J18 `mail.send`（`kind = email_verification`）を積む（async.md §4 J18）。400・409・429 では積まない。**使用中のメールアドレス**（要求のメールアドレスの `email_hmac` が、確認が済んだ住民か、確認が済まず登録から 24 時間を過ぎていない登録に当たる）でも、新しい登録と同じ 201 と同じ本文を返し、メールアドレスが使われているかを応答から分からないようにする（ADR-0080 の D4）。このときは住所の割り当てを戻し（その要求で押さえた住所を残さない。どの行も作らない）、J18 `mail.send`（`kind = registration_attempt_notice`、`{kind, resident_id}`）だけを積んで、そのアドレスにだけ「すでに登録に使われている」知らせを送る。同じメールアドレスの同時の登録に `credentials.email_hmac` の UNIQUE で負けたときも、巻き戻してから別のトランザクションで知らせを積み、同じ 201。確かめる順番は 429 → 400 → パスワードのハッシュ（どちらでも計算する）→ 期限切れの登録の削除 → 住所（409）→ メールアドレス。429 は本文を読む前に確かめ、JSON として読めない本文・JSON でない `Content-Type` の要求も数える（超えていれば 429、超えていなければ 400）（ADR-0090 の D5・ADR-0088 の D3）。201 の本文はどちらも `{"status": "accepted"}` `[assumed]` で、住所・ID・`Set-Cookie` を返さない。期限切れの確認が済まない登録は先に消すので当たらない（ADR-0087 の D5）（ADR-0102 の D8） | 201, 400, 409, 429 | FR-001, FR-010, FR-091, FR-092, FR-094, FR-109, FR-113, FR-127, ADR-0082, ADR-0027, ADR-0030, ADR-0039, ADR-0041, ADR-0093, ADR-0087, ADR-0088, ADR-0080, ADR-0102 |
-| `POST` | `/api/v1/email-verifications` | メールの確認を済ませる（確認のメールのトークンを受け取る）。メールアドレスの変更の確認にも使う。認証なし。本文は `{"token": "<リンクのトークン>"}` `[assumed]`。`token` が文字列でなければ 400（`validation_failed`）。トークンが違う・切れた・使ったは 400（`token_invalid`）。登録の確認のトークンは登録から 24 時間で切れる（ADR-0087 の D2）。メールアドレスの変更の確認が通ったときは、同じトランザクションで前のアドレスを暗号化して `auth_tokens.old_email_encrypted` に書き、J18 `mail.send`（`kind = email_change_notice`）を積む（ADR-0090 の D7・ADR-0102 の D7、async.md §4 J18） | 204, 400, 429 | FR-091, FR-092, ADR-0080, ADR-0087 |
+| `POST` | `/api/v1/registrations` | 住所の選択と認証情報の登録。`password` は 12 文字以上・1,024 文字以下（コードポイントで数える）で、漏えいの辞書の語（NFKC にそろえて小文字にした形で比べる）でないこと。ない・文字列でない・短い・長い・辞書にある、はどれも同じ 400（`validation_failed`）で理由を分けない（security.md §3.2、FR-092）。住所は提示した候補かどうかを確かめない。住所のプールの静的な定義にない・解釈できない住所は 400（`validation_failed`）。その段階で割り当てられない住所（MVP では `addresses` に行のある住所）と、同じ住所を同時に選んで一意制約で負けた登録は、どちらも同じ 409（`conflict`）で何も作らない。割り当ての前に、要求の住所か要求のメールアドレスに当たる、確認が済まないまま 24 時間を過ぎた登録を同じトランザクションで消す（ADR-0087 の D5）。流量の制限を超えると 429（`rate_limited`、security.md §3.5）（ADR-0082 の D3）。開放式で、招待トークン・紹介者は受け取らない（ADR-0030）。任意で `interests`（興味の一覧の `key` を 5 つまで）を受け取り、`source = 'registration'` で保存する。一覧にない値・上限を超えた数は 400（`validation_failed`）（ADR-0039）。`age`（整数、0〜999）を必須で受け取る。ない・整数でない・範囲の外は 400（`validation_failed`）（ADR-0093 の D1）。`birthday`（文字列 `MM-DD`、月・日とも 2 桁。例: `04-01`）を必須で受け取る。ない・文字列でない・形が違う（`4-1`・`""` など）・暦にない月日（`13-01`・`02-30` など）は 400（`validation_failed`）。`02-29` は受け付ける。確かめない（架空でよい）（ADR-0093 の D5）。年齢で登録を断らない（`age` の範囲の外の 400 のほかに年齢の条件はない）。年齢確認・本人確認の書類・保護者の同意・年を含む生年月日の項目は受け取らない（ADR-0027 の D1・D2、ADR-0041 の D2・D4）。新しい登録の 201 では、同じトランザクションで確認のトークンを作り、確認のメールのジョブ J18 `mail.send`（`kind = email_verification`）を積む（async.md §4 J18）。400・409・429 では積まない。**使用中のメールアドレス**（要求のメールアドレスの `email_hmac` が、確認が済んだ住民か、確認が済まず登録から 24 時間を過ぎていない登録に当たる）でも、新しい登録と同じ 201 と同じ本文を返し、メールアドレスが使われているかを応答から分からないようにする（ADR-0080 の D4）。このときは住所の割り当てを戻し（その要求で押さえた住所を残さない。どの行も作らない）、J18 `mail.send`（`kind = registration_attempt_notice`、`{kind, resident_id}`）だけを積んで、そのアドレスにだけ「すでに登録に使われている」知らせを送る。同じメールアドレスの同時の登録に `credentials.email_hmac` の UNIQUE で負けたときも、巻き戻してから別のトランザクションで知らせを積み、同じ 201。確かめる順番は 429 → 400 → パスワードのハッシュ（どちらでも計算する）→ 期限切れの登録の削除 → 住所（409）→ メールアドレス。429 は本文を読む前に確かめ、JSON として読めない本文・JSON でない `Content-Type` の要求も数える（超えていれば 429、超えていなければ 400）（ADR-0116 の D5・ADR-0088 の D3）。201 の本文はどちらも `{"status": "accepted"}` `[assumed]` で、住所・ID・`Set-Cookie` を返さない。期限切れの確認が済まない登録は先に消すので当たらない（ADR-0087 の D5）（ADR-0117 の D8） | 201, 400, 409, 429 | FR-001, FR-010, FR-091, FR-092, FR-094, FR-109, FR-113, FR-127, ADR-0082, ADR-0027, ADR-0030, ADR-0039, ADR-0041, ADR-0093, ADR-0087, ADR-0088, ADR-0080, ADR-0117 |
+| `POST` | `/api/v1/email-verifications` | メールの確認を済ませる（確認のメールのトークンを受け取る）。メールアドレスの変更の確認にも使う。認証なし。本文は `{"token": "<リンクのトークン>"}` `[assumed]`。`token` が文字列でなければ 400（`validation_failed`）。トークンが違う・切れた・使ったは 400（`token_invalid`）。登録の確認のトークンは登録から 24 時間で切れる（ADR-0087 の D2）。メールアドレスの変更の確認が通ったときは、同じトランザクションで前のアドレスを暗号化して `auth_tokens.old_email_encrypted` に書き、J18 `mail.send`（`kind = email_change_notice`）を積む（ADR-0116 の D7・ADR-0117 の D7、async.md §4 J18） | 204, 400, 429 | FR-091, FR-092, ADR-0080, ADR-0087 |
 | `POST` | `/api/v1/email-verification-requests` | 確認のメールを送り直す（メールアドレスを受け取る）。認証なし。確認が済んでいない登録があってもなくても同じ 202。登録から 24 時間を過ぎた登録には送らない（期限は延びない、ADR-0087 の D2）。送るときは同じトランザクションで新しいトークンを作り（前のまだ使っていないトークンは消す）、J18 `mail.send`（`kind = email_verification`）を積む（async.md §4 J18）。本文は `{"email": "<アドレス>"}` `[assumed]`（ほかのキーは見ない）。確かめる順は、本文を読む前に IP ごとの流量の制限（429。JSON として読めない本文も数える）→ 本文に空白でない `email` の文字列があればメールアドレスごとの流量の制限（429。大文字と小文字は同じに数える、security.md §3.5）→ 本文の形（オブジェクトでない・`email` が文字列でない・254 文字を超える・`<空白と @ でない文字>@<空白と @ でない文字>` の形でないは 400 `validation_failed`）`[assumed]`。202 の本文は `{"status":"accepted"}`（`Cache-Control: no-store`、`Set-Cookie` なし）で、再設定の依頼と同じ `[assumed]`。かかる時間はそろえない（送るときだけ行の削除・作成と J18 の積み込みが走る）。IP ごと 10 回・メールアドレスごと 3 回／1 時間の流量の制限で、時間による探りの回数が限られるため（security.md §3.1）`[assumed]` | 202, 400, 429 | FR-091, FR-092, ADR-0080, ADR-0087 |
-| `POST` | `/api/v1/sessions` | ログイン（`email`・`password`・任意の `totp_code`）。認証なし。確かめる順は、本文を読む前に IP ごとの流量の制限（429。JSON として読めない本文も数える）→ 本文に空白でない `email` の文字列があればメールアドレスごとの流量の制限（429。`email` の文字列がない要求ではこの規則を数えない、security.md §3.5）→ 本文の形（オブジェクトでない・`email` か `password` が文字列でない・`email` が空白だけは 400 `validation_failed`）→ 認証 `[assumed]`。失敗はどれも同じ本文の 401（`unauthenticated`）で、アドレスがない・パスワードが違う・確認が済んでいない・退去を受け付けた住民を分けない。メールアドレスの HMAC は鍵輪の新旧の版で作り (版, 値) の組で引く（db.md §2）。通れば 200 `{"status":"authenticated"}`（`Cache-Control: no-store`。住民 ID・住所・メールアドレスは返さない）と `Set-Cookie`（security.md §3.3）を返し、1 つのトランザクションで `sessions` の行と `residents.last_login_at` を書く `[assumed]`。二要素認証を有効にしたモデレーターが `totp_code` なしで正しいパスワードを送れば 401（`second_factor_required`） | 200, 400, 401, 429 | FR-092, FR-098, ADR-0080, ADR-0090 |
-| `DELETE` | `/api/v1/sessions/current` | ログアウト（今のセッションの行を消す。同じ住民のほかのセッションは残す）。確かめる順は、認証（401 `unauthenticated`。行は消さない）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行。429 で行は残す）→ 行を消す。204（`Cache-Control: no-store`）と、Cookie を消す `Set-Cookie`（値は空・`Max-Age=0`・ほかの属性はログインと同じ、security.md §3.3）`[assumed]` | 204, 401, 429 | FR-098, ADR-0090 |
-| `GET` | `/api/v1/sessions` | 自分の有効なセッション（`invalidated_at` がなく `expires_at` が今より後）の一覧。確かめる順は、認証（401 `unauthenticated`。数えない）→ 既定の流量の制限（住民ごと、security.md §3.5 の表にない経路の行で、表にないほかの経路と合わせて数える。429 `rate_limited`）→ 本処理。200（`Cache-Control: no-store`）で本文は `{"sessions":[{"id","created_at","last_seen_at","current"}]}` だけ（`id` は `sessions.id` で、Cookie の値とも `token_hash` とも別の識別子。時刻は UTC の ISO 8601。並びは `created_at` の新しい順 `[assumed]`。`current` は今のセッションだけ `true`。件数は返さない） | 200, 401, 429 | FR-100, ADR-0090 |
-| `DELETE` | `/api/v1/sessions/{id}` | 自分のセッションを 1 つ取り消す（行を消す）。再認証は求めない。確かめる順は、認証（401 `unauthenticated`。数えない）→ 既定の流量の制限（住民ごと、security.md §3.5 の表にない経路の行で、表にないほかの経路と合わせて数える。429 `rate_limited` で行は残す）→ 本処理（`id` の形（ハイフンつきの UUID でなければ DB を引かずに 404。大文字と小文字は問わない `[assumed]`）→ 行を消す）。ほかの住民の `id`・存在しない `id`・期限が切れた行の `id` は、形の違う `id` と同じ本文の 404（`not_found`）`[assumed]`。どれでも行は消さない。204（`Cache-Control: no-store`）。今のセッションを指せばログアウトと同じで、Cookie を消す `Set-Cookie` も返す | 204, 401, 404, 429 | FR-100, ADR-0090 |
-| `POST` | `/api/v1/sessions/current/reauthentication` | 再認証（`password`）。確かめる順は、本文を読む前に認証（401 `unauthenticated`。流量の制限に数えない）→ 住民ごとの流量の制限（10 回／15 分、429。読めない本文・400 になる要求も数える）→ 本文の形（オブジェクトでない・`password` が文字列でないは 400 `validation_failed`）→ パスワード `[assumed]`。違えば 401（`reauthentication_failed`）でセッションは残す。正しければ `sessions.reauthenticated_at` を書いて 204（`Cache-Control: no-store`） | 204, 400, 401, 429 | FR-098, ADR-0090 |
+| `POST` | `/api/v1/sessions` | ログイン（`email`・`password`・任意の `totp_code`）。認証なし。確かめる順は、本文を読む前に IP ごとの流量の制限（429。JSON として読めない本文も数える）→ 本文に空白でない `email` の文字列があればメールアドレスごとの流量の制限（429。`email` の文字列がない要求ではこの規則を数えない、security.md §3.5）→ 本文の形（オブジェクトでない・`email` か `password` が文字列でない・`email` が空白だけは 400 `validation_failed`）→ 認証 `[assumed]`。失敗はどれも同じ本文の 401（`unauthenticated`）で、アドレスがない・パスワードが違う・確認が済んでいない・退去を受け付けた住民を分けない。メールアドレスの HMAC は鍵輪の新旧の版で作り (版, 値) の組で引く（db.md §2）。通れば 200 `{"status":"authenticated"}`（`Cache-Control: no-store`。住民 ID・住所・メールアドレスは返さない）と `Set-Cookie`（security.md §3.3）を返し、1 つのトランザクションで `sessions` の行と `residents.last_login_at` を書く `[assumed]`。二要素認証を有効にしたモデレーターが `totp_code` なしで正しいパスワードを送れば 401（`second_factor_required`） | 200, 400, 401, 429 | FR-092, FR-098, ADR-0080, ADR-0116 |
+| `POST` | `/api/v1/session-tokens` | トークンの発行（ブラウザの外の WebView のアプリのため、FR-130）。認証なし。本文（`email`・`password`・任意の `totp_code`）・確かめる順・失敗の応答（400 `validation_failed`・401 `unauthenticated`・401 `second_factor_required`・429 `rate_limited`）はログイン（`POST /api/v1/sessions`）と同じ。流量の制限はログインと同じ規則・同じ窓で合わせて数える（メールアドレスごと 10 回／15 分・IP ごと 50 回／15 分、security.md §3.5、ADR-0116 の D11）。通れば 1 つのトランザクションで `sessions` の行（`token_hash` は値の SHA-256、`reauthenticated_at` は今）と `residents.last_login_at` を書き、200 `{"token":"<値>"}`（`Cache-Control: no-store`。`Set-Cookie`・住民 ID・住所・メールアドレスは返さない）。値（32 バイトの乱数の base64url）を返すのはこの応答だけで、以後は `Authorization: Bearer <値>` で送る（ADR-0116 の D8） | 200, 400, 401, 429 | FR-130, FR-098, ADR-0116 |
+| `DELETE` | `/api/v1/sessions/current` | ログアウト（今のセッションの行を消す。同じ住民のほかのセッションは残す）。Cookie でもトークンでも呼べる。確かめる順は、認証（401 `unauthenticated`。行は消さない）→ 既定の流量の制限（住民ごと、security.md §3.5 の既定の行。429 で行は残す）→ 行を消す。204（`Cache-Control: no-store`）。Cookie の要求には Cookie を消す `Set-Cookie`（値は空・`Max-Age=0`・ほかの属性はログインと同じ、security.md §3.3）`[assumed]` を返し、トークンの要求には `Set-Cookie` を返さない（ADR-0116 の D10） | 204, 401, 429 | FR-098, FR-130, ADR-0116 |
+| `GET` | `/api/v1/sessions` | 自分の有効なセッション（`invalidated_at` がなく `expires_at` が今より後）の一覧。確かめる順は、認証（401 `unauthenticated`。数えない）→ 既定の流量の制限（住民ごと、security.md §3.5 の表にない経路の行で、表にないほかの経路と合わせて数える。429 `rate_limited`）→ 本処理。200（`Cache-Control: no-store`）で本文は `{"sessions":[{"id","created_at","last_seen_at","current"}]}` だけ（Cookie とトークンのセッションを分けずに返す。`id` は `sessions.id` で、Cookie・トークンの値とも `token_hash` とも別の識別子。時刻は UTC の ISO 8601。並びは `created_at` の新しい順 `[assumed]`。`current` は今のセッションだけ `true`。件数は返さない） | 200, 401, 429 | FR-100, ADR-0116 |
+| `DELETE` | `/api/v1/sessions/{id}` | 自分のセッションを 1 つ取り消す（行を消す）。再認証は求めない。確かめる順は、認証（401 `unauthenticated`。数えない）→ 既定の流量の制限（住民ごと、security.md §3.5 の表にない経路の行で、表にないほかの経路と合わせて数える。429 `rate_limited` で行は残す）→ 本処理（`id` の形（ハイフンつきの UUID でなければ DB を引かずに 404。大文字と小文字は問わない `[assumed]`）→ 行を消す）。ほかの住民の `id`・存在しない `id`・期限が切れた行の `id` は、形の違う `id` と同じ本文の 404（`not_found`）`[assumed]`。どれでも行は消さない。204（`Cache-Control: no-store`）。今のセッションを指せばログアウトと同じで、Cookie の要求には Cookie を消す `Set-Cookie` も返す（トークンの要求には返さない） | 204, 401, 404, 429 | FR-100, ADR-0116 |
+| `POST` | `/api/v1/sessions/current/reauthentication` | 再認証（`password`）。確かめる順は、本文を読む前に認証（401 `unauthenticated`。流量の制限に数えない）→ 住民ごとの流量の制限（10 回／15 分、429。読めない本文・400 になる要求も数える）→ 本文の形（オブジェクトでない・`password` が文字列でないは 400 `validation_failed`）→ パスワード `[assumed]`。違えば 401（`reauthentication_failed`）でセッションは残す。正しければ `sessions.reauthenticated_at` を書いて 204（`Cache-Control: no-store`） | 204, 400, 401, 429 | FR-098, ADR-0116 |
 | `POST` | `/api/v1/password-reset-requests` | パスワードの再設定を依頼する（メールアドレスを受け取る）。認証なし。住民がいてもいなくても同じ 202。確認が済んだ住民がいるときだけ、同じトランザクションで再設定のトークン（期限は発行から 30 分、ADR-0080 の D2。前のまだ使っていない再設定のトークンは消す `[assumed]`、async.md §4 J18 の冪等性）を作り、J18 `mail.send`（`kind = password_reset`）を積む（ADR-0080 の D7、async.md §4 J18）。本文・確かめる順・202 の本文・かかる時間をそろえないことは確認のメールの送り直し（`POST /api/v1/email-verification-requests`）と同じ `[assumed]` | 202, 400, 429 | FR-092, ADR-0080 |
-| `POST` | `/api/v1/password-resets` | パスワードの再設定を済ませる（トークンと新しいパスワード）。認証なし。本文は `{"token": "<リンクのトークン>", "password": "<新しいパスワード>"}` `[assumed]`（ほかのキーは見ない）。確かめる順は、本文を読む前に IP ごとの流量の制限（20 回／1 時間、429 `rate_limited`。JSON として読めない本文・400 になる要求も数える、security.md §3.5）→ 本文の形（オブジェクトでない・`token` か `password` が文字列でないは 400 `validation_failed`）→ 新しいパスワードの規則（security.md §3.2 の `checkPassword`。合わなければ 400 `validation_failed` で、トークンは使わない）→ `token` が空か 256 文字を超えるなら DB を引かずに 400 `token_invalid` → トークン `[assumed]`。トークンが違う・切れた（発行から 30 分。ちょうど 30 分は切れている、ADR-0080 の D2）・使った・退去を受け付けた住民のトークンは、どれも同じ本文の 400（`token_invalid`）で何も変えない。通れば 1 つのトランザクションでトークンを使用済みにし、パスワードのハッシュ（ADR-0111）を書き換え、その住民のセッションの行をすべて消す（ADR-0090 の D4）。同じトークンが同時に来ても通るのは片方だけ。204（`Cache-Control: no-store`、本文と `Set-Cookie` なし） | 204, 400, 429 | FR-092, ADR-0080, ADR-0088, ADR-0090 |
-| `PUT` | `/api/v1/me/password` | パスワードを変える。再認証が要る。本文は `{"password": "<新しいパスワード>"}` `[assumed]`。確かめる順は 認証 → 流量の制限（表にない経路の既定の行、security.md §3.5）→ 再認証 → 本文（ADR-0090 の D5）。`password` が文字列でない・規則（security.md §3.2 の `checkPassword`）に合わないは 400 `validation_failed`。変えたら 204（本文なし）で、同じトランザクションで今のセッションのほかのセッションの行をすべて消す | 204, 400, 401, 429 | FR-092, ADR-0090 |
-| `PUT` | `/api/v1/me/email` | メールアドレスを変える。再認証が要る。本文は `{"email": "<新しいアドレス>"}` `[assumed]` で、形が違えば 400 `validation_failed`。確かめる順は 認証 → 流量の制限 → 再認証 → 本文（ADR-0090 の D5）。202 の本文は `{"status": "accepted"}` `[assumed]`。新しいアドレスに確認のメールを送り、確認が済むまで今のアドレスのまま。新しいアドレスをほかの住民が使っていても同じ 202。流量の制限を超えたら 429 `rate_limited` で、メールは送らない（security.md §3.5）。新しいアドレスをほかの住民が使っていないときだけ、同じトランザクションで変更の確認のトークン（`auth_tokens.new_email_encrypted` に新しいアドレス）を作り、J18 `mail.send`（`kind = email_change`）を積む（ADR-0090 の D7、async.md §4 J18） | 202, 400, 401, 429 | FR-092, ADR-0090 |
-| `POST` | `/api/v1/me/second-factor` | 二要素認証（TOTP）の秘密を作り、1 度だけ返す（モデレーターだけ。ほかは 404）。再認証が要る。有効にしたあとは 409（`conflict`） | 201, 401, 404, 409 | NFR-019, ADR-0090 |
-| `POST` | `/api/v1/me/second-factor/confirmation` | `totp_code` で二要素認証を有効にし、今のセッションを二要素認証を済ませたものにする。違えば 400（`validation_failed`） | 204, 400, 404 | NFR-019, ADR-0090 |
-| `GET` | `/api/v1/me` | 自分のプロフィールを返す。Cookie の `__Host-session` のセッションで本人を引く（§4 の onRequest のフック、db.md §2 sessions の認証の確かめ）。セッションがない・形が違う・切れた・取り消した・退去を受け付けた住民と、今の居住記録がない住民は、どれも同じ本文の 401（`unauthenticated`、文面はログインの失敗とは別）`[assumed]`。本文は今の居住記録（`tenancies.is_current`）の住所 `address`・`nickname`・`bio`（どちらも未設定なら `null`）と、今の年齢（`age`、誕生日に JST の日付で進めたもの）と誕生日（`birthday`、`MM-DD`）だけで、住民・居住・住所・セッションの ID は返さない（ADR-0093 の D3・D4、§5）。確かめる順は、認証（401。数えない）→ 既定の流量の制限（住民ごと、security.md §3.5 の表にない経路の行で、表にないほかの経路と合わせて数える。429 `rate_limited`）→ 本処理 `[assumed]`。200 も 401 も `Cache-Control: no-store` | 200, 401, 429 | FR-001, FR-008, FR-092, FR-113, FR-127, ADR-0088, ADR-0093 |
+| `POST` | `/api/v1/password-resets` | パスワードの再設定を済ませる（トークンと新しいパスワード）。認証なし。本文は `{"token": "<リンクのトークン>", "password": "<新しいパスワード>"}` `[assumed]`（ほかのキーは見ない）。確かめる順は、本文を読む前に IP ごとの流量の制限（20 回／1 時間、429 `rate_limited`。JSON として読めない本文・400 になる要求も数える、security.md §3.5）→ 本文の形（オブジェクトでない・`token` か `password` が文字列でないは 400 `validation_failed`）→ 新しいパスワードの規則（security.md §3.2 の `checkPassword`。合わなければ 400 `validation_failed` で、トークンは使わない）→ `token` が空か 256 文字を超えるなら DB を引かずに 400 `token_invalid` → トークン `[assumed]`。トークンが違う・切れた（発行から 30 分。ちょうど 30 分は切れている、ADR-0080 の D2）・使った・退去を受け付けた住民のトークンは、どれも同じ本文の 400（`token_invalid`）で何も変えない。通れば 1 つのトランザクションでトークンを使用済みにし、パスワードのハッシュ（ADR-0111）を書き換え、その住民のセッションの行をすべて消す（ADR-0116 の D4）。同じトークンが同時に来ても通るのは片方だけ。204（`Cache-Control: no-store`、本文と `Set-Cookie` なし） | 204, 400, 429 | FR-092, ADR-0080, ADR-0088, ADR-0116 |
+| `PUT` | `/api/v1/me/password` | パスワードを変える。再認証が要る。本文は `{"password": "<新しいパスワード>"}` `[assumed]`。確かめる順は 認証 → 流量の制限（表にない経路の既定の行、security.md §3.5）→ 再認証 → 本文（ADR-0116 の D5）。`password` が文字列でない・規則（security.md §3.2 の `checkPassword`）に合わないは 400 `validation_failed`。変えたら 204（本文なし）で、同じトランザクションで今のセッションのほかのセッションの行をすべて消す | 204, 400, 401, 429 | FR-092, ADR-0116 |
+| `PUT` | `/api/v1/me/email` | メールアドレスを変える。再認証が要る。本文は `{"email": "<新しいアドレス>"}` `[assumed]` で、形が違えば 400 `validation_failed`。確かめる順は 認証 → 流量の制限 → 再認証 → 本文（ADR-0116 の D5）。202 の本文は `{"status": "accepted"}` `[assumed]`。新しいアドレスに確認のメールを送り、確認が済むまで今のアドレスのまま。新しいアドレスをほかの住民が使っていても同じ 202。流量の制限を超えたら 429 `rate_limited` で、メールは送らない（security.md §3.5）。新しいアドレスをほかの住民が使っていないときだけ、同じトランザクションで変更の確認のトークン（`auth_tokens.new_email_encrypted` に新しいアドレス）を作り、J18 `mail.send`（`kind = email_change`）を積む（ADR-0116 の D7、async.md §4 J18） | 202, 400, 401, 429 | FR-092, ADR-0116 |
+| `POST` | `/api/v1/me/second-factor` | 二要素認証（TOTP）の秘密を作り、1 度だけ返す（モデレーターだけ。ほかは 404）。再認証が要る。有効にしたあとは 409（`conflict`） | 201, 401, 404, 409 | NFR-019, ADR-0116 |
+| `POST` | `/api/v1/me/second-factor/confirmation` | `totp_code` で二要素認証を有効にし、今のセッションを二要素認証を済ませたものにする。違えば 400（`validation_failed`） | 204, 400, 404 | NFR-019, ADR-0116 |
+| `GET` | `/api/v1/me` | 自分のプロフィールを返す。`__Host-session` Cookie か `Authorization: Bearer` のトークンのセッションで本人を引く（§4 の onRequest のフック、db.md §2 sessions の認証の確かめ。トークンの断る条件は §4・ADR-0116 の D9）。セッションがない・形が違う・切れた・取り消した・退去を受け付けた住民と、今の居住記録がない住民は、どれも同じ本文の 401（`unauthenticated`、文面はログインの失敗とは別）`[assumed]`。本文は今の居住記録（`tenancies.is_current`）の住所 `address`・`nickname`・`bio`（どちらも未設定なら `null`）と、今の年齢（`age`、誕生日に JST の日付で進めたもの）と誕生日（`birthday`、`MM-DD`）だけで、住民・居住・住所・セッションの ID は返さない（ADR-0093 の D3・D4、§5）。確かめる順は、認証（401。数えない）→ 既定の流量の制限（住民ごと、security.md §3.5 の表にない経路の行で、表にないほかの経路と合わせて数える。429 `rate_limited`）→ 本処理 `[assumed]`。200 も 401 も `Cache-Control: no-store` | 200, 401, 429 | FR-001, FR-008, FR-092, FR-113, FR-127, ADR-0088, ADR-0093 |
 | `PATCH` | `/api/v1/me` | ニックネーム・自己紹介を更新する。本文はオブジェクトで、キーは `nickname`・`bio` だけ（少なくとも 1 つ。省いた項目は変えない）`[assumed]`。それぞれ `null`（未設定に戻す）か、`nickname` は 1〜30 文字・`bio` は 1〜400 文字（コードポイントで数える）の文字列で、空文字・空白だけ・制御文字（`bio` だけは改行 `\n` を許す）・対になっていないサロゲートは 400（`validation_failed`）`[assumed]`。知らないキー（顔写真の項目を含む）も 400 で、何も変えない `[assumed]`。`age` と `birthday` は受け取らず、要求にどちらかがあれば 400（`validation_failed`）で、何も変えない（ADR-0093 の D2）。絵文字を含めば 400（`validation_failed`）、`reject` の段に当たれば 422（`content_rejected`）で、どちらも何も変えない（ADR-0070、§2.4）。確かめる順は、本文を読む前に認証（セッションがなければ `GET /me` と同じ本文の 401 `unauthenticated`）→ 既定の流量の制限（住民ごと、security.md §3.5 の表にない経路の行。429）→ 本文の形（400）→ 絵文字（400）→ `reject` の段（422）→ 更新 `[assumed]`。200 の本文は `{address, nickname, bio}`（`age` と `birthday` は返さない。誕生日を返すのは `GET /me` だけ、ADR-0093 の D4）で、`Cache-Control: no-store` | 200, 400, 401, 422, 429 | FR-009, FR-113, FR-124, FR-126, FR-127, ADR-0093, ADR-0070 |
-| `DELETE` | `/api/v1/me` | 退去を受け付ける（§2.4 参照）。再認証が要り、直近 10 分以内に再認証していなければ 401（`reauthentication_required`）で何も変えない | 202, 401 | FR-093, ADR-0091, ADR-0090 |
+| `DELETE` | `/api/v1/me` | 退去を受け付ける（§2.4 参照）。再認証が要り、直近 10 分以内に再認証していなければ 401（`reauthentication_required`）で何も変えない | 202, 401 | FR-093, ADR-0091, ADR-0116 |
 | `GET` | `/api/v1/interest-categories` | 興味の一覧（`active` なものの `key`・`label`）だけを返す。認証なしで呼べる。興味ごとの住民の数などの件数は返さない | 200 | FR-109, ADR-0039 |
 | `GET` | `/api/v1/me/interests` | 自分が選んだ興味を返す（本人だけ。登録のときに選んだか設定かも返さない）。過去の新聞の検索から推し量った興味（`inferred_interests`）は返さない（ADR-0045 の D8） | 200 | FR-109, ADR-0039, ADR-0045 |
 | `PUT` | `/api/v1/me/interests` | 自分が選んだ興味を置き換える（一覧の `key` を 0〜5 個、`source = 'settings'`）。一覧にない値・`active` でない値・上限を超えた数は 400（`validation_failed`）。変更は次の配達回の J4 から効く。推し量った興味には触れない | 204, 400 | FR-109, ADR-0039, ADR-0045 |
 
-**認証の経路**（ADR-0080・ADR-0090）:
-- 認証なしの確認・再設定の経路（§4）は、アカウントがあるか・確認が済んでいるかを状態コードと応答の本文で明かさない。依頼の経路はいつも同じ 202 と同じ本文で、送るときだけメールを送る（ADR-0080 の D4・D6・D7）。登録は、メールアドレスが使用中でも新しい登録と同じ 201 と同じ本文で、住所を押さえず持ち主に知らせる（ADR-0102 の D8）。
-- 確認と再設定のメールは web が送らず、要求と同じトランザクションで積む J18 `mail.send` を worker が送る（`MAIL_ADAPTER` は worker だけ、environment.md §8.1。async.md §4 J18、§2.4 の F-02 の流れ）。ペイロードは `{kind, auth_token_id}` だけ（使用中のメールアドレスでの登録の知らせは `{kind, resident_id}` だけ、ADR-0102 の D8）で、トークンとメールアドレスを持たない（security.md T-03）。メールアドレスの変更の確認が済んだときの前のアドレスへの知らせも、同じ J18（`kind = email_change_notice`）で送る。使用中のメールアドレスで登録の要求があったときの持ち主への知らせも、同じ J18（`kind = registration_attempt_notice`、リンクなし）で送る。リンクのトークンは URL のフラグメント（`#token=`）に置き、web の画面が本文で `POST /api/v1/email-verifications`・`POST /api/v1/password-resets` に送る `[assumed]`。
+**認証の経路**（ADR-0080・ADR-0116）:
+- 認証なしの確認・再設定の経路（§4）は、アカウントがあるか・確認が済んでいるかを状態コードと応答の本文で明かさない。依頼の経路はいつも同じ 202 と同じ本文で、送るときだけメールを送る（ADR-0080 の D4・D6・D7）。登録は、メールアドレスが使用中でも新しい登録と同じ 201 と同じ本文で、住所を押さえず持ち主に知らせる（ADR-0117 の D8）。
+- 確認と再設定のメールは web が送らず、要求と同じトランザクションで積む J18 `mail.send` を worker が送る（`MAIL_ADAPTER` は worker だけ、environment.md §8.1。async.md §4 J18、§2.4 の F-02 の流れ）。ペイロードは `{kind, auth_token_id}` だけ（使用中のメールアドレスでの登録の知らせは `{kind, resident_id}` だけ、ADR-0117 の D8）で、トークンとメールアドレスを持たない（security.md T-03）。メールアドレスの変更の確認が済んだときの前のアドレスへの知らせも、同じ J18（`kind = email_change_notice`）で送る。使用中のメールアドレスで登録の要求があったときの持ち主への知らせも、同じ J18（`kind = registration_attempt_notice`、リンクなし）で送る。リンクのトークンは URL のフラグメント（`#token=`）に置き、web の画面が本文で `POST /api/v1/email-verifications`・`POST /api/v1/password-resets` に送る `[assumed]`。
 - 確認が済まない登録が住所を押さえるのは、登録（`credentials.created_at`）から 24 時間（ADR-0087、OQ-046 → 決定）。登録の確認のリンクも同じ時刻に切れ、送り直しても延びない。期限を過ぎた登録への送り直しは同じ 202 でメールを送らず、期限を過ぎたトークンは 400 `token_invalid`、ログインは 401 `unauthenticated`。期限を過ぎた登録は J14 が行ごと消す（`async.md` J14）。
 - 確認が済んでいない住民のログインは、パスワードの誤りと同じ 401 `unauthenticated`。web は失敗の文面のそばに、確認のメールを送り直す導線を出す（ADR-0080 の D5）。
-- セッションを無効にするのは、退去の受付だけが `invalidated_at` を付け（§2.4、ADR-0091 の D7）、ほかはどれもセッションの行を消す: ログアウト・`DELETE /api/v1/sessions/{id}`・再設定の完了（すべて）・パスワードの変更（今のセッションのほかすべて）・強制ログアウトと二要素認証の解除（運用者の CLI）（ADR-0090 の D4）。強制ログアウトは運用者の CLI だけで行い、HTTP の経路は作らない（§8）。
-- **再認証**（ADR-0090 の D5）: 条件は、そのセッションで直近 10 分以内にパスワードを入れたこと（ログインと `POST /api/v1/sessions/current/reauthentication`）。要るのは MVP では次の 6 つで（段階 2 のエクスポートは作るときに足す）、満たさなければ 401 `reauthentication_required` を返して何も変えない。
+- セッションを無効にするのは、退去の受付だけが `invalidated_at` を付け（§2.4、ADR-0091 の D7）、ほかはどれもセッションの行を消す: ログアウト・`DELETE /api/v1/sessions/{id}`・再設定の完了（すべて）・パスワードの変更（今のセッションのほかすべて）・強制ログアウトと二要素認証の解除（運用者の CLI）（ADR-0116 の D4）。強制ログアウトは運用者の CLI だけで行い、HTTP の経路は作らない（§8）。
+- **再認証**（ADR-0116 の D5・D8、ADR-0117 の D1）: 条件は、そのセッションで直近 10 分以内にパスワードを入れたこと（ログイン `POST /api/v1/sessions`・トークンの発行 `POST /api/v1/session-tokens`・`POST /api/v1/sessions/current/reauthentication` のどれも `sessions.reauthenticated_at` を書く。発行したばかりのトークンのセッションは、発行から 10 分は再認証を満たす）。要るのは MVP では次の 6 つで（段階 2 のエクスポートは作るときに足す）、満たさなければ 401 `reauthentication_required` を返して何も変えない。
   `DELETE /api/v1/me`・`PUT /api/v1/me/password`・`PUT /api/v1/me/email`・`POST /api/v1/me/second-factor`・`POST /api/v1/admin/reports/{id}/actions`・`POST /api/v1/admin/held-letters/{id}/actions`。
   直近 10 分以内は、`reauthenticated_at` が今から 10 分前より新しいこと（ちょうど 10 分は満たさない）。
-  確かめる順番は、認証 → 流量の制限（security.md §3.5）→ ロールと二要素認証（admin の経路）→ 再認証 → 入力の検証と対象の確かめ（ADR-0090 の D5）。
-- **二要素認証**（ADR-0090 の D6）: モデレーターが `POST /api/v1/me/second-factor` で TOTP の秘密を受け取り、`…/confirmation` で有効にする。有効にしたモデレーターはログインで `totp_code` も送る。作り直しと解除は運用者の CLI だけ（§8）。
+  確かめる順番は、認証 → 流量の制限（security.md §3.5）→ ロールと二要素認証（admin の経路）→ 再認証 → 入力の検証と対象の確かめ（ADR-0116 の D5）。
+- **二要素認証**（ADR-0116 の D6）: モデレーターが `POST /api/v1/me/second-factor` で TOTP の秘密を受け取り、`…/confirmation` で有効にする。有効にしたモデレーターは、ログイン（`POST /api/v1/sessions`）とトークンの発行（`POST /api/v1/session-tokens`、ADR-0116 の D6・D8）で `totp_code` も送る（なければ 401 `second_factor_required` でセッションを作らない。通れば `sessions.second_factor_at` を書く、ADR-0117 の D1）。作り直しと解除は運用者の CLI だけ（§8）。
 
 興味は本人だけが読み書きできる。ほかの住民・モデレーターの興味を返す経路は作らない（§8、security.md §4.2）。
 登録とプロフィール（`PATCH /api/v1/me`）に、年を含む生年月日の項目は置かない（ADR-0041 の D4）。誕生日（月日、`birthday`）は登録で必須で受け取る（この町の中の設定。架空でよい。OQ-077 → 決定、2026-11-21、ADR-0093 の D5）。
@@ -315,7 +317,7 @@ J14 が手紙を消す（db.md §4）のは、どれもこの 30 日のあとな
 
 - 応答には郵便の件数を含めない。認証と CSRF 対策は他のエンドポイントと同じ（security.md §3）。
 - 1 セッションに購読は 1 つ。他のセッション・他の住民の購読は扱えない（security.md §4.2）。
-- セッションの行を消すとき（ログアウト・セッションの取り消し・パスワードの再設定と変更・強制ログアウト）と、退去の受付でセッションを無効にするときは、そのセッションの購読も同じトランザクションで消す（ADR-0090 の D4）。
+- セッションの行を消すとき（ログアウト・セッションの取り消し・パスワードの再設定と変更・強制ログアウト）と、退去の受付でセッションを無効にするときは、そのセッションの購読も同じトランザクションで消す（ADR-0116 の D4）。
 
 ### F-06 朝刊・夕刊
 
@@ -368,13 +370,13 @@ MVP では、自分の郵便受けに届いた版だけを見られる（バッ�
 | `DELETE` | `/api/v1/blocks/{id}` | ブロックを解除する | 204 | FR-068 |
 | `GET` | `/api/v1/admin/reports` | 通報一覧（admin のみ）。手紙の通報でも本文は返さない | 200 | FR-077, FR-078 |
 | `GET` | `/api/v1/admin/reports/{id}/letter` | 通報された手紙を 1 通だけ復号して返す（admin のみ）。条件は下に書く | 200, 404 | FR-078, NFR-005, ADR-0072, ADR-0078 |
-| `POST` | `/api/v1/admin/reports/{id}/actions` | 通報に対する操作（approve / reject / dismiss。それ以外は 400（`validation_failed`））。住民への処置（停止・警告など）の操作と値は置かない（ADR-0032。内容は OQ-048）。再認証が要る（401 `reauthentication_required`、ADR-0090 の D5） | 200, 400, 401, 403 | FR-077, FR-081, ADR-0032, ADR-0090 |
+| `POST` | `/api/v1/admin/reports/{id}/actions` | 通報に対する操作（approve / reject / dismiss。それ以外は 400（`validation_failed`））。住民への処置（停止・警告など）の操作と値は置かない（ADR-0032。内容は OQ-048）。再認証が要る（401 `reauthentication_required`、ADR-0116 の D5） | 200, 400, 401, 403 | FR-077, FR-081, ADR-0032, ADR-0116 |
 | `GET` | `/api/v1/admin/moderation-queue` | `review` ラベルの審査キュー（admin のみ）。掲示板の投稿だけで、手紙の行は返さない（`moderation_queue` に手紙の行はない、ADR-0069）。`board_posts.status = 'awaiting_review'` の投稿ごとに、同じ投稿の行のうちいちばん新しい行（`created_at` が最大、閉じた行かどうかによらない）を 1 行だけ返す（同じ投稿は 1 回だけ出て、持ち越した直後で移し先の回の J1 の前も出る、ADR-0095 の D5）[assumed] | 200 | FR-080, ADR-0005, ADR-0072, ADR-0069, ADR-0095 |
 | `GET` | `/api/v1/admin/held-letters` | 確認待ちの手紙（`held`）の一覧（admin のみ）。本文を含めず、ID・送った日時・当たった規則の ID だけ。呼んだモデレーターが当事者の手紙は出さない。総件数は返さない | 200 | FR-112, ADR-0069 |
 | `GET` | `/api/v1/admin/held-letters/{id}` | 確認待ちの手紙を 1 通だけ復号して返す（admin のみ）。条件は下に書く | 200, 404 | FR-112, NFR-005, ADR-0069 |
-| `POST` | `/api/v1/admin/held-letters/{id}/actions` | 確認待ちの手紙への操作（`approve` / `reject`。それ以外は 400（`validation_failed`））。条件は取得と同じ。再認証が要る（401 `reauthentication_required`、ADR-0090 の D5） | 200, 400, 401, 404 | FR-112, ADR-0069, ADR-0090 |
+| `POST` | `/api/v1/admin/held-letters/{id}/actions` | 確認待ちの手紙への操作（`approve` / `reject`。それ以外は 400（`validation_failed`））。条件は取得と同じ。再認証が要る（401 `reauthentication_required`、ADR-0116 の D5） | 200, 400, 401, 404 | FR-112, ADR-0069, ADR-0116 |
 
-admin の経路は、モデレーターのロールがあり二要素認証を済ませたセッションだけが呼べ、そうでなければ 403（`forbidden`）。上の表の、手紙を返す 2 つの取得（`/admin/reports/{id}/letter`・`/admin/held-letters/{id}`）と確認待ちの手紙への操作は、下の条件のとおり 404 を返す（ADR-0090 の D6、§4）。
+admin の経路は、モデレーターのロールがあり二要素認証を済ませたセッションだけが呼べ、そうでなければ 403（`forbidden`）。上の表の、手紙を返す 2 つの取得（`/admin/reports/{id}/letter`・`/admin/held-letters/{id}`）と確認待ちの手紙への操作は、下の条件のとおり 404 を返す（ADR-0116 の D6、§4）。
 
 **手紙の通報**（`POST /api/v1/reports`、ADR-0078 の D8〜D10）
 - 手紙を通報できるのは、その手紙を受け取った住民だけ。要求は `mailbox_item_id`（`GET /api/v1/mailbox` が返す郵便受けの行の ID）で手紙を指す。手紙の ID（`letter_id`）は受け取らない（400 `validation_failed`）。送った人が投函の応答で受け取る `{id}` では通報できない。
@@ -517,9 +519,9 @@ OQ-066 の答え（2026-11-20、ADR-0065）で、知り合いには相手の同�
 | 住んでいる家・空き家の数（地図の表示） | P-2 に反する。入居の一覧は住所と 2 値だけで、件数・総数を返さない（ADR-0084 の D9・D15） |
 | 年齢と誕生日を変える経路（本人・モデレーター・運用者のどれも） | 答え「変更は不可」（OQ-064・OQ-077、ADR-0093 の D2） |
 | メールアドレスでアカウントがあるか・確認が済んでいるかを返す経路（認証の経路の応答の違いを含む） | メールアドレスから住民を探れる（security.md §3.1・T-05、ADR-0080 の D4） |
-| 強制ログアウトの経路（admin の経路を含む） | 運用者の CLI だけで行う。モデレーターが住民へ処置をする手段にしない（ADR-0090 の D4・ADR-0032） |
-| 二要素認証の作り直し・解除の経路 | パスワードを盗んだ側が二要素認証を外せる。運用者の CLI だけで行う（ADR-0090 の D6） |
-| セッションの IP アドレス・端末の情報を返す経路 | 持たない（ADR-0090 の D3） |
+| 強制ログアウトの経路（admin の経路を含む） | 運用者の CLI だけで行う。モデレーターが住民へ処置をする手段にしない（ADR-0116 の D4・ADR-0032） |
+| 二要素認証の作り直し・解除の経路 | パスワードを盗んだ側が二要素認証を外せる。運用者の CLI だけで行う（ADR-0116 の D6） |
+| セッションの IP アドレス・端末の情報を返す経路 | 持たない（ADR-0116 の D3） |
 | 年齢と誕生日で住民を探す・並べる・絞る経路（「今日が誕生日の住民」の一覧を含む） | 年齢や誕生日で住民を探せる（security.md T-05）。年齢は D4 の条件のプロフィールでだけ見せ、誕生日は本人にだけ返す。誕生日の住民は知り合いの紙面の誕生日の欄にだけ載る（ADR-0093 の D4・ADR-0074 の D9） |
 ---
 
@@ -538,10 +540,10 @@ OQ-066 の答え（2026-11-20、ADR-0065）で、知り合いには相手の同�
   照合の細部（段の置き方・連絡先の形・ポップアップと送れないときの文言・流量の制限の値など）は OQ-065（持ち越し）。
 - **年齢**: 年齢による違いは作らない（OQ-063 → 決定、2026-11-20、ADR-0057）。年齢は住民の設定をそのまま使う（ADR-0041）。年齢の扱いは OQ-064 → 決定（2026-11-20、ADR-0093）: 登録で必須・変えられない・誕生日に進む・本人から手紙を受け取った住民にだけ見せる（§7 F-01・F-02）。
   誕生日は OQ-077 → 決定（2026-11-21、ADR-0093・ADR-0074）: 登録で必須（`MM-DD`）・変えられない・架空でよい・本人にだけ返す。新聞では知り合いの住民ごとの版の誕生日の欄にだけ載り（組 1・2 と一緒に作る、OQ-070）、API の経路は足さない。年齢の属性で何の表示が変わるかは OQ-078（持ち越し。暫定は作らない）。
-- **一般的な流量の制限と CSRF 対策**: 流量の制限の値と対象の経路は決定（ADR-0088、security.md §3.5 の表）。CSRF 対策は security.md §3.5。
+- **一般的な流量の制限と CSRF 対策**: 流量の制限の値と対象の経路は決定（ADR-0088、security.md §3.5 の表）。CSRF 対策は security.md §3.5: トークンの要求（`Authorization: Bearer`）は ADR-0116 の D9 で決定（Cookie と両方ある要求・`Origin` が同じ起点でない要求を断る。M1、FR-130）。Cookie だけで認証して状態を変える要求は M2 で決める（`gaps.md` G-093 の (b)）。
 - **管理者のロール定義**: OQ-031 は決定（住民とモデレーターの 2 つ、付与は運用者 CLI のみ、ADR-0020・security.md §4）。
 - **認証の方式**: OQ-028 は決定（メールアドレス＋パスワード、ADR-0080・security.md §3）。確認・再設定・ログインの経路は §7 F-02。確認のリンクの期限と、確認が済まない登録が住所を押さえる期限は OQ-046 → 決定（2026-11-25、ADR-0087）: どちらも登録から 24 時間（§7 F-02 の認証の経路）。
-- **複数の端末のセッション管理**: OQ-036 は決定（複数の端末で持てる、ADR-0090・security.md §3.3）。セッションの一覧と取り消し・再認証・パスワードとメールアドレスの変更・モデレーターの二要素認証の経路は §7 F-02。
+- **複数の端末のセッション管理**: OQ-036 は決定（複数の端末で持てる、ADR-0116・security.md §3.3）。セッションの一覧と取り消し・再認証・パスワードとメールアドレスの変更・モデレーターの二要素認証の経路は §7 F-02。
 - **プッシュ通知**: OQ-002 は決定（配達完了の通知を Web Push で送り、郵便の件数を含める。ADR-0076・§7 F-05）。
   OQ-042 も決定（新聞の通知「新聞が配達されました！」と手紙の通知「手紙が配達されました！（N通）」に分け、0 通の住民には手紙の通知を送らない。ADR-0035）。
   API の形は変わらない（購読の API だけ）。
@@ -586,8 +588,8 @@ OQ-066 の答え（2026-11-20、ADR-0065）で、知り合いには相手の同�
 | FR-094 | §7 F-02 `POST /api/v1/registrations`（年齢で登録を断らず、年齢確認・保護者の同意・年を含む生年月日の項目なし）・§7 F-02 の登録の項目の段落（年齢と誕生日を確かめる経路なし、年齢で応答・権限を変えない）（ADR-0027 の D1・D2・ADR-0041 の D2・D4・ADR-0057） |
 | FR-113 | §7 F-01（`GET /profiles/{address}` の `age` の見せる条件）・§7 F-02（登録の `age`・`GET /me`・`PATCH /me` の 400）・§8（年齢を変える経路・年齢で探す経路なし）・§9（ADR-0041・ADR-0057・ADR-0093。誕生日は FR-127、表示の変化は OQ-078） |
 | FR-091〜093 | §7 F-02 `DELETE /me`（再認証）・§2.4 退去の流れ・§7 F-02 の確認と再設定の経路（FR-091・FR-092、ADR-0080） |
-| FR-098 | §7 F-02 のログイン・ログアウト・再認証・認証の経路（ADR-0090 の D1・D4・D5） |
-| FR-100 | §7 F-02 `GET /sessions`・`DELETE /sessions/{id}`（ADR-0090 の D2・D3） |
+| FR-098 | §7 F-02 のログイン・ログアウト・再認証・認証の経路（ADR-0116 の D1・D4・D5） |
+| FR-100 | §7 F-02 `GET /sessions`・`DELETE /sessions/{id}`（ADR-0116 の D2・D3） |
 | FR-099 | §7 F-03 `DELETE /mailbox/items/{id}` |
 | FR-102 | §7 F-05 `PUT` / `DELETE /me/push-subscription`・`GET /notifications/public-key` |
 | FR-105 | §1 原則 1・§7 F-03（`visible_at` の前は返さない）・F-04（「配達済み」は時間帯の終わりのあと）・F-05（時間帯だけを返す）（ADR-0035） |
@@ -599,9 +601,9 @@ OQ-066 の答え（2026-11-20、ADR-0065）で、知り合いには相手の同�
 | FR-119 | §7 F-06 過去の新聞の検索 `GET /newspapers?q=`（段階 2、ADR-0045） |
 | FR-110 | API なし（worker の J17 だけ、ADR-0039） |
 | FR-111 | API なし（worker の J16 だけ。紙面は §7 F-06 で返す、ADR-0039） |
-| NFR-004 | §4（認証なし経路を 9 つに限定） |
-| NFR-013 | §4・§5 の 401 と 403・§7 F-02 の認証の経路（ADR-0080・ADR-0090） |
-| NFR-019 | §4（admin 経路は二要素認証を済ませたセッションだけ）・§7 F-02 `/me/second-factor`（ADR-0090 の D6） |
+| NFR-004 | §4（認証なし経路を 10 に限定） |
+| NFR-013 | §4・§5 の 401 と 403・§7 F-02 の認証の経路（ADR-0080・ADR-0116） |
+| NFR-019 | §4（admin 経路は二要素認証を済ませたセッションだけ）・§7 F-02 `/me/second-factor`（ADR-0116 の D6） |
 | NFR-006 | §5（エラーに内部情報を返さない） |
 | NFR-011 | §1 原則 5・§8 |
 | NFR-014 | §4（認証の onRequest のフック） |

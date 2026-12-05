@@ -17,7 +17,7 @@
 | 年齢と誕生日 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-registration-sequence.md` | `.ai/db.md` §2 の `residents`、`.ai/api.md` §7 F-02、ADR-0093 |
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b)（FR-128〜FR-131 は roadmap だけにあり、(b) には YGO-149 の子 B の YGO-163 が足す） |
-| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行、`.ai/tests/test-plan.md` の TC-092〜TC-096、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |
+| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行、`.ai/tests/test-plan.md` の TC-092〜TC-096、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）・ADR-0116（Cookie とトークンのセッション。トークンの発行・`Authorization: Bearer`・CSRF の条件・流量の制限）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
 | M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125・YGO-131〜YGO-136 の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
@@ -26,10 +26,10 @@
 | 取り下げたチケット（状態: done のまま。M1 の達成の確認で別に見る） | — | `.ai/roadmap.md` §4 の「取り下げたチケット」、`.ai/gaps.md` G-085、ADR-0109 |
 | M1 の FR ごとのテスト項目（TC）と `scripts/check.sh` の振る舞いのテスト（NFR-063） | — | `.ai/tests/test-plan.md`（TC-066・TC-067・TC-087・TC-088・TC-089 のシェルのテストは `test/sh/`、結果は `test-results/sh/`）、`.ai/roadmap.md` §4 の受け入れ条件、`.ai/async.md` §7 のテスト、`.ai/environment.md` §4 |
 | 要求の原文と区分 | — | `.ai/brief.md`、`.ai/brief-map.md`、`.ai/requirements.md` §3・§4 |
-| ジョブ・定時の処理 | — | `.ai/async.md` §2・§3（配達回の状態と J0、ADR-0094）・§4（審査キューの一意と持ち越し、ADR-0095）・§4（M1 で使うのは J14 の確認が済まない登録と数えの行と期限切れのトークンの削除と、J18 の確認と再設定のメール、ADR-0087・0102） |
-| 確認と再設定のメールを web から worker に渡す（J18） | `.ai/diagrams/m1-registration-sequence.md`・`.ai/diagrams/m1-components.md` | `.ai/async.md` §2 の J18 の行・§4 J18・§5・§6、`.ai/db.md` §2 の `auth_tokens`（送る前のトークンと前のアドレスの列）、`.ai/api.md` §2.4・§7 F-02、`.ai/environment.md` §8.1、ADR-0033・0087・0090 の D7・0102 の D7 |
-| 使用中のメールアドレスで登録したときの応答と知らせ | `.ai/diagrams/m1-registration-sequence.md`（使用中のメールアドレスの分岐） | `.ai/api.md` §7 F-02 の `POST /api/v1/registrations`・認証の経路、`.ai/async.md` §4 J18（`registration_attempt_notice`）、`.ai/security.md` §3.1、ADR-0080 の D4・0087 の D5・0102 の D8 |
-| 認証の表（セッション・ロール・確認と再設定のトークン・TOTP の秘密）・流量の制限の値・確認が済まない登録の期限 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-address-account-states.md` | `.ai/db.md` §2 の `credentials`・`sessions`・`auth_tokens`・`staff_roles`・`rate_limit_buckets`、`.ai/security.md` §2.1・§3.1・§3.2（パスワードの Argon2id の実装とパラメータは ADR-0111）・§3.4（確かめる順番）・§3.5 の規則の表、`.ai/api.md` §5 の 429・§7 F-06、ADR-0087・0088・0090・0102・0111。期限の比べ方（時計の値を引数で渡す）は `.ai/db.md` §1 の 8・ADR-0112 |
+| ジョブ・定時の処理 | — | `.ai/async.md` §2・§3（配達回の状態と J0、ADR-0094）・§4（審査キューの一意と持ち越し、ADR-0095）・§4（M1 で使うのは J14 の確認が済まない登録と数えの行と期限切れのトークンの削除と、J18 の確認と再設定のメール、ADR-0087・0117） |
+| 確認と再設定のメールを web から worker に渡す（J18） | `.ai/diagrams/m1-registration-sequence.md`・`.ai/diagrams/m1-components.md` | `.ai/async.md` §2 の J18 の行・§4 J18・§5・§6、`.ai/db.md` §2 の `auth_tokens`（送る前のトークンと前のアドレスの列）、`.ai/api.md` §2.4・§7 F-02、`.ai/environment.md` §8.1、ADR-0033・0087・0116 の D7・0117 の D7 |
+| 使用中のメールアドレスで登録したときの応答と知らせ | `.ai/diagrams/m1-registration-sequence.md`（使用中のメールアドレスの分岐） | `.ai/api.md` §7 F-02 の `POST /api/v1/registrations`・認証の経路、`.ai/async.md` §4 J18（`registration_attempt_notice`）、`.ai/security.md` §3.1、ADR-0080 の D4・0087 の D5・0117 の D8 |
+| 認証の表（セッション・ロール・確認と再設定のトークン・TOTP の秘密）・流量の制限の値・確認が済まない登録の期限 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-address-account-states.md` | `.ai/db.md` §2 の `credentials`・`sessions`・`auth_tokens`・`staff_roles`・`rate_limit_buckets`、`.ai/security.md` §2.1・§3.1・§3.2（パスワードの Argon2id の実装とパラメータは ADR-0111）・§3.4（確かめる順番）・§3.5 の規則の表、`.ai/api.md` §5 の 429・§7 F-06、ADR-0087・0088・0116・0117（`sessions` の行は Cookie とトークンのセッション）・0111。期限の比べ方（時計の値を引数で渡す）は `.ai/db.md` §1 の 8・ADR-0112 |
 | 退去と保持期間で消すもの（J7・J14 の正本の表） | — | ADR-0091 の退去の表と保持期間の表、`.ai/security.md` §2.4、`.ai/async.md` J7・J14、`.ai/db.md` §4 |
 | リストアのあとの消し直し（消去の控えと `erasure.replay`） | — | ADR-0096、`.ai/async.md` §4 `erasure.replay`、`.ai/db.md` §2 の `erasure_log`・§6、`.ai/environment.md` §6.5、`.ai/gaps.md` G-055 |
 | マスターに聞くこと・決まったこと | — | `.ai/open-questions.md` §2（一覧）・§3（要回答） |
@@ -174,7 +174,7 @@
 - `.ai/adr/0087-unverified-registration-holds-address-24h.md` — 採用
 - `.ai/adr/0088-rate-limit-defaults-and-target-routes.md` — 採用
 - `.ai/adr/0089-auth-tables-sessions-roles-rate-limits-totp.md` — 置き換え（→ 0101）
-- `.ai/adr/0090-server-side-sessions-reauth-rate-limit-order.md` — 採用
+- `.ai/adr/0090-server-side-sessions-reauth-rate-limit-order.md` — 置き換え（→ 0116）
 - `.ai/adr/0091-erase-and-retention-cover-auth-tables.md` — 採用
 - `.ai/adr/0092-delivery-runs-tick-and-failed-runs.md` — 置き換え（→ 0094）
 - `.ai/adr/0093-age-birthday-immutable-shown-for-done-runs.md` — 採用
@@ -186,7 +186,7 @@
 - `.ai/adr/0099-stages-m0-m6-gates-no-blocking-oqs.md` — 採用
 - `.ai/adr/0100-modular-monolith-process-placement.md` — 採用
 - `.ai/adr/0101-auth-tables-and-pending-mail-values.md` — 置き換え（→ 0102）
-- `.ai/adr/0102-auth-tables-mail-and-registered-email.md` — 採用
+- `.ai/adr/0102-auth-tables-mail-and-registered-email.md` — 置き換え（→ 0117）
 - `.ai/adr/0103-first-lockfile-in-dependency-change.md` — 置き換え（→ 0106）
 - `.ai/adr/0104-ci-runs-prepare-then-check.md` — 置き換え（→ 0105）
 - `.ai/adr/0105-ci-definition-check-in-ygo-070.md` — 置き換え（→ 0109）
@@ -200,6 +200,8 @@
 - `.ai/adr/0113-mobile-web-and-native-ready-refactor-in-m1.md` — 採用
 - `.ai/adr/0114-phone-width-and-touch-rules.md` — 採用
 - `.ai/adr/0115-typescript-fastify-react-webview-app.md` — 採用
+- `.ai/adr/0116-sessions-cookie-and-bearer-token-auth.md` — 採用
+- `.ai/adr/0117-auth-tables-cookie-and-token-sessions.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 

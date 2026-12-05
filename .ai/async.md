@@ -4,7 +4,7 @@
 - 日付: 2026-11-19
 - チケット: YGO-006
 - 根拠: `.ai/brief.md`・`.ai/requirements.md`・`.ai/architecture.md`・`.ai/db.md`・`.ai/api.md`
-- 関連 ADR: 0002・0004・0005・0006・0007・0010・0011・0012・0014・0015・0017・0033・0035・0039・0070・0072・0076・0080・0085・0087・0090・0094・0100・0102・0112
+- 関連 ADR: 0002・0004・0005・0006・0007・0010・0011・0012・0014・0015・0017・0033・0035・0039・0070・0072・0076・0080・0085・0087・0094・0100・0112・0116・0117
 
 ---
 
@@ -70,14 +70,14 @@
 | J15 | `notify.delivery` | キュー（新聞は J5 が公開と同じトランザクションで、手紙は J0 が枠の時刻を過ぎてから積む。`singletonKey` は §5） | `{run_id, kind, slot}` | 購読のある住民へ「新聞が配達されました！」か「手紙が配達されました！（N通）」を 1 回送る（ADR-0076・ADR-0035） |
 | J16 | `newspaper.write` | J2 と J17 が終わる（J17 は失敗か取り込みの打ち切りでもよい）か審査の打ち切り後、J0 が判断（M5 から） | `run_id` | 素材（承認済みの投稿・その回の J17 が取り込んだ外のニュース）ごとの見出しと記事の文字（`newspaper_articles`、ADR-0055 の D7） |
 | J17 | `news.fetch` | 01:00 / 14:00 JST 以降、取り込みの打ち切り（04:00 / 16:00）まで、J0 が判断（M5 から） | `run_id` | 取り込んだ外のニュース（`external_news_items`、`delivery_run_id = run_id`、ADR-0039 の D6）。本番のアダプタは OQ-060 のあと |
-| J18 | `mail.send` | キュー（M1 から。API が登録・確認のメールの送り直し・パスワードの再設定の依頼・メールアドレスの変更の要求を処理するのと同じトランザクションで、`auth_tokens` の行と送る前のトークンの列（`mail_token_*`）と一緒に積む。メールアドレスの変更の確認（`POST /api/v1/email-verifications`）でも、前のアドレスの列（`old_email_*`）を書くのと同じトランザクションで積む。使用中のメールアドレスでの登録では、行を作らずにこのジョブだけを積む。ADR-0102 の D7・D8、§4 J18） | `{kind, auth_token_id}`（`kind` は `email_verification` / `password_reset` / `email_change` / `email_change_notice`）か、`{kind, resident_id}`（`kind = registration_attempt_notice`）。トークンとメールアドレスの平文も暗号文も含めない（`security.md` T-03・§2.5） | 確認か再設定のリンクのメールか、前のアドレスへの変更の知らせか、使用中のメールアドレスの持ち主への登録の要求の知らせを 1 通送る（`MAIL_ADAPTER`。テストはモックかローカルの SMTP、本番のサービスはマスターの承認のあと、ADR-0033）。送ったら送った値の列を NULL にする。期限（確認は登録から 24 時間、ADR-0087）を過ぎたトークンには送らない |
+| J18 | `mail.send` | キュー（M1 から。API が登録・確認のメールの送り直し・パスワードの再設定の依頼・メールアドレスの変更の要求を処理するのと同じトランザクションで、`auth_tokens` の行と送る前のトークンの列（`mail_token_*`）と一緒に積む。メールアドレスの変更の確認（`POST /api/v1/email-verifications`）でも、前のアドレスの列（`old_email_*`）を書くのと同じトランザクションで積む。使用中のメールアドレスでの登録では、行を作らずにこのジョブだけを積む。ADR-0117 の D7・D8、§4 J18） | `{kind, auth_token_id}`（`kind` は `email_verification` / `password_reset` / `email_change` / `email_change_notice`）か、`{kind, resident_id}`（`kind = registration_attempt_notice`）。トークンとメールアドレスの平文も暗号文も含めない（`security.md` T-03・§2.5） | 確認か再設定のリンクのメールか、前のアドレスへの変更の知らせか、使用中のメールアドレスの持ち主への登録の要求の知らせを 1 通送る（`MAIL_ADAPTER`。テストはモックかローカルの SMTP、本番のサービスはマスターの承認のあと、ADR-0033）。送ったら送った値の列を NULL にする。期限（確認は登録から 24 時間、ADR-0087）を過ぎたトークンには送らない |
 | — | `erasure.replay` | 手動（運用者の CLI。リストアの後、web を止めたまま） | なし | 消去の控え（`erasure/<resident_id>.json`）の住民ごとに J7 を積み直し、`erasure_log` の 3 つの表の残りの行を消し、J14 を 1 回積む（ADR-0096 の D4） |
-| — | `keys.reencrypt` | 手動（運用者の CLI。鍵の新しい版を全プロセスに配り、暗号化の版を切り替えたあと。配達の窓が閉じた直後に始める [assumed]） | `{kind: 'letter' \| 'email', from_version}` | 版 `from_version` で暗号化した手紙の本文（AAD は同じ手紙の ID）か、`credentials` のメールアドレスと TOTP の秘密・`auth_tokens` の変更中の新しいメールアドレス・送る前のトークン・前のメールアドレスの暗号化した値（`kind: 'email'`。列ごとの版で選ぶ、ADR-0102 の D5・D6）を、1,000 件ずつのトランザクションで今の版に暗号化し直す。残った行から続けられる（冪等）。平文を DB・ログ・ペイロードに書かない（ADR-0021・ADR-0052 の D8、手順は `environment.md` §8.3） |
+| — | `keys.reencrypt` | 手動（運用者の CLI。鍵の新しい版を全プロセスに配り、暗号化の版を切り替えたあと。配達の窓が閉じた直後に始める [assumed]） | `{kind: 'letter' \| 'email', from_version}` | 版 `from_version` で暗号化した手紙の本文（AAD は同じ手紙の ID）か、`credentials` のメールアドレスと TOTP の秘密・`auth_tokens` の変更中の新しいメールアドレス・送る前のトークン・前のメールアドレスの暗号化した値（`kind: 'email'`。列ごとの版で選ぶ、ADR-0117 の D5・D6）を、1,000 件ずつのトランザクションで今の版に暗号化し直す。残った行から続けられる（冪等）。平文を DB・ログ・ペイロードに書かない（ADR-0021・ADR-0052 の D8、手順は `environment.md` §8.3） |
 
 **毎日のジョブのスケジュール（J9〜J11・J14。J9 は作るときだけ）**: 配達回の窓（01:00〜12:30 JST と 14:00〜21:30 JST。手紙の時間帯の終わりと手紙の通知の期限を含む、ADR-0035）
 を避けて置く [assumed]。例: 12:30 JST、23:00 JST など。
 
-**段階**: J10〜J12 は段階 3（F-16）で作る。J9 は OQ-088 の答えで `vacant_expired` への遷移を作るときだけ、その遷移と同じ変更で作る（ADR-0062 の D1・D2、ADR-0060 の D3、`roadmap.md` §6）。MVP で作るのは J0〜J8・J14・J15・J16・J17・J18・`erasure.replay`・`keys.reencrypt`（J18 は M1。J14 は M1 で確認が済まない登録（ADR-0087）と `rate_limit_buckets`・`auth_tokens`（ADR-0102 の D4・D6、ADR-0091 の D14）の対象だけを作り、ほかの対象は M6 で足す。J15 は M3、J16・J17 は M5、`keys.reencrypt` は M6、`roadmap.md` §4）。
+**段階**: J10〜J12 は段階 3（F-16）で作る。J9 は OQ-088 の答えで `vacant_expired` への遷移を作るときだけ、その遷移と同じ変更で作る（ADR-0062 の D1・D2、ADR-0060 の D3、`roadmap.md` §6）。MVP で作るのは J0〜J8・J14・J15・J16・J17・J18・`erasure.replay`・`keys.reencrypt`（J18 は M1。J14 は M1 で確認が済まない登録（ADR-0087）と `rate_limit_buckets`・`auth_tokens`（ADR-0117 の D4・D6、ADR-0091 の D14）の対象だけを作り、ほかの対象は M6 で足す。J15 は M3、J16・J17 は M5、`keys.reencrypt` は M6、`roadmap.md` §4）。
 J13 は段階 2（F-11）。
 
 **今の段階で設計しない処理**（理由を添える）:
@@ -505,7 +505,7 @@ J0 が判断し `singletonKey` で積む。
 0. 認証情報とセッションを消す（ADR-0091 の D8。1 つのトランザクションで次の順。外部キーを CASCADE にしないので、指す側から消す）
    1. その住民の通知の購読（`push_subscriptions`）の残りの行と、それを指す送った記録（`delivery_notifications`）を消す（退去の受付で消えていれば何もしない、ADR-0091 の D7）
    2. その住民のセッション（`sessions`）の行をすべて消す（受付で `invalidated_at` を付けた行・期限切れの行も含む）
-   3. その住民の確認と再設定のトークン（`auth_tokens`。使った行・期限を過ぎた行・変更中の新しいメールアドレスの行も含む、ADR-0102 の D6）をすべて消す（送る前のトークンと前のアドレスの列 `mail_token_*`・`old_email_*` も行と一緒に消える、ADR-0102 の D7）
+   3. その住民の確認と再設定のトークン（`auth_tokens`。使った行・期限を過ぎた行・変更中の新しいメールアドレスの行も含む、ADR-0117 の D6）をすべて消す（送る前のトークンと前のアドレスの列 `mail_token_*`・`old_email_*` も行と一緒に消える、ADR-0117 の D7）
    4. その住民の認証情報（`credentials`。メールの暗号化した値・検索用の HMAC・パスワードのハッシュ・TOTP の秘密）の行を消す
 
    同じトランザクションで、消した `sessions`・`auth_tokens`・`credentials` の行を `erasure_log` に記録する（`table_name` は `sessions`・`auth_tokens`・`credentials`、`record_id` は行の ID。`credentials` は `resident_id`。`ON CONFLICT (table_name, record_id) DO NOTHING`、ADR-0096 の D2）
@@ -513,7 +513,7 @@ J0 が判断し `singletonKey` で積む。
 2. 掲示板投稿（掲載前）を `deleted` に変更・`body` を消去し、同じトランザクションで J8 を積む
 3. 掲示板投稿（掲載済み）を `deleted` に変更・`body` を消去し、同じトランザクションで J8 を積む
 4. 住所録（所有するもの）を削除する
-5. ブロック（blocker / blocked）を削除する。ロール（`staff_roles`、`resident_id` が本人。モデレーターだけ行がある）を削除する（ADR-0091 の D13・ADR-0102 の D5。`erasure_log` に記録しない）
+5. ブロック（blocker / blocked）を削除する。ロール（`staff_roles`、`resident_id` が本人。モデレーターだけ行がある）を削除する（ADR-0091 の D13・ADR-0117 の D5。`erasure_log` に記録しない）
 6. 通知を送った記録（`delivery_notifications`、`resident_id` が本人）の残りを削除する（ADR-0091・ADR-0076。購読と一緒に受付か 0 で消えていれば何もしない）
    興味（`resident_interests`）と推し量った興味（`inferred_interests`、段階 2）を削除する（ADR-0039 の D5・ADR-0045 の D5）。2・3 で消した投稿から作った記事（`newspaper_articles`）は J8 が消す
    新聞の誕生日の欄に載った行（`newspaper_birthday_entries`、`resident_id` が本人の行。組 1・2 を作る段階から）を消し、同じトランザクションで、行のあった版の紙面の J8 を積む（ADR-0074 の D9）
@@ -678,8 +678,8 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 | `letters`（`state = 'delivered'`）と、その `letter_recipients`・`mailbox_items`（`kind = 'letter'`・`item_id` がその手紙の行） | `settled_at < now() - interval '30 days'`（送信済みに出す期間を過ぎた、ADR-0091 の D5 [assumed]）で、かつその手紙の `mailbox_items` に `deleted_at IS NULL` の行が 1 つもない（受取人全員が削除した。受取人の退去で行が消えたものを含む、ADR-0091 の D3）。3 つの表を同じトランザクションで消す。`reports` の行があれば消さない（D4）。`erasure_log` に記録しない（D6） |
 | `sessions`（期限切れ）と、それを指す `push_subscriptions`・`delivery_notifications` | `expires_at < now()`（ADR-0091 の保持期間 [assumed]）。外部キーを CASCADE にしないので、同じトランザクションで `delivery_notifications` → `push_subscriptions` → `sessions` の順に消す。`erasure_log` に記録しない（D6）。ログアウトしたセッションの行は API が消す（`security.md` §2.1） |
 | メールの確認が済まない登録（`auth_tokens`・`resident_interests`・`tenancies`・`addresses`・`credentials`・`residents`） | `credentials.email_verified_at IS NULL AND credentials.created_at < $1`（`$1` は実行の始めに時計から読んだ時刻 − 24 時間、§1 の 8・ADR-0112。ちょうど 24 時間の登録は残す。ADR-0087 の D1・D4・ADR-0091 の D14 [assumed]。OQ-046 → 決定）。1,000 件ずつ住民の ID を引き、登録ごとに 1 つのトランザクションで `credentials` の行を `FOR UPDATE` でロックして条件を確かめ直してから（登録の経路と同じ関数 `src/domain/registrations/expired.ts`）、`auth_tokens` → `resident_interests` → `tenancies` → `addresses` → `credentials` → `residents` の順に消す（外部キーを CASCADE にしないので指す側から。`address_book_daily_counts` は `residents` の削除の CASCADE）。確認が済まない登録はログインできないので、ほかに指す行はない。`erasure_log` に記録しない。行が消えた住所は使われたことのない住所として候補に戻る（D6）。J14 は毎日 1 回なので、期限を過ぎた登録の住所は最長で登録から約 48 時間、入居と出る（D7）。同じ住所か同じメールアドレスの登録の要求は、J14 を待たずに同じ順で消す（D5、`api.md` §7 F-02）。1 件を消せない（外部キー違反など）ときは、その登録のトランザクションだけを戻して飛ばし、同じ回の残りの問い合わせから除いて続ける。飛ばした登録ごとに `alert=retention_purge_skipped`（`resident_id` と例外の名前だけ。例外のメッセージと住所は書かない）を 1 行ログに書く `[assumed]`。ジョブは成功で終わり、出力に `{ purged, skipped }`（数だけ。どの登録かはログの行で分かる）を書く `[assumed]`。飛ばした登録は次の回にもう一度試す `[assumed]`。接続が取れない・期限切れの登録を引く問い合わせの失敗はジョブの失敗で、§5 の再試行に従う `[assumed]` |
-| `rate_limit_buckets` | `window_start < $1 - interval '1 day'`（`$1` は実行の始めに時計から読んだ時刻、§1 の 8・ADR-0112。ちょうど 1 日の行は残す。ADR-0102 の D4・ADR-0091 の D14。いちばん長い窓が 1 日、ADR-0088）。HMAC の鍵を入れ替えた前の鍵の行もこの条件で消える（`environment.md` §8）。消し方は下の「数えの行とトークンの消し方」。`erasure_log` に記録しない |
-| `auth_tokens`（期限切れ） | `expires_at < $1`（`$1` は同じ時計の時刻。ちょうど期限の行は残す。ADR-0102 の D6・ADR-0091 の D14 [assumed]）。使った行も期限まで残す。J18 が送れずに残った `mail_token_*`・`old_email_*` も行と一緒に消える（ADR-0102 の D7）。確認が済まない登録の行の削除のあとに動くので、残りの期限切れのトークンだけを消す。消し方は下の「数えの行とトークンの消し方」。`erasure_log` に記録しない |
+| `rate_limit_buckets` | `window_start < $1 - interval '1 day'`（`$1` は実行の始めに時計から読んだ時刻、§1 の 8・ADR-0112。ちょうど 1 日の行は残す。ADR-0117 の D4・ADR-0091 の D14。いちばん長い窓が 1 日、ADR-0088）。HMAC の鍵を入れ替えた前の鍵の行もこの条件で消える（`environment.md` §8）。消し方は下の「数えの行とトークンの消し方」。`erasure_log` に記録しない |
+| `auth_tokens`（期限切れ） | `expires_at < $1`（`$1` は同じ時計の時刻。ちょうど期限の行は残す。ADR-0117 の D6・ADR-0091 の D14 [assumed]）。使った行も期限まで残す。J18 が送れずに残った `mail_token_*`・`old_email_*` も行と一緒に消える（ADR-0117 の D7）。確認が済まない登録の行の削除のあとに動くので、残りの期限切れのトークンだけを消す。消し方は下の「数えの行とトークンの消し方」。`erasure_log` に記録しない |
 | `moderation_queue` | `coalesce(processed_at, created_at) < now() - interval '1 year'`（1 年は ADR-0091、起点は ADR-0095 の D4 [assumed]）。持ち越した行は持ち越した時刻から、`processed_at` が NULL のまま残った行は入れた時刻から数える |
 | `moderation_actions` | `created_at < now() - interval '1 year'` |
 | `reports` | `closed_at < now() - interval '1 year'` |
@@ -794,30 +794,30 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 
 メールを送るのは worker だけ（`MAIL_ADAPTER` は worker の変数、`environment.md` §8.1）。web は送らず、このジョブを積むだけ（§1 の 1）。
 
-**きっかけ**: キュー。API が次の 6 つの契機を処理するのと同じトランザクションで、`auth_tokens` の行か列（ADR-0102 の D6・D7）と一緒に `jobs` に積む `[assumed]`。使用中のメールアドレスでの登録だけは、行も列も書かずにジョブだけを積む（ADR-0102 の D8）。トランザクションが巻き戻れば、値もジョブも残らない（§1 の 2）。`singletonKey` は `'mail.send:<kind>:<auth_token_id>'`、`registration_attempt_notice` は `'mail.send:registration_attempt_notice:<resident_id>'`（§5）。
+**きっかけ**: キュー。API が次の 6 つの契機を処理するのと同じトランザクションで、`auth_tokens` の行か列（ADR-0117 の D6・D7）と一緒に `jobs` に積む `[assumed]`。使用中のメールアドレスでの登録だけは、行も列も書かずにジョブだけを積む（ADR-0117 の D8）。トランザクションが巻き戻れば、値もジョブも残らない（§1 の 2）。`singletonKey` は `'mail.send:<kind>:<auth_token_id>'`、`registration_attempt_notice` は `'mail.send:registration_attempt_notice:<resident_id>'`（§5）。
 
 | 契機（経路、`api.md` §7 F-02） | `kind` | 積むとき（積まないときも応答は同じ、ADR-0080 の D4・D6・D7） | 同じトランザクションで書く値 | 宛先の値 |
 |---|---|---|---|---|
 | 登録（`POST /api/v1/registrations`） | `email_verification` | 新しい登録の割り当てができて 201 を返すとき。400・409・429 では何も作らないので積まない | `auth_tokens` の行と `mail_token_*` | `credentials.email_encrypted` |
-| 使用中のメールアドレスでの登録（`POST /api/v1/registrations`。要求の `email_hmac` が、確認が済んだ住民か、確認が済まず登録から 24 時間を過ぎていない登録に当たる） | `registration_attempt_notice` | 住所の割り当てを戻して（どの行も作らず）同じ 201 を返すとき。同じメールアドレスの同時の登録に UNIQUE で負けたときは、巻き戻したあと別の短いトランザクションで積む。400・409・429 では積まない（ADR-0102 の D8） | なし（ジョブだけ。ペイロードは `{kind, resident_id}`） | 当たった `resident_id` の `credentials.email_encrypted` |
+| 使用中のメールアドレスでの登録（`POST /api/v1/registrations`。要求の `email_hmac` が、確認が済んだ住民か、確認が済まず登録から 24 時間を過ぎていない登録に当たる） | `registration_attempt_notice` | 住所の割り当てを戻して（どの行も作らず）同じ 201 を返すとき。同じメールアドレスの同時の登録に UNIQUE で負けたときは、巻き戻したあと別の短いトランザクションで積む。400・409・429 では積まない（ADR-0117 の D8） | なし（ジョブだけ。ペイロードは `{kind, resident_id}`） | 当たった `resident_id` の `credentials.email_encrypted` |
 | 確認のメールの送り直し（`POST /api/v1/email-verification-requests`） | `email_verification` | 確認が済まず、登録から 24 時間を過ぎていない登録があるときだけ（ADR-0087 の D2。新しい行の `expires_at` は登録の行と同じ時刻） | 同上 | `credentials.email_encrypted` |
 | パスワードの再設定の依頼（`POST /api/v1/password-reset-requests`） | `password_reset` | 確認が済んだ住民がいるときだけ（ADR-0080 の D7） | 同上 | `credentials.email_encrypted` |
-| メールアドレスの変更の要求（`PUT /api/v1/me/email`） | `email_change` | 新しいアドレスをほかの住民が使っていないときだけ（ADR-0090 の D7）。401・429 では積まない | 同上 | `auth_tokens.new_email_encrypted` |
-| メールアドレスの変更の確認（`POST /api/v1/email-verifications`、`purpose = 'email_change'` のトークン） | `email_change_notice` | トークンが通り、`credentials` を新しいアドレスに書き換えるとき（ADR-0090 の D7）。400 `token_invalid` では積まない | そのトークンの行の `used_at` と `old_email_*`（前のアドレス） | `auth_tokens.old_email_encrypted` |
+| メールアドレスの変更の要求（`PUT /api/v1/me/email`） | `email_change` | 新しいアドレスをほかの住民が使っていないときだけ（ADR-0116 の D7）。401・429 では積まない | 同上 | `auth_tokens.new_email_encrypted` |
+| メールアドレスの変更の確認（`POST /api/v1/email-verifications`、`purpose = 'email_change'` のトークン） | `email_change_notice` | トークンが通り、`credentials` を新しいアドレスに書き換えるとき（ADR-0116 の D7）。400 `token_invalid` では積まない | そのトークンの行の `used_at` と `old_email_*`（前のアドレス） | `auth_tokens.old_email_encrypted` |
 
 リンクのメール（`email_verification`・`password_reset`・`email_change` の 3 種類）では `kind` は `auth_tokens.purpose` と同じ。同じ住民・同じ `purpose` の前のまだ使っていない `auth_tokens` の行は、同じトランザクションで消す（`db.md` §2 の `auth_tokens`）。行と一緒に `mail_token_*` も消えるので、前の J18 は送らずに終わる（手順 1）。
 
-**入力**: `{kind, auth_token_id}`。`registration_attempt_notice` だけは `{kind, resident_id}`（この要求では `auth_tokens` の行を作らないため、ADR-0102 の D8）。ペイロードは、確認・再設定のトークンとメールアドレスの平文も暗号文も含めない（`security.md` T-03・§2.5。§1 の 3 の ID だけ）。
+**入力**: `{kind, auth_token_id}`。`registration_attempt_notice` だけは `{kind, resident_id}`（この要求では `auth_tokens` の行を作らないため、ADR-0117 の D8）。ペイロードは、確認・再設定のトークンとメールアドレスの平文も暗号文も含めない（`security.md` T-03・§2.5。§1 の 3 の ID だけ）。
 種類を足すときは、その種類が引く行の ID だけをペイロードに足す。
 
 **宛先と本文の組み立て**（worker のメモリの中だけで平文にする）:
 - 宛先: `email_verification`・`password_reset` は `auth_tokens.resident_id` の `credentials.email_encrypted` を、`email_change` は `auth_tokens.new_email_encrypted` を、`email_change_notice` は `auth_tokens.old_email_encrypted` を、`registration_attempt_notice` は `resident_id` の `credentials.email_encrypted` を、`EMAIL_KEYRING` で復号する（AAD は `db.md` §2 の各列のとおり）。
-- トークン（リンクのメールだけ）: `auth_tokens.mail_token_encrypted` を `EMAIL_KEYRING` で復号する（AAD は `id` と用途 `auth_token_mail`、ADR-0102 の D7）。`auth_tokens.token_hash` の鍵（`RESET_TOKEN_SIGNING_KEY`）は web だけが持ち、worker はトークンを作りも確かめもしない（`environment.md` §8.1）。
-- 本文: リンクのメールは、`kind` ごとの決まった文面に、リンク（`PUBLIC_BASE_URL` の画面の URL の後ろに `#token=<トークン>`。確認の画面のパスは `/verify-email`（`email_verification` と `email_change` で同じ画面）、再設定の画面のパスは `/reset-password` `[assumed]`）と期限（`auth_tokens.expires_at` を JST で）を入れる `[assumed]`。トークンは URL のフラグメントに置き、サーバーのアクセスログと `Referer` に出さない。画面（C1）がフラグメントから読んで `POST /api/v1/email-verifications`・`POST /api/v1/password-resets` の本文で送る。`email_change_notice` は、メールアドレスが変わったことと変わった日時（`used_at` を JST で）だけの決まった文面で、リンクも新しいアドレスも載せない `[assumed]`。`registration_attempt_notice` は、送るときの `credentials.email_verified_at` で 2 つに分けた決まった文面で、どちらも、このメールアドレスで登録の要求があったが、すでに登録に使われていること・心当たりがなければ何もしなくてよいこと、を書く。確認が済んだ住民には、パスワードを忘れたなら再設定の依頼（`POST /api/v1/password-reset-requests`）ができること、を足す。確認が済まない登録には、前の確認のメールで登録を済ませられること・届いていなければ確認のメールの送り直しの依頼（`POST /api/v1/email-verification-requests`）ができること・確認しないまま登録から 24 時間を過ぎると登録は消えること、を足し、再設定の案内は書かない（再設定のメールは確認が済んだ住民にしか送られない、ADR-0080 の D7）。この知らせで確認のメールは送り直さない。リンク・要求で選ばれた住所・要求の IP を載せない（ADR-0102 の D8）`[assumed]`。どの種類も、住所・ニックネーム・年齢・誕生日は載せない。
+- トークン（リンクのメールだけ）: `auth_tokens.mail_token_encrypted` を `EMAIL_KEYRING` で復号する（AAD は `id` と用途 `auth_token_mail`、ADR-0117 の D7）。`auth_tokens.token_hash` の鍵（`RESET_TOKEN_SIGNING_KEY`）は web だけが持ち、worker はトークンを作りも確かめもしない（`environment.md` §8.1）。
+- 本文: リンクのメールは、`kind` ごとの決まった文面に、リンク（`PUBLIC_BASE_URL` の画面の URL の後ろに `#token=<トークン>`。確認の画面のパスは `/verify-email`（`email_verification` と `email_change` で同じ画面）、再設定の画面のパスは `/reset-password` `[assumed]`）と期限（`auth_tokens.expires_at` を JST で）を入れる `[assumed]`。トークンは URL のフラグメントに置き、サーバーのアクセスログと `Referer` に出さない。画面（C1）がフラグメントから読んで `POST /api/v1/email-verifications`・`POST /api/v1/password-resets` の本文で送る。`email_change_notice` は、メールアドレスが変わったことと変わった日時（`used_at` を JST で）だけの決まった文面で、リンクも新しいアドレスも載せない `[assumed]`。`registration_attempt_notice` は、送るときの `credentials.email_verified_at` で 2 つに分けた決まった文面で、どちらも、このメールアドレスで登録の要求があったが、すでに登録に使われていること・心当たりがなければ何もしなくてよいこと、を書く。確認が済んだ住民には、パスワードを忘れたなら再設定の依頼（`POST /api/v1/password-reset-requests`）ができること、を足す。確認が済まない登録には、前の確認のメールで登録を済ませられること・届いていなければ確認のメールの送り直しの依頼（`POST /api/v1/email-verification-requests`）ができること・確認しないまま登録から 24 時間を過ぎると登録は消えること、を足し、再設定の案内は書かない（再設定のメールは確認が済んだ住民にしか送られない、ADR-0080 の D7）。この知らせで確認のメールは送り直さない。リンク・要求で選ばれた住所・要求の IP を載せない（ADR-0117 の D8）`[assumed]`。どの種類も、住所・ニックネーム・年齢・誕生日は載せない。
 - 宛先・トークン・本文を、ログ・例外のメッセージ・ジョブの出力に書かない（`security.md` §2.5）。
 
 **手順**:
-1. `auth_token_id` で `auth_tokens` を引く。送る値（リンクのメールは `mail_token_encrypted`、`email_change_notice` は `old_email_encrypted`）がなければ（送った・前のトークンとして消えた・確認が済まない登録や退去や期限で行が消えた）、何もせずに成功で終わる。`registration_attempt_notice` は `resident_id` で `residents` と `credentials` を引き、`residents.deleted_at` があるか `credentials` の行がなければ（退去や J14 で消えた）、何もせずに成功で終わる（ADR-0102 の D8）。
+1. `auth_token_id` で `auth_tokens` を引く。送る値（リンクのメールは `mail_token_encrypted`、`email_change_notice` は `old_email_encrypted`）がなければ（送った・前のトークンとして消えた・確認が済まない登録や退去や期限で行が消えた）、何もせずに成功で終わる。`registration_attempt_notice` は `resident_id` で `residents` と `credentials` を引き、`residents.deleted_at` があるか `credentials` の行がなければ（退去や J14 で消えた）、何もせずに成功で終わる（ADR-0117 の D8）。
 2. リンクのメールで、`used_at IS NOT NULL`・`expires_at <= now()`・`purpose` が `kind` と違う、のどれかなら、送らずに `mail_token_*` を NULL にして終わる。`email_change_notice` は期限を見ない（確認が通ったあとの知らせのため）。
 3. 宛先と、リンクのメールならトークンを復号し、本文を組み、メールのアダプタで送る。
 4. 送れたら、送った値の 2 列（`mail_token_*` か `old_email_*`）を NULL にする（トークンと前のアドレスの暗号文を DB に残さない）。`registration_attempt_notice` は書く列がなく、送ったら終わる。
@@ -825,21 +825,21 @@ J0 も `state = 'pending'` の滞留分を拾い直す [assumed]。
 **M1 の実装**（YGO-096・YGO-120・YGO-124・YGO-122・YGO-123）: ハンドラは `src/jobs/handlers/mail-send.ts`。M1 で送る `kind` は `email_verification`（登録と送り直し）・`password_reset`（再設定の依頼。心当たりがなければ捨ててよく、パスワードは変わらないことを書く `[assumed]`）・`email_change`（メールアドレスの変更の要求。新しいアドレスへ、開くまで前のアドレスのままであること・心当たりがなければ捨ててよいことを書く `[assumed]`）・`email_change_notice`（変更の確認のあと前のアドレスへ）・`registration_attempt_notice`（使用中のメールアドレスでの登録の持ち主へ。上の「本文」の 2 つの文面で、語は `[assumed]`）。`registration_attempt_notice` は登録の経路（`src/domain/registrations/register.ts`、YGO-141）が、使用中のメールアドレスのときは住所の割り当てを戻した同じトランザクションで、同時の登録で UNIQUE に負けたときは別の短いトランザクションで積む（TC-027）。決まった 5 種類のほかの `kind` は `MailKindNotImplementedError` で失敗にし、送らず列も変えない `[assumed]`（積む口が先に断るので、ふつうは届かない）。手順 1〜4 はトランザクションを張らずに 1 本ずつ問い合わせ、送るあいだに行を握らない `[assumed]`。最後の回（runner が渡す `retryCount` が `retryLimit` に届いた回。pg-boss は 2 回目からの取り出しで `retry_count` を 1 増やし、`retry_count < retry_limit` でなければ fail で `failed` にする）に失敗したら、下の「再試行と尽きたとき」の `alert=mail_failed` の 1 行を書いてから投げ直す。6 つの契機と手順 1〜4・再試行が尽きたときの確かめは TC-028（`test/test_TC_028_j18_mail_send_job.test.ts`）。
 
 **冪等性**:
-- 同じ種類・同じ行の J18 は `singletonKey` で同時に 2 つ走らない。送ったあと 4 の前に落ちると、再試行でまれに 2 通届く。J12・J15 と同じく許容する `[assumed]`。リンクの 2 通は同じトークンなので、使えるのはどちらか 1 回だけ（ADR-0102 の D6）。
+- 同じ種類・同じ行の J18 は `singletonKey` で同時に 2 つ走らない。送ったあと 4 の前に落ちると、再試行でまれに 2 通届く。J12・J15 と同じく許容する `[assumed]`。リンクの 2 通は同じトークンなので、使えるのはどちらか 1 回だけ（ADR-0117 の D6）。
 - 送り直しは新しいトークンの行と新しい J18 になる。前のトークンは消えるので、前のメールのリンクは 400 `token_invalid` になる。
 - 再設定の依頼も同じで、同じ住民の前のまだ使っていない `password_reset` の行を同じトランザクションで消してから、新しいトークンの行と新しい J18 を作る。前の再設定のメールのリンクは使えなくなり、使えるリンクはいつも最後の 1 通だけになる `[assumed]`。
-- `registration_attempt_notice` は `singletonKey` が `resident_id` ごとなので、キューで待つあいだに同じ住民へ積んだ知らせは 1 通にまとまる。送ったあとの新しい要求は、また 1 通になる（登録の流量の制限の中、`security.md` §3.5）（ADR-0102 の D8）。
-- `registration_attempt_notice` は送った印の列を持たない（手順 4 で書く列がない）ので、同じジョブが 2 回動く（送ったあと完了を書く前に落ちて再試行する、など）と 2 通届く。リンクを持たない知らせで害が小さいので、これを許す `[assumed]`（ADR-0102 の D8）。
+- `registration_attempt_notice` は `singletonKey` が `resident_id` ごとなので、キューで待つあいだに同じ住民へ積んだ知らせは 1 通にまとまる。送ったあとの新しい要求は、また 1 通になる（登録の流量の制限の中、`security.md` §3.5）（ADR-0117 の D8）。
+- `registration_attempt_notice` は送った印の列を持たない（手順 4 で書く列がない）ので、同じジョブが 2 回動く（送ったあと完了を書く前に落ちて再試行する、など）と 2 通届く。リンクを持たない知らせで害が小さいので、これを許す `[assumed]`（ADR-0117 の D8）。
 
 **再試行と尽きたとき**:
 - 再試行は §5（5 回、指数の間隔、1 回 300 秒まで）。再設定の 30 分の中で尽きる `[assumed]`。
-- 尽きたら、ジョブは `failed` で終わり、最後の回にだけ `alert=mail_failed kind=<kind> auth_token_id=<id>`（`registration_attempt_notice` は `alert=mail_failed kind=registration_attempt_notice resident_id=<id>`）を 1 行ログに書く。決まった 5 種類のほかの `kind` と UUID の形でない ID は、値を書かずに `alert=mail_failed kind=unknown` だけにする `[assumed]`。宛先・トークン・本文・例外のメッセージは書かない（`security.md` §2.5）。残った `mail_token_*`・`old_email_*` は、J14 が `auth_tokens` の行を消すとき（期限切れのトークンか、確認が済まない登録の削除）に行と一緒に消える（ADR-0102 の D7）。
+- 尽きたら、ジョブは `failed` で終わり、最後の回にだけ `alert=mail_failed kind=<kind> auth_token_id=<id>`（`registration_attempt_notice` は `alert=mail_failed kind=registration_attempt_notice resident_id=<id>`）を 1 行ログに書く。決まった 5 種類のほかの `kind` と UUID の形でない ID は、値を書かずに `alert=mail_failed kind=unknown` だけにする `[assumed]`。宛先・トークン・本文・例外のメッセージは書かない（`security.md` §2.5）。残った `mail_token_*`・`old_email_*` は、J14 が `auth_tokens` の行を消すとき（期限切れのトークンか、確認が済まない登録の削除）に行と一緒に消える（ADR-0117 の D7）。
 - 住民の側は、応答（201・202・204）は変わらず、メールが届かない。リンクのメールは、確認の送り直しか再設定の依頼でやり直せる（流量の制限の中、`security.md` §3.5）。前のアドレスへの知らせと、使用中のメールアドレスでの登録の知らせ（`registration_attempt_notice`）はやり直さない `[assumed]`。
 
 **確認の期限との関係**:
 - 期限は `auth_tokens.expires_at` だけで決まり、J18 の遅れ・再試行・送り直しで延びない（確認は登録から 24 時間、ADR-0087 の D2。再設定は発行から 30 分、ADR-0080 の D2）。期限を過ぎたトークンには送らない（手順 2）。
 - 確認が済まないまま 24 時間を過ぎた登録を J14 か同じ住所・同じメールアドレスの登録の要求が消すと（ADR-0087 の D4・D5）、`auth_tokens` の行と一緒に `mail_token_*` も消え、残った J18 は送らずに終わる（手順 1）。
-- `email_change_notice` は、`email_change` のトークンの期限（発行から 24 時間）のあとの J14 が行を消すまでに送る。期限の直前に確認が通り、送れないまま J14 が行を消したときは送らずに終わる（ADR-0102 の D7）。
+- `email_change_notice` は、`email_change` のトークンの期限（発行から 24 時間）のあとの J14 が行を消すまでに送る。期限の直前に確認が通り、送れないまま J14 が行を消したときは送らずに終わる（ADR-0117 の D7）。
 
 **送り先**: `MAIL_ADAPTER` のアダプタ（ADR-0033）。開発とテストはモック（`mock`、既定）かローカルの SMTP（`smtp_local`、宛先はループバックだけ）。本番のメール送信サービスは、マスターの事前承認を得て選ぶまで作らない（OQ-049、持ち越し）。M1 はモックのまま。
 
@@ -1010,7 +1010,7 @@ worker が止まると J0 は書けないので、J0 の心拍がないことは
 | 記事の打ち切りのあとの J16 | 記事の打ち切りのあと（J3 が `template` の行を入れて組んだあと）に、動き続けていた J16 がモックの LLM の出力を書こうとしても `newspaper_articles` の行が増えず変わらないこと。そのあとの J3 の再試行と J8 の組み直しで、それぞれの版の HTML がバイト単位で同じになること（ADR-0055 の D8、`roadmap.md` A-05） |
 | 版の決定性と新聞の部分一意索引 | J4 を 2 回動かしても、住民に届く版が同じで、新聞が 1 つだけであること。2 回のあいだに興味を変えても新聞が 2 つにならないこと（`roadmap.md` A-17 (2)） |
 | LLM に渡すもの | モックの文章アダプタが受け取る入力に、手紙の本文・住所・ID・ニックネーム・住民ごとの興味の目印の文字列が入らないこと（`roadmap.md` A-17 (3)） |
-| 確認と再設定のメール（J18） | 登録・送り直し・再設定の依頼・メールアドレスの変更の要求が、同じトランザクションで `auth_tokens` の行（`mail_token_*` を含む）と J18 を 1 つずつ作り、要求が巻き戻ればどれも残らないこと。メールアドレスの変更の確認が、同じトランザクションで `credentials` の書き換え・`old_email_*`・J18（`email_change_notice`）を作り、モックが前のアドレス（`example.invalid` の偽のアドレス）にリンクのない知らせを 1 通受けること。使用中のメールアドレス（確認が済んだ住民と、確認が済まず 24 時間の中の登録の両方）での登録が、新しい登録と同じ 201 と同じ本文を返し、`residents`・`credentials`・`addresses`・`tenancies`・`auth_tokens` の行を作らず、J18（`registration_attempt_notice`、ペイロードは `{kind, resident_id}`）を 1 つだけ積み、モックが持ち主のアドレスにリンクも要求の住所も載らない知らせを 1 通受けること。その知らせが、確認が済んだ住民では再設定の依頼の案内を含み、確認が済まない登録では確認のメールの送り直しの依頼の案内を含んで再設定の案内を含まないこと。同じ住民への知らせを待つあいだに 2 回積んでも 1 通になること。期限切れの確認が済まない登録のメールアドレスでは、知らせでなく新しい登録になること（ADR-0102 の D8）。`jobs` のペイロードと、ログ・例外の出力に、トークンとメールアドレス（テストの値は `example.invalid` の偽のアドレス）の文字列が出ないこと。モックのメールのアダプタが受けたリンクのトークンで `POST /api/v1/email-verifications` が 204 になること。送ったあと `mail_token_*`・`old_email_*` が NULL になること。リンクのメールと `email_change_notice` の J18 を 2 回動かしてもモックが受けるメールが増えないこと（`registration_attempt_notice` は送った印を持たないので、2 回動かすと 2 通になることを許す。§4 J18 の冪等性）。期限を過ぎた・使った・送り直しで消えたトークンの J18 は送らないこと。モックが失敗し続けると再試行が尽きて `alert=mail_failed` を最後の回にだけ 1 行書き、確認の期限が変わらないこと（ADR-0087） |
+| 確認と再設定のメール（J18） | 登録・送り直し・再設定の依頼・メールアドレスの変更の要求が、同じトランザクションで `auth_tokens` の行（`mail_token_*` を含む）と J18 を 1 つずつ作り、要求が巻き戻ればどれも残らないこと。メールアドレスの変更の確認が、同じトランザクションで `credentials` の書き換え・`old_email_*`・J18（`email_change_notice`）を作り、モックが前のアドレス（`example.invalid` の偽のアドレス）にリンクのない知らせを 1 通受けること。使用中のメールアドレス（確認が済んだ住民と、確認が済まず 24 時間の中の登録の両方）での登録が、新しい登録と同じ 201 と同じ本文を返し、`residents`・`credentials`・`addresses`・`tenancies`・`auth_tokens` の行を作らず、J18（`registration_attempt_notice`、ペイロードは `{kind, resident_id}`）を 1 つだけ積み、モックが持ち主のアドレスにリンクも要求の住所も載らない知らせを 1 通受けること。その知らせが、確認が済んだ住民では再設定の依頼の案内を含み、確認が済まない登録では確認のメールの送り直しの依頼の案内を含んで再設定の案内を含まないこと。同じ住民への知らせを待つあいだに 2 回積んでも 1 通になること。期限切れの確認が済まない登録のメールアドレスでは、知らせでなく新しい登録になること（ADR-0117 の D8）。`jobs` のペイロードと、ログ・例外の出力に、トークンとメールアドレス（テストの値は `example.invalid` の偽のアドレス）の文字列が出ないこと。モックのメールのアダプタが受けたリンクのトークンで `POST /api/v1/email-verifications` が 204 になること。送ったあと `mail_token_*`・`old_email_*` が NULL になること。リンクのメールと `email_change_notice` の J18 を 2 回動かしてもモックが受けるメールが増えないこと（`registration_attempt_notice` は送った印を持たないので、2 回動かすと 2 通になることを許す。§4 J18 の冪等性）。期限を過ぎた・使った・送り直しで消えたトークンの J18 は送らないこと。モックが失敗し続けると再試行が尽きて `alert=mail_failed` を最後の回にだけ 1 行書き、確認の期限が変わらないこと（ADR-0087） |
 | 投稿の記事は見出しだけ（ADR-0054） | 投稿の素材の `newspaper_articles` の行は `body` が NULL であること（LLM の行も `template` の行も）。モックの文章アダプタが投稿の素材に見出しと一緒に目印の文字列を入れたまとめを返しても、その文字列が DB と紙面の HTML のどこにも出ないこと（`roadmap.md` A-17 (6)） |
 
 ---
@@ -1068,7 +1068,7 @@ worker が止まると J0 は書けないので、J0 の心拍がないことは
 | FR-079 | §4 J2（LLM の役割、ADR-0005）|
 | FR-080 | §4 J2（配達前に完了）|
 | FR-081 | §4 J2（人の審査はモデレーター、ADR-0020）|
-| FR-092 | §4 J18（確認・送り直し・再設定・メールアドレスの変更のリンクのメールと、前のアドレスへの変更の知らせと、使用中のメールアドレスでの登録の知らせ、ADR-0080・ADR-0087・ADR-0090・ADR-0102）|
+| FR-092 | §4 J18（確認・送り直し・再設定・メールアドレスの変更のリンクのメールと、前のアドレスへの変更の知らせと、使用中のメールアドレスでの登録の知らせ、ADR-0080・ADR-0087・ADR-0116・ADR-0117）|
 | FR-093 | §4 J7（退去処理、ADR-0091）|
 | FR-094 | 足すジョブはない。年齢を確かめるジョブも、年齢で登録・機能・配達を変えるジョブも置かない（ADR-0027 の D1・D2・ADR-0041 の D2・ADR-0057）|
 | FR-097 | §4 J14（保持期間による削除）|

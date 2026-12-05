@@ -1,11 +1,11 @@
 # 0102 — 認証の表とメールの受け渡し、使用中のメールの登録
 
-- 状態: 採用
+- 状態: 置き換え（→ 0117）
 - 日付: 2026-11-26
 
 ADR-0101 を丸ごと置き換える。ADR-0101 の決定（`sessions` の D1・`staff_roles` の D2・TOTP の秘密の D3・`rate_limit_buckets` の D4・退去と消し方の D5・`auth_tokens` の D6・J18 が送るまでの値の D7）は、同じ番号でこの ADR に移した。中身を変えたのは D7 の J18 のペイロードの項だけ（D8 の知らせの種類のペイロードを足す）。
 新しく決めたのは、すでに使われているメールアドレスで登録したときの応答と、そのアドレスへの知らせ（D8）。`reviews/0003-phase-evaluation-2026-11-26.md` の R-061（YGO-052）による。暫定は `gaps.md` G-051 にあった。
-ADR-0020（ロールの表か列か）・ADR-0080 の D2（確認と再設定のトークンの保存先の表を R-025 で決める）・ADR-0090 の D1・D6・D7（`sessions`・TOTP の秘密・変更中の新しいメールアドレスの置き場と、前のアドレスへの知らせ）・ADR-0088（数えの表）が指す表の定義を、この ADR で決める。それらの決定の中身は変えない。D8 は ADR-0080 の D4（認証なしの認証の経路はアカウントの有無を明かさない）を登録の経路に当てはめるもので、ADR-0080 と ADR-0087 の決定は変えない。
+ADR-0020（ロールの表か列か）・ADR-0080 の D2（確認と再設定のトークンの保存先の表を R-025 で決める）・ADR-0116 の D1・D6・D7（`sessions`・TOTP の秘密・変更中の新しいメールアドレスの置き場と、前のアドレスへの知らせ）・ADR-0088（数えの表）が指す表の定義を、この ADR で決める。それらの決定の中身は変えない。D8 は ADR-0080 の D4（認証なしの認証の経路はアカウントの有無を明かさない）を登録の経路に当てはめるもので、ADR-0080 と ADR-0087 の決定は変えない。
 
 ## 背景
 
@@ -13,22 +13,22 @@ ADR-0020（ロールの表か列か）・ADR-0080 の D2（確認と再設定の
 M1 の受け入れ（`roadmap.md` A-11〜A-13）は、セッションの無効化・再認証の時刻・流量の制限・退去での行の消し方を DB で直接確かめるので、表と列の名前がないとテストが書けない。
 
 メールを送るのは worker（`environment.md` §8.1 の `MAIL_ADAPTER` は worker だけ）で、web は要求と同じトランザクションで J18 を積む。リンクにはトークンの平文が要るが、`auth_tokens.token_hash` は web だけが持つ `RESET_TOKEN_SIGNING_KEY` の HMAC（D6）で、worker はトークンを作ることも、ハッシュから戻すこともできない。
-また ADR-0090 の D7 は、メールアドレスの変更の確認が済んだら前のアドレスに知らせると決めている。確認が済むと `credentials` は新しいアドレスになるので、前のアドレスは DB のどこにも残らない。ジョブのペイロードは ID だけにする（`security.md` T-03、`db.md` §6）ので、どちらの値も worker に渡す置き場が要る。
+また ADR-0116 の D7 は、メールアドレスの変更の確認が済んだら前のアドレスに知らせると決めている。確認が済むと `credentials` は新しいアドレスになるので、前のアドレスは DB のどこにも残らない。ジョブのペイロードは ID だけにする（`security.md` T-03、`db.md` §6）ので、どちらの値も worker に渡す置き場が要る。
 
 登録（`POST /api/v1/registrations`）の要求のメールアドレスが、すでに使われている（`credentials.email_hmac` の UNIQUE に当たる）ときの応答と、その要求で選んだ住所の扱いが、`api.md` にも ADR にも書かれていなかった。ADR-0080 の D4 は、認証なしの認証の経路はどれもアカウントがあるかを状態コードと応答の本文で明かさないと決めており、登録もその 1 つ。
 
 ## 決定
 
 1. **D1 `sessions`**: 1 つのログインに 1 行。
-   - `id` UUID PK（一覧で見せる識別子。Cookie の値とは別、ADR-0090 の D3）
+   - `id` UUID PK（一覧で見せる識別子。Cookie の値とは別、ADR-0116 の D3）
    - `token_hash` bytea NOT NULL UNIQUE（Cookie のセッション ID の SHA-256。セッション ID の平文は DB に持たない）
    - `resident_id` UUID NOT NULL FK→residents（既定の NO ACTION、ADR-0091 の D9）
-   - `created_at`・`last_seen_at`・`expires_at` timestamptz NOT NULL。`expires_at` は `least(created_at + 90 日, last_seen_at + 30 日)`（ADR-0090 の D1）で、`last_seen_at` を書くときに一緒に書く。`last_seen_at` は前に書いた時刻から 1 時間を過ぎた要求のときだけ書く `[assumed]`（要求のたびの UPDATE を避ける）
-   - `reauthenticated_at` timestamptz NOT NULL（ログインと再認証の時刻、ADR-0090 の D5）
-   - `second_factor_at` timestamptz NULL（二要素認証を済ませた時刻、ADR-0090 の D6。NULL = 済ませていない）
-   - `invalidated_at` timestamptz NULL（退去の受付だけが書く、ADR-0090 の D4）
+   - `created_at`・`last_seen_at`・`expires_at` timestamptz NOT NULL。`expires_at` は `least(created_at + 90 日, last_seen_at + 30 日)`（ADR-0116 の D1）で、`last_seen_at` を書くときに一緒に書く。`last_seen_at` は前に書いた時刻から 1 時間を過ぎた要求のときだけ書く `[assumed]`（要求のたびの UPDATE を避ける）
+   - `reauthenticated_at` timestamptz NOT NULL（ログインと再認証の時刻、ADR-0116 の D5）
+   - `second_factor_at` timestamptz NULL（二要素認証を済ませた時刻、ADR-0116 の D6。NULL = 済ませていない）
+   - `invalidated_at` timestamptz NULL（退去の受付だけが書く、ADR-0116 の D4）
    - 索引: (`resident_id`)（一覧・すべて消す・J7）と (`expires_at`)（J14）。
-   - IP アドレスと端末の情報の列は置かない（ADR-0090 の D3）。
+   - IP アドレスと端末の情報の列は置かない（ADR-0116 の D3）。
 2. **D2 `staff_roles`**: ロールの付与の記録（ADR-0020 の「`staff_roles` テーブルか `residents` の列か」は表にする）。
    - PK (`resident_id`, `role`)。`resident_id` UUID FK→residents（既定）。
    - `role` text NOT NULL CHECK(`role IN ('moderator')`)。住民（`resident`）のロールは行を持たない（登録した住民はみな住民）。
@@ -37,7 +37,7 @@ M1 の受け入れ（`roadmap.md` A-11〜A-13）は、セッションの無効�
 3. **D3 TOTP の秘密**: `credentials` に 4 列を足す。別の表は作らない。
    - `totp_secret_encrypted` bytea NULL（AES-256-GCM。鍵はメールアドレスと同じ鍵輪 `EMAIL_KEYRING`、AAD は `resident_id` と用途 `totp` を合わせたもの）
    - `totp_key_version` int NULL（暗号化した鍵の版）
-   - `totp_enabled_at` timestamptz NULL（有効にした時刻。NULL で秘密があれば、登録したがまだ有効にしていない、ADR-0090 の D6）
+   - `totp_enabled_at` timestamptz NULL（有効にした時刻。NULL で秘密があれば、登録したがまだ有効にしていない、ADR-0116 の D6）
    - `totp_last_step` bigint NULL（最後に通したコードの時間の刻み。同じ刻みか前の刻みのコードを通さず、使い回しを拒む `[assumed]`）
    - CHECK: `totp_secret_encrypted` と `totp_key_version` は、どちらも NULL か、どちらも値がある。`totp_enabled_at` は秘密があるときだけ値を持てる。
    - 作り直しと解除（運用者の CLI）は 4 列を NULL にする。
@@ -51,7 +51,7 @@ M1 の受け入れ（`roadmap.md` A-11〜A-13）は、セッションの無効�
    - TOTP の列: `credentials` の行と一緒に J7 の手順 0 で消える。
    - `keys.reencrypt` の `kind: 'email'` は、同じ行の `totp_secret_encrypted` も、`totp_key_version = from_version` の行を今の版に暗号化し直す。
    - `auth_tokens`: J7 の手順 0 で、`credentials` の前にその住民の行をすべて消し、`erasure_log` に記録する（ADR-0091 の D8）。期限を過ぎた行は J14 が消す（ADR-0091 の D14）。D7 の列は行と一緒に消える。
-6. **D6 `auth_tokens`**: メールの確認・パスワードの再設定・メールアドレスの変更の確認のトークン（ADR-0080 の D2・D6・D7、ADR-0090 の D7）。1 回の発行に 1 行。ADR-0080 の D2 が「保存先の表の定義は R-025 で決める」と送っていた表。
+6. **D6 `auth_tokens`**: メールの確認・パスワードの再設定・メールアドレスの変更の確認のトークン（ADR-0080 の D2・D6・D7、ADR-0116 の D7）。1 回の発行に 1 行。ADR-0080 の D2 が「保存先の表の定義は R-025 で決める」と送っていた表。
    - `id` UUID PK。
    - `token_hash` bytea NOT NULL UNIQUE（`HMAC-SHA-256(RESET_TOKEN_SIGNING_KEY, トークン)`。トークンは推測できない 32 バイトの乱数で、メールのリンクにだけ載せる。平文は DB・ログに持たない）。
    - `resident_id` UUID NOT NULL FK→residents（既定、ADR-0091 の D9）。
@@ -83,7 +83,7 @@ M1 の受け入れ（`roadmap.md` A-11〜A-13）は、セッションの無効�
 ## 理由
 
 - **セッション ID のハッシュだけを持つ**: DB やバックアップが漏れても、そのままセッションを乗っ取れない。等値で引ければ足りるので、遅いハッシュは要らない（セッション ID は推測できない乱数）。
-- **一覧の `id` を別の列にする**: 一覧の応答・ログから Cookie の値に戻れない（ADR-0090 の代わりの案）。
+- **一覧の `id` を別の列にする**: 一覧の応答・ログから Cookie の値に戻れない（ADR-0116 の代わりの案）。
 - **`expires_at` を 1 列にする**: J14 と認証の確かめが 1 つの比較で済み、ADR-0091 の保持期間の条件（`expires_at < now()`）をそのまま使える。
 - **ロールを表にする**: ロールの付与の記録（`granted_at`・`granted_by`）を `residents` に持たせると、ほとんどの住民で NULL の列が増える。ロールを足すときも行を足すだけで済む（ADR-0020 の「将来の追加の余地」）。
 - **TOTP の秘密を `credentials` に置く**: 退去で J7 の手順 0 が最初に消す範囲と、鍵の入れ替えで暗号化し直す範囲を 1 つの表にまとめる、という `credentials` を分けた理由（`db.md` §2）にそのまま当たる。
