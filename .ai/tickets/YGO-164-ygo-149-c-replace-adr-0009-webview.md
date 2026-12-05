@@ -1,5 +1,5 @@
 # YGO-164 K-023 ADR-0009 を WebView のアプリ化の方針を含む ADR で置き換える（YGO-149 の子 C）
-状態: open
+状態: done
 M: M1
 種類: 決定
 
@@ -34,6 +34,13 @@ ADR の置き換えだけの変更にする（ADR の置き換えと別の作業
 - `.ai/mvp.md` (b) の FR-128〜FR-131 と状態の行: 子 B（YGO-163）。
 - `.ai/brief.md`: ジョブが変えないファイル（CLAUDE.md）。
 - 新しい OQ・要回答は 0 件（マスターの採用はすでにある。技術の選択はこの ADR で決める）。
+- `.ai/` の外の注記（`scripts/check.sh` の 6 の段と `src/app.ts`）に残る `ADR-0009`: この変更は `.ai/` の外を変えないので、G-107（M2）で直す。
+- WebView のアプリでの配達の通知の手段（WebView の中では Web Push を受けられないことがある）: 今の M の外の設計の細部なので ADR にせず、G-108（MVP の後）の暫定に置く。
+- 置き換え済みの ADR（ADR-0025・ADR-0104・ADR-0105）の中の ADR-0009 の参照: 置き換えた時点の経緯の記録で、今の決定を指さないので直さない。
+
+## 置いたもの
+- ADR-0115（`.ai/adr/0115-typescript-fastify-react-webview-app.md`、状態: 採用）。ADR-0009 は `置き換え（→ 0115）`。
+- ADR-0009 を今の決定として指していた参照（`architecture.md`・`api.md`・`environment.md`・`roadmap.md`・`INDEX.md`・`deploy/readiness.md`・`adr/README.md`、ADR-0011・0014・0076・0109・0113）を ADR-0115 に直した。
 
 ## 受け入れ確認
 1. このチケットの 1〜4 行目が `# YGO-164 K-023 ADR-0009 を WebView のアプリ化の方針を含む ADR で置き換える（YGO-149 の子 C）`・`状態: done`・`M: M1`・`種類: 決定`。
