@@ -66,7 +66,7 @@
 | OQ-032 | 不足 | 持ち越し | NFR-003, NFR-010 | — | security |
 | OQ-033 | 未確定 | 持ち越し | NFR-041〜NFR-045 | — | — |
 | OQ-034 | 未確定 | 持ち越し | NFR-047, NFR-048 | — | api |
-| OQ-035 | 未確定 | 持ち越し | NFR-049 | — | — |
+| OQ-035 | 未確定 | 決定 | NFR-049, FR-128 | F-01, F-02, F-19 | requirements, roadmap, tests/test-plan, gaps, ADR-0113, ADR-0114 |
 | OQ-036 | 未確定 | 決定 | FR-100 | F-02 | api, security |
 | OQ-037 | 不足 | 決定 | FR-081 | F-08, F-14 | security, api, db, roadmap, features, ADR-0090, ADR-0020, ADR-0024, ADR-0026, ADR-0032 |
 | OQ-038 | 未確定 | 持ち越し | FR-013 | F-10 | api, db |
@@ -455,6 +455,15 @@ OQ-077 → 決定（2026-11-21、ADR-0093・ADR-0074）: 誕生日（月日）�
 通報の受け付け先・異議申し立ての処理者として管理者ロールが必要。権限と操作範囲を `security.md` で定義する。  
 **決定**: ロールは住民とモデレーターの 2 つ。付与は運用者 CLI のみ（security.md §4）。違反者への処置は OQ-037 で決定（内容はマスターが後で決める、ADR-0032）。内容は OQ-048（持ち越し）。  
 **ADR**: [0020-staff-roles-and-permission-table](.ai/adr/0020-staff-roles-and-permission-table.md)
+
+---
+
+### OQ-035 — モバイル・デスクトップのレスポンシブ対応（未確定 → 決定）
+
+**関連**: NFR-049, FR-128, F-01, F-02, F-19  
+**担当文書**: `requirements.md` §3.12・§4.5、`roadmap.md` §4、`tests/test-plan.md` の TC-092  
+**決定**: マスターが壁打ちで採用した WAL-01（YGO-149。スマホのブラウザでも使え、レスポンシブ対応とタッチでの操作を MVP に入れる）で決まった。web の画面は幅 360px（CSS px）以上のスマホのブラウザからデスクトップまで同じ画面で使え、タッチの操作（タップ・縦のスクロール）で使え、ページの拡大（ピンチ）を止めない。地図は拡大・移動をしない（ADR-0083 の D1 (a)）。M1 に入る（NFR-049・FR-128、TC-092）。360px と操作の一覧は技術の細部として秘書が決めた。  
+**ADR**: [0113-mobile-web-and-native-ready-refactor-in-m1](.ai/adr/0113-mobile-web-and-native-ready-refactor-in-m1.md)（M1 に入れること）、[0114-phone-width-and-touch-rules](.ai/adr/0114-phone-width-and-touch-rules.md)（幅とタッチの操作の決まり）
 
 ---
 
@@ -1200,14 +1209,6 @@ ADR-0056 は ADR-0069、ADR-0034 は ADR-0071 で丸ごと置き換えた。受�
 **関連**: NFR-047, NFR-048  
 **担当文書**: `api.md` §3  
 当面は日本語・JST のみ。対応を広げる判断は `api.md` §3 で行う。
-
----
-
-### OQ-035 — モバイル・デスクトップのレスポンシブ対応（未確定）
-
-**関連**: NFR-049  
-**担当文書**: 実装フェーズで確定  
-実装フェーズで UI 設計とともに対応方針を決める。
 
 ---
 

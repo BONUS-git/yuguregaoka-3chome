@@ -16,7 +16,8 @@
 | 住所の列挙と探り（入居の一覧・プロフィールの 404・流量の制限） | `.ai/diagrams/m1-components.md` | `.ai/security.md` §3.5 の規則の表・§7 の T-05、`.ai/api.md` §7 F-01・F-19、`.ai/roadmap.md` A-12、ADR-0084 の D16・ADR-0088 |
 | 年齢と誕生日 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-registration-sequence.md` | `.ai/db.md` §2 の `residents`、`.ai/api.md` §7 F-02、ADR-0093 |
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
-| M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b) |
+| M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b)（FR-128〜FR-131 は roadmap だけにあり、(b) には YGO-149 の子 B が足す） |
+| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行、`.ai/tests/test-plan.md` の TC-092〜TC-096、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 E〜H のチケット YGO-157〜YGO-160 |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
 | M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125・YGO-131〜YGO-136 の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
@@ -49,7 +50,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-090・TC-097・TC-098。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-090・TC-092〜TC-098。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
@@ -196,6 +197,8 @@
 - `.ai/adr/0110-address-pool-static-ban-gou-range.md` — 採用
 - `.ai/adr/0111-argon2id-via-node-crypto.md` — 採用
 - `.ai/adr/0112-db-time-comparison-uses-clock-parameter.md` — 採用
+- `.ai/adr/0113-mobile-web-and-native-ready-refactor-in-m1.md` — 採用
+- `.ai/adr/0114-phone-width-and-touch-rules.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 
@@ -369,3 +372,7 @@
 - `.ai/tickets/YGO-154-r-093-ygo-149-kind-and-acceptance.md`
 - `.ai/tickets/YGO-155-m1-ygo-149-family-dependency-cycle.md`
 - `.ai/tickets/YGO-156-g-101-check-m1-open-tickets-have-rows.md`
+- `.ai/tickets/YGO-157-ygo-149-e-token-auth.md`
+- `.ai/tickets/YGO-158-ygo-149-f-client-module.md`
+- `.ai/tickets/YGO-159-ygo-149-g-api-contract-version.md`
+- `.ai/tickets/YGO-160-ygo-149-h-responsive-touch.md`
