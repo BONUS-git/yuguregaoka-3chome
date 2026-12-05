@@ -25,7 +25,7 @@ MVP は Web だけのまま、スマホのブラウザでも使え、MVP の後�
 3. レスポンシブ対応とタッチでの操作（子 H）。
 4. API の呼び出しと業務のロジックを、UI から独立したモジュールに分ける（子 F）。
 5. ブラウザの外（WebView のアプリ）からも使える認証。Cookie だけに頼らず、トークンも受ける（子 D が決定、子 E が実装）。
-   - 今の採用済みの決定は Cookie だけを前提にしている: ADR-0090 の D1（セッション ID を `__Host-session` Cookie で持つ）、ADR-0089 の `sessions.token_hash`（Cookie のセッション ID の SHA-256。`.ai/db.md` §2 も同じ）。トークンをどの表・どの形で持つかは、このチケットでは決めず子 D の ADR で決める。
+   - 子 D（YGO-165）が ADR-0116 で決めた: 持ち方の表（D1。`Authorization: Bearer <値>`）・発行（D8。`POST /api/v1/session-tokens`）・トークンでの認証と CSRF（D9）・失効と再認証（D10）・流量の制限（D11）。トークンは既存の `sessions` の表・同じ列に持つ（`token_hash` は Cookie の値かトークンの SHA-256。表の定義は ADR-0117 の D1、`.ai/db.md` §2）。実装は子 E（YGO-157）。
 6. `.ai/api.md` を契約の正本にして版を付け、クライアントがその契約に沿うようにする（子 G）。
 
 ### やらないこと

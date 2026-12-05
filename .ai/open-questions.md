@@ -68,7 +68,7 @@
 | OQ-034 | 未確定 | 持ち越し | NFR-047, NFR-048 | — | api |
 | OQ-035 | 未確定 | 決定 | NFR-049, FR-128 | F-01, F-02, F-19 | requirements, roadmap, tests/test-plan, gaps, ADR-0113, ADR-0114 |
 | OQ-036 | 未確定 | 決定 | FR-100 | F-02 | api, security |
-| OQ-037 | 不足 | 決定 | FR-081 | F-08, F-14 | security, api, db, roadmap, features, ADR-0090, ADR-0020, ADR-0024, ADR-0026, ADR-0032 |
+| OQ-037 | 不足 | 決定 | FR-081 | F-08, F-14 | security, api, db, roadmap, features, ADR-0116, ADR-0020, ADR-0024, ADR-0026, ADR-0032 |
 | OQ-038 | 未確定 | 持ち越し | FR-013 | F-10 | api, db |
 | OQ-039 | 不足 | 決定 | NFR-080 | F-02 | security, async, roadmap, features, ADR-0022, ADR-0023, ADR-0076, ADR-0033 |
 | OQ-040 | 未確定 | 決定 | FR-058 | F-09 | api, roadmap, ADR-0042, ADR-0049 |
@@ -473,7 +473,7 @@ OQ-077 → 決定（2026-11-21、ADR-0093・ADR-0074）: 誕生日（月日）�
 **担当文書**: `security.md`・`api.md`  
 セッション管理・トークン管理の設計（OQ-028）とあわせて `security.md` で決める。  
 **決定**: セッションはサーバー側に持ち、複数の端末で同時に持てる（security.md §3.3）。  
-**ADR**: [0090-server-side-sessions-reauth-rate-limit-order](.ai/adr/0090-server-side-sessions-reauth-rate-limit-order.md)
+**ADR**: [0116-sessions-cookie-and-bearer-token-auth](.ai/adr/0116-sessions-cookie-and-bearer-token-auth.md)
 
 ---
 
@@ -1299,7 +1299,7 @@ OQ-046（メールの確認が済まない登録が住所を押さえる期限�
 (3) 住民への通知、(4) 処置への異議の手続き。  
 **扱い**: 持ち越し。マスターが後で決めると答えたので、すぐには聞き直さない。処置を実行する手段を作る前、遅くともデプロイの前にマスターに聞く。
 それまでは処置を実行する手段を作らない（ADR-0032 の D2）。暫定は置かない。
-答えで変わる箇所: ADR-0032 の「影響」のとおり（`security.md` §1・§3.4・§4.2・§5.4・§7 の T-12、ADR-0090 の D5 の再認証、`api.md` §7 F-08、`db.md` §2 の `moderation_actions.action`、`roadmap.md` の S2-5・A-09、`features.md` §5）。
+答えで変わる箇所: ADR-0032 の「影響」のとおり（`security.md` §1・§3.4・§4.2・§5.4・§7 の T-12、ADR-0116 の D5 の再認証、`api.md` §7 F-08、`db.md` §2 の `moderation_actions.action`、`roadmap.md` の S2-5・A-09、`features.md` §5）。
 
 ---
 
