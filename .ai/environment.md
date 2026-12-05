@@ -3,7 +3,7 @@
 - 状態: 草案
 - 日付: 2026-11-21
 - チケット: YGO-009
-- 根拠: `.ai/brief.md`・`requirements.md`（NFR-058・NFR-063・NFR-065・NFR-067・NFR-071〜NFR-080・NFR-091・NFR-092）・`architecture.md`・`async.md`・`db.md`・`security.md`・`roadmap.md`・ADR-0006・0009〜0012・0021・0033・0076・0085・0086・0100
+- 根拠: `.ai/brief.md`・`requirements.md`（NFR-058・NFR-063・NFR-065・NFR-067・NFR-071〜NFR-080・NFR-091・NFR-092）・`architecture.md`・`async.md`・`db.md`・`security.md`・`roadmap.md`・ADR-0006・0010〜0012・0021・0033・0076・0085・0086・0100・0115
 - 関連 ADR: 0052（ローカルの開発と `check.sh` の環境・IaC は OpenTofu で設計だけ）・0068（使い終わった道具は片付ける）・0106（依存を足す・変える変更ごとのロックファイル）・0109（CI は prepare.sh のあとに check.sh、CI の定義は秘書の決まった形の check.yml）
 
 ---
@@ -43,7 +43,7 @@
 
 | 道具 | 版の決め方 | 理由 |
 |------|-----------|------|
-| Node.js | 主版 26（2026-11 の Active LTS）`[assumed]`。`package.json` の `engines.node` に `26.x` と書く（YGO-078）| ADR-0009。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。秘書は「マスターが用意するもの」の表の主版をマスターに伝える |
+| Node.js | 主版 26（2026-11 の Active LTS）`[assumed]`。`package.json` の `engines.node` に `26.x` と書く（YGO-078）| ADR-0115。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。秘書は「マスターが用意するもの」の表の主版をマスターに伝える |
 | npm | Node.js に付くもの。依存はロックファイルで固定する | 依存を変えるときは `scripts/prepare.sh` とマニフェスト・ロックファイルを同じ変更で直す。ロックファイルは、依存を足す・変える変更ごとに、その変更の中で `npm install --package-lock-only --ignore-scripts` で作り・直し、`package.json` と同じ変更に入れる（最初のロックファイルも同じ。ADR-0106 の D1。作れなければ D2） |
 | PostgreSQL | サーバーの主版 18 `[assumed]`。本番のマネージドサービスでも同じ主版を選ぶ（「マスターが用意するもの」の表） | ADR-0010。手元の OS に入れたもの（`initdb`・`pg_ctl`・`psql` がパスにある）を使う。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。`check.sh` は `initdb`・`pg_ctl`・`psql` の `--version` の主版をこの行の主版と比べ、違えば失敗する（§4.1 の 1、TC-067） |
 
@@ -69,7 +69,7 @@
 | worker | `npm run dev:worker` | `src/worker.ts`（ADR-0100）| 待ち受けない（DB だけに繋ぐ） |
 | クライアントの開発サーバー | `npm run dev:client` | Vite | `127.0.0.1:5173`。`/api` を web へ中継する |
 
-- 本番に近い形で確かめるときは、`npm run build` でクライアントを静的なファイルにし、web がそれを配る（ADR-0009）。
+- 本番に近い形で確かめるときは、`npm run build` でクライアントを静的なファイルにし、web がそれを配る（ADR-0115）。
 - 時計は外から差し替えられる（`src/clock.ts`、YGO-080）。web の経路は `buildApp` の引数で、worker のジョブはハンドラの引数 `JobDeps` で時計を受け取り、テストでは偽の時計を渡す。開発では `CLOCK_OFFSET` で時刻をずらし、配達回の流れ（`async.md` §3）を手元で早回しで見られるようにする [assumed]。
 
 ### §3.3 開発でのアダプタ
@@ -123,7 +123,7 @@
    - マイグレーションのあと、接続を閉じる前に `node scripts/queue-install.mjs <ソケットのディレクトリ> yuguregaoka_template` で pg-boss のスキーマ `pgboss` と M1 のキュー（`src/jobs/queues.ts`、`async.md` §5）をひな型の DB に入れる。Unix ソケットだけを使う。入れられなければ理由を出して失敗する（YGO-081）。
    - テストの準備 `test/setup.ts`（`vitest.config.ts` の `setupFiles`）が、テストのファイルごとに `CREATE DATABASE ygo_test_<uuid> TEMPLATE yuguregaoka_template` で DB を作り、その DB を指す `DATABASE_URL`（`postgresql://postgres@localhost:5432/<名前>?host=<ソケットのディレクトリ>`）を組み立てる [assumed]。テストどうしが互いのデータを見ない。作った DB は消さず、クラスタごと 4 の片付けで消える [assumed]。
    - `check.sh` が Vitest に渡すのは `YGO_TEST_PG_SOCKET_DIR`（ソケットのディレクトリ）と `YGO_TEST_PG_TEMPLATE`（ひな型の DB の名前）の 2 つだけ（`export` しない）。どちらかがなければ `test/setup.ts` は「sh scripts/check.sh から動かす」を出して失敗する。
-6. Vitest を動かす（ADR-0009）。`node_modules/` がなければ `sh scripts/prepare.sh` を先に動かすよう出して失敗する（5 の段の pg-boss も依存を読むので、この確かめは 4 の段の始め、`initdb` の前に行う。YGO-081）。`check.sh` は `prepare.sh` も `npm ci` も呼ばず、依存は CI と手元で `check.sh` の前に `prepare.sh` が入れる（ADR-0109 の D1・D3）。`npx --no-install vitest run` で動かし、結果を JUnit XML で `test-results/junit.xml` に書く（標準の出力の報告も残す）。XML がない・`skipped`（skip と todo）がある・名前に TC-NNN のないテストがある、のどれでも失敗する。単体・統合（DB）・API（Fastify の `inject`。ポートを開かない）・組版のスナップショット・C1 の部品のテスト（Vitest と Testing Library）。
+6. Vitest を動かす（ADR-0115）。`node_modules/` がなければ `sh scripts/prepare.sh` を先に動かすよう出して失敗する（5 の段の pg-boss も依存を読むので、この確かめは 4 の段の始め、`initdb` の前に行う。YGO-081）。`check.sh` は `prepare.sh` も `npm ci` も呼ばず、依存は CI と手元で `check.sh` の前に `prepare.sh` が入れる（ADR-0109 の D1・D3）。`npx --no-install vitest run` で動かし、結果を JUnit XML で `test-results/junit.xml` に書く（標準の出力の報告も残す）。XML がない・`skipped`（skip と todo）がある・名前に TC-NNN のないテストがある、のどれでも失敗する。単体・統合（DB）・API（Fastify の `inject`。ポートを開かない）・組版のスナップショット・C1 の部品のテスト（Vitest と Testing Library）。
    - `vitest.config.ts` は `test.projects` で 2 つに分ける（YGO-131）`[assumed]`。`server` は `test/**/*.test.ts` を `node` の環境で、`client` は C1 の部品のテスト `test/**/*.test.tsx` を `jsdom` の環境で `@vitejs/plugin-react` を通して動かす。どちらも `test/setup.ts`（外への接続を失敗させる・ファイルごとの DB）を読み、`client` は加えて `test/setup-dom.ts`（Testing Library の片付け）を読む。JUnit XML の出力先と `allowOnly: false`・`passWithNoTests: false` は 2 つに共通。C1 のコードは `src/client/` に置く `[assumed]`（YGO-132〜YGO-136 が作る）。道具の土台の確かめは TC-076。
    - 1 の段の土台の確かめに当たるときは、Vitest のあとで `test-results/junit.xml` があることも確かめる（G-083）。
    - 続けて、シェルのテスト `test/sh/test_TC_*.sh` を順に `sh` で動かす（YGO-072）。どれかが 0 以外で終わる・結果の `test-results/sh/<名前>.xml` がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗する。
@@ -210,7 +210,7 @@ flowchart LR
     Worker -->|許可した送り先だけ（§6.3）| Out["プッシュサービス・承認のあとの外部サービス"]
 ```
 
-- web は C1 の静的なファイルと C2 の API を配る（ADR-0009）。CDN は置かない [assumed]（規模は ADR-0012 で足り、作るものを増やさない、NFR-055）。
+- web は C1 の静的なファイルと C2 の API を配る（ADR-0115）。CDN は置かない [assumed]（規模は ADR-0012 で足り、作るものを増やさない、NFR-055）。
 - 外から届くのはロードバランサの 443 だけ。DB・オブジェクトストレージ・worker は外から届かない。
 - 運用者の CLI（モデレーターのロール・商店のアカウント・鍵の入れ替え）は、worker と同じイメージを、その場限りの作業として非公開のネットワークの中で動かす [assumed]。
 

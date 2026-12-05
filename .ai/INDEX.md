@@ -17,7 +17,7 @@
 | 年齢と誕生日 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-registration-sequence.md` | `.ai/db.md` §2 の `residents`、`.ai/api.md` §7 F-02、ADR-0093 |
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b)（FR-128〜FR-131 は roadmap だけにあり、(b) には YGO-149 の子 B の YGO-163 が足す） |
-| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行、`.ai/tests/test-plan.md` の TC-092〜TC-096、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |
+| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行、`.ai/tests/test-plan.md` の TC-092〜TC-096、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
 | M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125・YGO-131〜YGO-136 の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
@@ -93,7 +93,7 @@
 - `.ai/adr/0006-letter-encryption-at-rest.md` — 採用
 - `.ai/adr/0007-newspaper-deterministic-template.md` — 置き換え（→ 0098）
 - `.ai/adr/0008-modular-monolith-two-processes.md` — 置き換え（→ 0100）
-- `.ai/adr/0009-typescript-fastify-react.md` — 採用
+- `.ai/adr/0009-typescript-fastify-react.md` — 置き換え（→ 0115）
 - `.ai/adr/0010-postgresql-as-db-and-job-queue.md` — 採用
 - `.ai/adr/0011-newspaper-template-engine.md` — 採用
 - `.ai/adr/0012-assumed-scale.md` — 採用
@@ -199,6 +199,7 @@
 - `.ai/adr/0112-db-time-comparison-uses-clock-parameter.md` — 採用
 - `.ai/adr/0113-mobile-web-and-native-ready-refactor-in-m1.md` — 採用
 - `.ai/adr/0114-phone-width-and-touch-rules.md` — 採用
+- `.ai/adr/0115-typescript-fastify-react-webview-app.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 

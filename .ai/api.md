@@ -119,7 +119,7 @@ db.md §4 の状態遷移に合わせる。
 ## §3 API の形
 
 - HTTPS と JSON、資源ごとの区切り、接頭辞は `/api/v1` [assumed]。
-- スキーマは Fastify の JSON Schema で、型はクライアントと共有する（ADR-0009）。
+- スキーマは Fastify の JSON Schema で、型はクライアントと共有する（ADR-0115）。
 
 **時刻**
 - ISO 8601 の `+09:00` で返し、JST だけに対応する（OQ-034、NFR-048）。

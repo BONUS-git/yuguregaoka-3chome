@@ -25,7 +25,7 @@
 - [0006 — 手紙はサーバー鍵で保存時に暗号化する](0006-letter-encryption-at-rest.md)
 - [0007 — 新聞はテンプレートで決定的に組む](0007-newspaper-deterministic-template.md)（ADR-0098 で置き換え）
 - [0008 — モジュラーモノリスと 2 プロセス構成](0008-modular-monolith-two-processes.md)（ADR-0100 で置き換え）
-- [0009 — TypeScript・Fastify・React と Vite](0009-typescript-fastify-react.md)
+- [0009 — TypeScript・Fastify・React と Vite](0009-typescript-fastify-react.md)（ADR-0115 で置き換え）
 - [0010 — PostgreSQL を DB とジョブキューの両方に使う](0010-postgresql-as-db-and-job-queue.md)
 - [0011 — 組版エンジンは TSX を静的 HTML に描く](0011-newspaper-template-engine.md)
 - [0012 — 想定規模](0012-assumed-scale.md)
@@ -131,3 +131,4 @@
 - [0112 — DB で時刻を比べるときは時計の値を引数で渡す](0112-db-time-comparison-uses-clock-parameter.md)
 - [0113 — スマホ対応と分離・トークン・API の版を M1 に入れる](0113-mobile-web-and-native-ready-refactor-in-m1.md)
 - [0114 — スマホの幅とタッチの操作の決まり](0114-phone-width-and-touch-rules.md)
+- [0115 — TypeScript・Fastify・React と WebView 化](0115-typescript-fastify-react-webview-app.md)

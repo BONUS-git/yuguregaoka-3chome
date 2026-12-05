@@ -16,7 +16,7 @@ FR-044（閲覧数なし）・FR-055（住所録の登録数なし）。
 ## 決定
 
 1. **API の形は HTTPS + JSON**（プレフィックス `/api/v1`）。REST 的な資源の区切り。
-   スキーマは Fastify の JSON Schema で定義し、TypeScript の型をクライアントと共有する（ADR-0009）。
+   スキーマは Fastify の JSON Schema で定義し、TypeScript の型をクライアントと共有する（ADR-0115）。
 
 2. **リアルタイムの経路を作らない**。
    WebSocket・SSE・ロングポーリングは提供しない。

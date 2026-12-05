@@ -6,7 +6,7 @@
 チケット YGO-100 による。仕分け 17 の K-021 を決め、`.ai/gaps.md` の G-081 を閉じる。ADR-0105 と ADR-0108 を丸ごと置き換える。
 D1〜D5 は CI の定義の担い手と確かめの置き場（ADR-0105 の D1・D3 のまま引き継ぎ、D2 の担い手と D4 の確かめの置き場を変え、YGO-070 の取り下げを足す）。
 D6〜D12 は外待ちの行のチケット（ADR-0108 の D1〜D7 を同じ順に引き継ぎ、ADR-0108 の D5 にあたる D10 の YGO-100 の待ちをなくす）。
-ADR-0052（手元で再現できる環境、`check.sh` はネットワークなし）・ADR-0009（TypeScript・Fastify・Vitest）・ADR-0106（依存を足す・変える変更ごとのロックファイル）の決定は変えない。
+ADR-0052（手元で再現できる環境、`check.sh` はネットワークなし）・ADR-0115（TypeScript・Fastify・Vitest）・ADR-0106（依存を足す・変える変更ごとのロックファイル）の決定は変えない。
 
 ## 背景
 
@@ -22,7 +22,7 @@ ADR-0108 は外待ちの行のチケットを決め（D1〜D4・D6・D7）、そ
 
 ### CI の定義の担い手と確かめの置き場
 
-- **D1 CI は `prepare.sh` → `check.sh` の順に動かす**（ADR-0105 の D1 のまま）: CI の定義は、レポジトリを取り出したあと `sh scripts/prepare.sh` を動かし、そのあと `sh scripts/check.sh` を動かす。M1 のテストは Vitest と npm の依存（ADR-0009）で書き、依存なしの形にはしない。
+- **D1 CI は `prepare.sh` → `check.sh` の順に動かす**（ADR-0105 の D1 のまま）: CI の定義は、レポジトリを取り出したあと `sh scripts/prepare.sh` を動かし、そのあと `sh scripts/check.sh` を動かす。M1 のテストは Vitest と npm の依存（ADR-0115）で書き、依存なしの形にはしない。
 - **D2 CI の定義の担い手は秘書**: CI の定義は、秘書の CI の決まった形 `.github/workflows/check.yml` が持ち、秘書が入れる（CLAUDE.md の作り方の節）。ジョブは `.github/` を書かない・変えない（CLAUDE.md・NFR-091。NFR-091 はジョブの変更の決まりで、秘書が決まった形を入れることを止めない）。マスターに段を足すよう頼むことはしない。新しい OQ・要回答は立てない。
   決まった形が `sh scripts/prepare.sh` の段を `sh scripts/check.sh` の前に置くことは `[assumed]`（CLAUDE.md は決まった形が `scripts/check.sh` を push のたびに動かすことだけを書く）。決まった形にその段がないと、`check.sh` は `node_modules/` がないとして失敗し（D3）、CI は緑にならず、M1 の達成（CI が緑）を止める。そのときは、決まった形に段を足すことを秘書に伝える（`.ai/gaps.md` の G-079 と準備書 `.ai/deploy/readiness.md` に書く。担い手が秘書なので、マスターへの要回答にはしない）。
 - **D3 `check.sh` は依存を取り込まない**（ADR-0105 の D3 のまま）: `scripts/check.sh` は `prepare.sh` も `npm ci` も呼ばない。`node_modules/` がなければ、`sh scripts/prepare.sh` を先に動かすよう出して失敗する（`environment.md` §4.1 の 6。飛ばさない）。
