@@ -9,7 +9,7 @@
 |---|---|---|
 | M1 で誰が何をできるか | `.ai/diagrams/m1-usecases.md` | `.ai/mvp.md` (a)・(b)、`.ai/roadmap.md` §4 の M1 の行、`.ai/features.md` §2 の F-01・F-02・F-19 |
 | M1 で動くコンポーネントと呼び出し | `.ai/diagrams/m1-components.md` | `.ai/architecture.md` §2・§3・§5、`.ai/api.md` §2.5 |
-| クライアントの API の呼び出しと業務のロジック（UI から分けたモジュール `src/client/api/`） | `.ai/diagrams/m1-components.md` | `.ai/architecture.md` §2 の C1、`.ai/requirements.md` の FR-129、`.ai/tests/test-plan.md` の TC-093、ADR-0113 の D1・ADR-0115 |
+| クライアントの API の呼び出しと業務のロジック（UI から分けたモジュール `src/client/api/`） | `.ai/diagrams/m1-components.md` | `.ai/architecture.md` §2 の C1、`.ai/requirements.md` の FR-129・FR-131、`.ai/api.md` の冒頭と §3 の「契約の版」、`.ai/tests/test-plan.md` の TC-093・TC-096、ADR-0113 の D1・ADR-0115 |
 | 地図で住所を選んで登録し、ログインするまで | `.ai/diagrams/m1-registration-sequence.md` | `.ai/api.md` §7 F-01・F-02・F-19、`.ai/security.md` §3.1〜§3.5 |
 | 住所の状態・入居の読み方・確認とセッションの状態 | `.ai/diagrams/m1-address-account-states.md` | `.ai/db.md` §2 の `addresses`（住所のプールの範囲は ADR-0110）・§4 の状態遷移図、`.ai/security.md` §3.3・§3.4 |
 | M1 の表と列 | `.ai/diagrams/m1-er.md` | `.ai/db.md` §2 の住民・住所、`.ai/security.md` §3.3 |

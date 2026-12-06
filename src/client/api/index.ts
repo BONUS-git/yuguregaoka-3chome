@@ -4,6 +4,7 @@
 //   （MVP の後の WebView のアプリ）からも同じモジュールを使える。
 // - fetch は createClientApi({ fetch }) で差し替えられる。既定の clientApi は呼ぶたびに globalThis.fetch を引く。
 // - 画面の部品は fetch を直接呼ばず、ここの関数を通す。
+// - 契約の版は API_CONTRACT_VERSION（contract.ts）で、`.ai/api.md` の版と同じ（FR-131、YGO-159、TC-096）。
 import { readCandidates, readOccupancy } from './addresses.js';
 import type { OccupancyHouse } from './addresses.js';
 import { addressPickerStateOf } from './address-picker.js';
@@ -63,6 +64,7 @@ export function createClientApi(options: ClientApiOptions = {}): ClientApi {
 /** 画面の部品が使う既定のモジュール。 */
 export const clientApi: ClientApi = createClientApi();
 
+export { API_CONTRACT_VERSION, API_PREFIX } from './contract.js';
 export { API_PATHS } from './paths.js';
 export { readCandidates, readOccupancy } from './addresses.js';
 export type { OccupancyHouse } from './addresses.js';
