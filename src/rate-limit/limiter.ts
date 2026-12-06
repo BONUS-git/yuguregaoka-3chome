@@ -1,6 +1,7 @@
 // 流量の制限の部品（YGO-093、ADR-0088 の D1・D3・security.md §3.5、表は db.md §2 rate_limit_buckets）。
 // 経路は buildApp の rateLimiter で受け取り、認証なしの経路は最初に、認証の要る経路は認証のすぐあとに呼ぶ。
 // つないだ経路: POST /api/v1/registrations（YGO-094）・POST /api/v1/sessions（YGO-095）・
+// POST /api/v1/session-tokens（ログインと同じ規則で合わせて数える、YGO-157）・
 // GET /api/v1/profiles/{address}（YGO-110）・PATCH /api/v1/me（既定の規則 'default'、YGO-110）・
 // GET /api/v1/me（既定の規則 'default'、YGO-125）・PUT /api/v1/me/email と PUT /api/v1/me/password（YGO-124）・
 // GET /api/v1/sessions と DELETE /api/v1/sessions/{id}（既定の規則 'default'、YGO-116）・

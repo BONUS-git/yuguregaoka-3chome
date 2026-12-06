@@ -2,7 +2,7 @@
 
 M1 の中心の一続き（候補と入居を見る → 地図で選ぶ → 登録 → メールの確認 → ログイン → 地図で自分の家を見る）。経路と状態コードは `api.md` §7 F-01・F-02・F-19。
 
-- FR: FR-001, FR-002, FR-007, FR-010, FR-091, FR-092, FR-094, FR-098, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127, FR-129
+- FR: FR-001, FR-002, FR-007, FR-010, FR-091, FR-092, FR-094, FR-098, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127, FR-129, FR-130
 - ADR: 0030, 0033, 0062, 0070, 0080, 0082, 0083, 0084, 0087, 0088, 0093, 0113, 0115, 0116, 0117
 - 確かめた M: M1
 
@@ -15,6 +15,7 @@ sequenceDiagram
     participant C3 as C3 居住者と住所
     participant C7 as C7 PostgreSQL
     participant C4 as C4 worker（メールのアダプタ）
+    participant X as ブラウザの外のクライアント（WebView のアプリなど）
 
     V->>C1: 登録の画面を開く
     C1->>CM: loadAddressPicker()
@@ -94,6 +95,18 @@ sequenceDiagram
     C2-->>CM: 200 住所と occupied だけ（件数なし）
     CM-->>C1: 地図の画面の状態（自分の住所・入居の一覧。me が読めなければ error、入居の一覧の失敗は層なし）
     C1-->>V: 地図の窓の中心に自分の家の印を出す
+    opt ブラウザの外からトークンで使う（FR-130、ADR-0116 の D8〜D11）
+        X->>C2: POST /api/v1/session-tokens（email・password。ログインと同じ）
+        C2->>C7: ログインと同じ規則・同じ窓で合わせて数える<br/>sessions の行を作る（token_hash は値の SHA-256・reauthenticated_at）
+        C2-->>X: 200 本文の token（no-store・Set-Cookie なし。値を返すのはこの応答だけ）
+        X->>C2: GET /api/v1/me（Authorization: Bearer、Cookie なし）
+        alt Cookie もある・形が違う・Origin が Host と同じ起点でない（D9）
+            C2-->>X: 401 unauthenticated（DB を引かず、流量の制限に数えない）
+        else 通る
+            C2->>C7: token_hash で sessions を引き、住民ごとに数える（Cookie の要求と合わせて）
+            C2-->>X: 200（Cookie と同じ本文）
+        end
+    end
 ```
 
 ## 読み方
@@ -103,4 +116,5 @@ sequenceDiagram
 - web（C2）から worker（C4）への受け渡しは J18 `mail.send` の 1 つだけ（`async.md` §2 の J18 の行・§4 J18）。web はメールを送らず、worker はトークンを作らない。送り直し・再設定の依頼・メールアドレスの変更の要求と、変更の確認のあとの前のアドレスへの知らせ（`kind = email_change_notice`）も、同じ J18 で送る（`api.md` §7 F-02）。
 - メールアドレスが使用中の登録は、新しい登録と同じ 201 と同じ本文で、住所を押さえず、知らせは持ち主のアドレスにだけ届く（図の opt の V は、そのアドレスの持ち主。要求した訪問者とは限らない）。確かめる順番は 429 → 400 → パスワードのハッシュ → 期限切れの登録の削除 → 住所の 409 → メールアドレス（`api.md` §7 F-02、ADR-0117 の D8）。
 - 流量の制限の値と対象の経路は `security.md` §3.5 の表（ADR-0088）。
+- 最後の opt は、ブラウザの外のクライアントがトークンで使う流れ（FR-130）。期限・取り消し・ログアウト・再認証は Cookie のセッションと同じで、トークンの要求のログアウトは `Set-Cookie` を返さない（ADR-0116 の D10）。TC-094・TC-095 が確かめる。
 - 登録の画面が呼ぶ API は候補と入居の一覧の 2 つだけ。地図の画面は `me`・候補・入居の一覧と、M2 から住所録を呼ぶ（ADR-0084 の D4・D5）。

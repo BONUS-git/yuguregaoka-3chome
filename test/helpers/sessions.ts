@@ -1,7 +1,8 @@
 // セッションのテストの補助（YGO-115）。再認証・ログアウトの要求、sessions の行を DB から直に読むこと、
-// 再認証の確かめを置いたテストだけの経路。値はどれも偽物（example.com・文書用の IP・偽の鍵の接頭辞）。
+// 再認証の確かめを置いたテストだけの経路、トークンの発行と Bearer の要求（YGO-157）。値はどれも偽物（example.com・文書用の IP・偽の鍵の接頭辞）。
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import type pg from 'pg';
+import { expect } from 'vitest';
 import { sessionTokenHash } from '../../src/domain/auth/sessions.js';
 import { requireReauthentication, requireSession } from '../../src/http/session-auth.js';
 import type { RateLimiter } from '../../src/rate-limit/limiter.js';
@@ -121,6 +122,87 @@ export async function sessionRowOf(db: pg.Pool, cookie: string): Promise<Session
     `SELECT id, resident_id, token_hash, created_at, last_seen_at, expires_at, reauthenticated_at, invalidated_at
        FROM sessions WHERE token_hash = $1`,
     [sessionTokenHash(tokenOf(cookie))],
+  );
+  return r.rows[0];
+}
+
+// ---- トークン（YGO-157、ADR-0116 の D8・D9） ----
+
+/** テストの要求の Host（偽のホスト名）。`Origin` を比べる起点は `https://town.example.invalid`。 */
+export const TEST_HOST = 'town.example.invalid';
+export const TEST_ORIGIN = `https://${TEST_HOST}`;
+
+/** POST /api/v1/session-tokens。payload が文字列ならそのまま送る。ip を省くと毎回別の IP。 */
+export function postSessionToken(
+  t: TestApp,
+  payload: unknown,
+  ip: string = newTestIp(),
+  headers: Record<string, string> = {},
+): Promise<LightMyRequestResponse> {
+  return t.app.inject({
+    method: 'POST',
+    url: '/api/v1/session-tokens',
+    payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    headers: { 'content-type': 'application/json', ...headers },
+    remoteAddress: ip,
+  });
+}
+
+/** 発行の 200 の本文からトークンを取り出す。 */
+export function issuedToken(res: LightMyRequestResponse): string {
+  expect(res.statusCode).toBe(200);
+  const token = (res.json() as { token?: unknown }).token;
+  expect(typeof token).toBe('string');
+  return token as string;
+}
+
+/** `Authorization: Bearer <値>` のヘッダの値。 */
+export function bearer(token: string): string {
+  return `Bearer ${token}`;
+}
+
+export interface AuthedRequest {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  url: string;
+  payload?: unknown;
+  /** トークン（`Authorization: Bearer <値>` で送る）。 */
+  token?: string;
+  /** `Authorization` の値をそのまま送る（形の違いを確かめる）。token より先。 */
+  authorization?: string;
+  /** 要求の Cookie のヘッダ（`__Host-session=<値>`）。 */
+  cookie?: string;
+  /** `Origin` のヘッダ。省くと送らない。 */
+  origin?: string;
+  /** `Host` のヘッダ。省くと TEST_HOST。 */
+  host?: string;
+  ip?: string;
+}
+
+/** 認証の要る経路を、トークン・Cookie・Origin・Host を指定して呼ぶ。 */
+export function authed(t: TestApp, r: AuthedRequest): Promise<LightMyRequestResponse> {
+  const headers: Record<string, string> = { host: r.host ?? TEST_HOST };
+  const authorization = r.authorization ?? (r.token === undefined ? undefined : bearer(r.token));
+  if (authorization !== undefined) headers.authorization = authorization;
+  if (r.cookie !== undefined) headers.cookie = r.cookie;
+  if (r.origin !== undefined) headers.origin = r.origin;
+  if (r.payload !== undefined) headers['content-type'] = 'application/json';
+  return t.app.inject({
+    method: r.method,
+    url: r.url,
+    headers,
+    ...(r.payload === undefined
+      ? {}
+      : { payload: typeof r.payload === 'string' ? r.payload : JSON.stringify(r.payload) }),
+    remoteAddress: r.ip ?? newTestIp(),
+  });
+}
+
+/** トークンに当たる sessions の行を DB から直に読む。なければ undefined。 */
+export async function sessionRowOfToken(db: pg.Pool, token: string): Promise<SessionRow | undefined> {
+  const r = await db.query<SessionRow>(
+    `SELECT id, resident_id, token_hash, created_at, last_seen_at, expires_at, reauthenticated_at, invalidated_at
+       FROM sessions WHERE token_hash = $1`,
+    [sessionTokenHash(token)],
   );
   return r.rows[0];
 }

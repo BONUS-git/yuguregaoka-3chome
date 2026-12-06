@@ -13,6 +13,11 @@
 // 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
 // 429 の規則の値の確かめ（TC-031）は YGO-125。
 //
+// POST /api/v1/session-tokens（トークンの発行、FR-130・YGO-157、ADR-0116 の D8・D11）。認証なし。
+//   確かめる順・本文・失敗の応答・数える規則はログインと同じ（同じ規則のオブジェクトなので、同じ窓で合わせて数える）。
+//   通れば 200・`Cache-Control: no-store`・`{"token":"<値>"}`。Set-Cookie は返さない。要求の Cookie は読まない [assumed]。
+//   トークンでの認証は http/session-auth.ts（D9）。トークンの要求のログアウトと今のセッションの取り消しは Set-Cookie を返さない（D10）。
+//
 // POST /api/v1/sessions/current/reauthentication（再認証、FR-098・YGO-115、ADR-0090 の D5、security.md §3.4）。
 // 確かめる順:
 //   1. onRequest（本文を読む前）: 認証（401 `unauthenticated`）→ 再認証の流量の制限（住民ごと 10 回／15 分、429）。
@@ -52,6 +57,7 @@ import { requireSession } from '../http/session-auth.js';
 import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 
 const ROUTE = 'POST /api/v1/sessions';
+export const TOKEN_ROUTE = 'POST /api/v1/session-tokens';
 export const REAUTHENTICATION_ROUTE = 'POST /api/v1/sessions/current/reauthentication';
 
 /** 認証のあとに置く流量の制限の onRequest（住民ごと）。route は rules.ts の経路のキー。 */
@@ -92,20 +98,30 @@ function emailToCount(body: unknown): string | undefined {
   return typeof email === 'string' && email.trim() !== '' ? email : undefined;
 }
 
-export function registerSessionRoutes(app: FastifyInstance, deps: SessionRouteDeps): void {
+/**
+ * ログインとトークンの発行に共通の経路（YGO-095・YGO-157、ADR-0116 の D8）。数え方・本文・失敗の応答は同じで、
+ * 通ったときの応答だけを respond で分ける。route は rules.ts の経路のキー（どちらも同じ規則のオブジェクトなので合わせて数える）。
+ */
+function registerLoginLikeRoute(
+  app: FastifyInstance,
+  deps: SessionRouteDeps,
+  path: string,
+  route: string,
+  respond: (reply: FastifyReply, token: string) => FastifyReply,
+): void {
   app.post(
-    '/api/v1/sessions',
+    path,
     {
       onRequest: async (request, reply) => {
         if (!deps.rateLimiter) return sendInternal(reply);
-        const limited = await deps.rateLimiter.hit(ROUTE, { ip: request.ip }, { subjects: ['ip'] });
+        const limited = await deps.rateLimiter.hit(route, { ip: request.ip }, { subjects: ['ip'] });
         if (limited.limited) return replyRateLimited(reply);
       },
     },
     async (request, reply) => {
       const email = emailToCount(request.body);
       if (email !== undefined) {
-        const limited = await deps.rateLimiter!.hit(ROUTE, { email }, { subjects: ['email'] });
+        const limited = await deps.rateLimiter!.hit(route, { email }, { subjects: ['email'] });
         if (limited.limited) return replyRateLimited(reply);
       }
       const input = parseLoginBody(request.body);
@@ -114,13 +130,18 @@ export function registerSessionRoutes(app: FastifyInstance, deps: SessionRouteDe
       if (!db || !keys) return sendInternal(reply);
       const result = await login({ db, keys, clock: app.clock }, input);
       if (result.kind === 'unauthenticated') return sendUnauthenticated(reply);
-      return reply
-        .code(200)
-        .header('cache-control', 'no-store')
-        .header('set-cookie', sessionCookie(result.token))
-        .send({ status: 'authenticated' });
+      return respond(reply.code(200).header('cache-control', 'no-store'), result.token);
     },
   );
+}
+
+export function registerSessionRoutes(app: FastifyInstance, deps: SessionRouteDeps): void {
+  registerLoginLikeRoute(app, deps, '/api/v1/sessions', ROUTE, (reply, token) =>
+    reply.header('set-cookie', sessionCookie(token)).send({ status: 'authenticated' }),
+  );
+
+  // トークンの発行（ADR-0116 の D8）。Set-Cookie は返さず、値は本文でだけ返す。要求の Cookie は読まない。
+  registerLoginLikeRoute(app, deps, '/api/v1/session-tokens', TOKEN_ROUTE, (reply, token) => reply.send({ token }));
 
   app.post(
     '/api/v1/sessions/current/reauthentication',
@@ -143,11 +164,10 @@ export function registerSessionRoutes(app: FastifyInstance, deps: SessionRouteDe
     { onRequest: [requireSession(deps), residentRateLimit(deps, 'default')] },
     async (request, reply) => {
       await logout(deps.db!, request.sessionId!, request.residentId!);
-      return reply
-        .code(204)
-        .header('cache-control', 'no-store')
-        .header('set-cookie', clearedSessionCookie())
-        .send();
+      reply.code(204).header('cache-control', 'no-store');
+      // トークンの要求には Set-Cookie を返さない（ADR-0116 の D10）。
+      if (request.authKind === 'cookie') reply.header('set-cookie', clearedSessionCookie());
+      return reply.send();
     },
   );
 
@@ -169,7 +189,7 @@ export function registerSessionRoutes(app: FastifyInstance, deps: SessionRouteDe
       const revoked = await revokeSession({ db: deps.db!, clock: app.clock }, request.residentId!, id);
       if (!revoked) return sendNotFound(reply);
       reply.code(204).header('cache-control', 'no-store');
-      if (id === request.sessionId) reply.header('set-cookie', clearedSessionCookie());
+      if (id === request.sessionId && request.authKind === 'cookie') reply.header('set-cookie', clearedSessionCookie());
       return reply.send();
     },
   );
