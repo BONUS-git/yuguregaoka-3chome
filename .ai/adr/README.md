@@ -125,7 +125,7 @@
 - [0106 — 依存を足す変更ごとにロックファイルを直す](0106-lockfile-in-every-dependency-change.md)
 - [0107 — 外待ちでもあとにジョブが作るものがあればチケット](0107-follow-up-job-work-gets-ticket.md)（ADR-0108 で置き換え）
 - [0108 — 外待ちの行のチケットと G-081〜G-083 の担い手](0108-gaps-wait-rows-ticket-owners.md)（ADR-0109 で置き換え）
-- [0109 — CI の定義の担い手と外待ちの行のチケット](0109-ci-definition-by-secretary-check-yml.md)
+- [0109 — CI の定義の担い手と外待ちの行のチケット](0109-ci-definition-by-secretary-check-yml.md)（ADR-0118 で置き換え）
 - [0110 — 住所のプールを番と号の範囲で静的に定める](0110-address-pool-static-ban-gou-range.md)
 - [0111 — パスワードは node:crypto の Argon2id で持つ](0111-argon2id-via-node-crypto.md)
 - [0112 — DB で時刻を比べるときは時計の値を引数で渡す](0112-db-time-comparison-uses-clock-parameter.md)
@@ -134,3 +134,4 @@
 - [0115 — TypeScript・Fastify・React と WebView 化](0115-typescript-fastify-react-webview-app.md)
 - [0116 — Cookie とトークンのセッション・再認証・流量](0116-sessions-cookie-and-bearer-token-auth.md)
 - [0117 — 認証の表（Cookie とトークンのセッション）とメール](0117-auth-tables-cookie-and-token-sessions.md)
+- [0118 — CI の定義の担い手と check.yml の読み直しのチケット](0118-ci-definition-owner-and-check-yml-reread.md)
