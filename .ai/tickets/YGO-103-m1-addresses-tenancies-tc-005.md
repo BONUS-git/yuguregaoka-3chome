@@ -14,6 +14,7 @@ YGO-065 の範囲のうち、YGO-073（`reviews/0004-phase-evaluation-2026-11-27
 - `.ai/tests/test-plan.md` の M1 の結合の TC のうち、経路もアダプタもなしで、表と制約だけで確かめられるのは TC-005 だけ。TC-005 が使うのは `addresses`・`tenancies` の 2 表。
 
 ## 依存
+- 前に要るチケット: YGO-076（`.ai/roadmap.md` §4 の表の列と同じ）
 - YGO-062（M1 のテストの土台）と YGO-078（`package.json` とロックファイル）が `状態: done` であること。`package.json`・`package-lock.json`・Vitest の段が `check.sh` で動くことを前提にする。
 - 依存の順: YGO-062 → YGO-075（ADR-0106）と YGO-078（`package.json` とロックファイル。並んで進む）→ YGO-076（使い捨ての PostgreSQL）→ **YGO-103（このチケット）** → YGO-077（残りの 6 表）。
   - YGO-076 が `状態: done` であること。`check.sh` が使い捨ての PostgreSQL を起こし、`migrations/*.sql` をひな型の DB `yuguregaoka_template` に当て、`test/setup.ts` がファイルごとの DB を指す `DATABASE_URL` を組み立てることを前提にする。PostgreSQL の主版 18 と道具があることの確かめは YGO-076 の依存の節にある。

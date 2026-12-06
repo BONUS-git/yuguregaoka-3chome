@@ -177,6 +177,101 @@ if [ -n "$m1_open" ]; then
     }
 fi
 
+# D. チケットの依存の節が表の前に要るチケットの列と同じで、前に要る関係が循環しないこと（YGO-148、G-100、TC-091）。
+# 表の行ごとに、その行のチケットの「## 依存」の節（次の「## 」の見出しまで）の「- 前に要るチケット」で始まる箇条
+# （その行と、その下の字下げした行）の YGO-NNN（自分を除く）の集まりが、前に要るチケットの列の集まり（「—」なら空）と
+# 同じであること。「待つもの」などほかの箇条と「## 前に要らない関係」の節は読まない。箇条がなければ空の集まり。
+# 同じ箇条を前に要る関係として読み、表の行のチケットのあいだで循環すれば、循環するチケットの ID を出して止まる
+# （循環を食い違いより先に出す）。チケットの名前には依らない（R-076）。飛ばすことになる組み合わせ（行のチケットの
+# ファイルがない・2 つある・「## 依存」の節がない、表がないのに 3 行目が「M: M1」のチケットがある [assumed]）も失敗にする。
+dep_ids() {
+    # $1: チケットのファイル、$2: 自分の ID。前に要るチケットの箇条の YGO-NNN を 1 行に 1 つ、並べて出す。
+    awk '
+        /^## / { in_dep = ($0 == "## 依存"); in_item = 0; next }
+        !in_dep { next }
+        /^- / { in_item = ($0 ~ /^- 前に要るチケット/); if (in_item) print; next }
+        in_item && /^[ \t]+[^ \t]/ { print; next }
+        in_item && /^[ \t]*$/ { next }
+        { in_item = 0 }
+    ' "$1" | grep -oE 'YGO-[0-9]{3}' | grep -vxF -- "$2" | sort -u || true
+}
+if [ -e .ai/roadmap.md ] && grep -qxF '### M1 の土台のチケット' .ai/roadmap.md \
+    && grep -qxF '### M1 の FR のチケット' .ai/roadmap.md; then
+    tab=$(printf '\t')
+    d_rows=$(roadmap_m1_rows)
+    d_edges=""
+    d_bad=""
+    while IFS="$tab" read -r row_id row_tc row_pre; do
+        [ -n "$row_id" ] || continue
+        row_files=""
+        row_count=0
+        for p in .ai/tickets/"$row_id"-*.md; do
+            [ -e "$p" ] || continue
+            row_files="$row_files $p"
+            row_count=$((row_count + 1))
+        done
+        [ "$row_count" = 1 ] || {
+            echo "$row_id は roadmap.md §4 の M1 の表の行なのに、.ai/tickets/${row_id}-*.md が 1 つでない（${row_count} 個）（YGO-148、G-100）" >&2
+            exit 1
+        }
+        row_file=${row_files# }
+        grep -qxF '## 依存' "$row_file" || {
+            echo "$row_file に「## 依存」の節がない（YGO-148、G-100）" >&2
+            exit 1
+        }
+        sec=$(dep_ids "$row_file" "$row_id")
+        col=$(printf '%s\n' "$row_pre" | grep -oE 'YGO-[0-9]{3}' | sort -u || true)
+        for d in $sec; do
+            d_edges="$d_edges$row_id $d
+"
+        done
+        if [ "$sec" != "$col" ]; then
+            only_sec=$(for d in $sec; do printf '%s\n' "$col" | grep -qxF -- "$d" || printf '%s ' "$d"; done)
+            only_col=$(for d in $col; do printf '%s\n' "$sec" | grep -qxF -- "$d" || printf '%s ' "$d"; done)
+            d_bad="$d_bad$row_id の依存の節の前に要るチケットが roadmap.md §4 の表の列と違う（節にだけある: ${only_sec:-なし}／列にだけある: ${only_col:-なし}。${row_file}。YGO-148、G-100）
+"
+        fi
+    done <<EOF
+$d_rows
+EOF
+    # 表の行のチケットのあいだの関係だけで、入る辺・出る辺のない行を繰り返し除き、残った行を循環として出す。
+    d_cycle=$( { printf '%s\n' "$d_rows" | cut -f1 | sed 's/^/N /'; printf '%s' "$d_edges" | sed 's/^/E /'; } | awk '
+        $1 == "N" && $2 != "" { node[$2] = 1; next }
+        $1 == "E" { ne++; ea[ne] = $2; eb[ne] = $3 }
+        END {
+            for (i = 1; i <= ne; i++) if (!(ea[i] in node) || !(eb[i] in node)) dead[i] = 1
+            do {
+                changed = 0
+                for (n in node) { inn[n] = 0; outn[n] = 0 }
+                for (i = 1; i <= ne; i++) if (!dead[i]) { outn[ea[i]]++; inn[eb[i]]++ }
+                gone = ""
+                for (n in node) if (inn[n] == 0 || outn[n] == 0) gone = gone " " n
+                k = split(gone, g, " ")
+                for (j = 1; j <= k; j++) {
+                    delete node[g[j]]; changed = 1
+                    for (i = 1; i <= ne; i++) if (ea[i] == g[j] || eb[i] == g[j]) dead[i] = 1
+                }
+            } while (changed)
+            for (n in node) print n
+        }' | sort | tr '\n' ' ')
+    [ -z "$d_cycle" ] || {
+        echo "チケットの依存の節の前に要るチケットが循環している: ${d_cycle}（YGO-148、G-100）" >&2
+        exit 1
+    }
+    [ -z "$d_bad" ] || {
+        printf '%s' "$d_bad" >&2
+        exit 1
+    }
+else
+    for p in .ai/tickets/YGO-[0-9][0-9][0-9]-*.md; do
+        [ -e "$p" ] || continue
+        if [ "$(sed -n '3p' "$p")" = 'M: M1' ]; then
+            echo "$p は M1 のチケットなのに、.ai/roadmap.md §4 に「M1 の土台のチケット」と「M1 の FR のチケット」の表がない（YGO-148、G-100）" >&2
+            exit 1
+        fi
+    done
+fi
+
 # テスト（test/ の下の *.test.ts と、C1 の部品のテストの *.test.tsx。YGO-131）・コード（src/）・
 # 道具（prepare.sh・vitest.config.ts・package.json）があるか。
 has_tests=0

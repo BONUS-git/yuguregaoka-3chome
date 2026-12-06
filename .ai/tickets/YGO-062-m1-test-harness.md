@@ -22,6 +22,9 @@ CI の定義（`.github/workflows/`）があり `sh scripts/prepare.sh` → `sh 
 - ADR-0009: TypeScript・Fastify・Vitest。ADR-0103: 最初のロックファイルの作り方（D1）・作れないときの扱い（D2）・`prepare.sh` はロックファイルを作らない（D3）。
 - `.ai/tests/test-plan.md`: テストの名前の頭に `TC-NNN …`、ファイルの名前は `test_TC_001_…` の形にする決まりがある。TC-033（FR-092、単体）は「ルートの一覧に OAuth と WebAuthn の経路がない」。
 
+## 依存
+- 前に要るチケット: なし（M1 の土台の最初のチケット。`.ai/roadmap.md` §4 の表の列は「—」）
+
 ## 範囲
 このチケットが作るのは、`roadmap.md` §4 の M0 の行のうち「Vitest を `check.sh` からつなぐ」ための台本・設定・例のテストと、それに要る `scripts/prepare.sh` だけ。
 `package.json`（`engines` を含む）とロックファイルを入れて Vitest を動かすことは YGO-078 に回す。

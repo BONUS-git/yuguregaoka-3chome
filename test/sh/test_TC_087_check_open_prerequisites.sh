@@ -48,9 +48,10 @@ make_tree() {
 
 ### 受け入れ条件
 EOF
-    printf '# YGO-901 例の土台\n状態: %s\nM: M1\n' "$2" > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
-    printf '# YGO-902 例の FR\n状態: open\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
-    printf '# YGO-903 例の FR の続き\n状態: open\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-903-example-next.md"
+    # 依存の節は表の列と同じにして、TC-091 の段（YGO-148）に掛からないようにする。
+    printf '# YGO-901 例の土台\n状態: %s\nM: M1\n\n## 依存\n- 前に要るチケット: なし\n' "$2" > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
+    printf '# YGO-902 例の FR\n状態: open\nM: M1\n\n## 依存\n- 前に要るチケット: YGO-901\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
+    printf '# YGO-903 例の FR の続き\n状態: open\nM: M1\n\n## 依存\n- 前に要るチケット: なし\n' > "$tmp/$1/.ai/tickets/YGO-903-example-next.md"
 }
 
 # 木に TC のテストを置く: $1 は木の名前、残りは TC の番号（例: 902）。題は番号ごとに変える。

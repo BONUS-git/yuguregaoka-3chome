@@ -8,6 +8,7 @@ M: M1
 YGO-073 で YGO-065 から分けた 4 枚目（機能の実装）。範囲はこの 6 表と、`tenancies.resident_id` の外部キーだけ。
 
 ## 依存
+- 前に要るチケット: YGO-103（`.ai/roadmap.md` §4 の表の列と同じ）
 - YGO-062（M1 のテストの土台）と YGO-078（`package.json` とロックファイル）が `状態: done` であること。
 - 依存の順: YGO-062 → YGO-075（ADR-0106）と YGO-078（`package.json` とロックファイル。並んで進む）→ YGO-076（使い捨ての PostgreSQL）→ YGO-103（`addresses`・`tenancies`）→ **YGO-077（このチケット）**。
   - YGO-103 が `状態: done` であること。`migrations/0001_addresses_tenancies.sql` があり、`tenancies.resident_id` が外部キーのない `uuid NULL` で作られていること、TC-005 のテストが `tenancies` の行を `resident_id` NULL で入れること（外部キーを足しても TC-005 を直さずに通る）を前提にする。
