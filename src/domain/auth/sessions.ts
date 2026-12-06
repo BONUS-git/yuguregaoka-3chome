@@ -1,4 +1,5 @@
 // サーバー側のセッション（YGO-095、ADR-0090、security.md §3.3、db.md §2 sessions）。
+// - トークン（`Authorization: Bearer`、YGO-157、ADR-0116 の D1・D8・D9）は Cookie の値と同じ形・同じ表・同じ列。
 // - Cookie の値（セッションのトークン）は 32 バイトの乱数を base64url（= なし、43 文字）にしたもの [assumed]。
 // - sessions.token_hash はトークンの文字列の SHA-256（32 バイト）。平文は DB・ログに置かない。
 // - 期限: 操作なしで 30 日、発行から 90 日（security.md §3.3 [assumed]）。expires_at = least(created + 90 日, last_seen + 30 日)。
@@ -52,6 +53,50 @@ export function sessionTokenFromCookie(header: string | undefined): string | und
     return SESSION_TOKEN_PATTERN.test(value) ? value : undefined;
   }
   return undefined;
+}
+
+/** 要求の Cookie のヘッダに `__Host-session` という名前の Cookie があるか（値の形は問わない）[assumed]。ADR-0116 の D9 の 2。 */
+export function hasSessionCookie(header: string | undefined): boolean {
+  if (header === undefined) return false;
+  return header.split(';').some((part) => {
+    const eq = part.indexOf('=');
+    return eq >= 0 && part.slice(0, eq).trim() === SESSION_COOKIE_NAME;
+  });
+}
+
+export type BearerToken = { kind: 'absent' } | { kind: 'malformed' } | { kind: 'ok'; token: string };
+
+// `Bearer` のあとに空白 1 つと 43 文字の base64url（ADR-0116 の D1・D9）。スキームの名前は大文字と小文字を問わない
+// （RFC 9110 §11.1）。空白は 1 つだけ・前後の空白は認めない [assumed]。
+const BEARER_PATTERN = /^Bearer ([A-Za-z0-9_-]{43})$/i;
+
+/**
+ * 要求の `Authorization` ヘッダからトークンを取り出す（YGO-157、ADR-0116 の D9）。
+ * ヘッダがなければ absent、`Bearer <43 文字の base64url>` の形でなければ malformed（DB を引かずに 401）。
+ */
+export function bearerTokenFromAuthorization(header: string | string[] | undefined): BearerToken {
+  if (header === undefined) return { kind: 'absent' };
+  if (typeof header !== 'string') return { kind: 'malformed' };
+  const m = BEARER_PATTERN.exec(header);
+  return m ? { kind: 'ok', token: m[1]! } : { kind: 'malformed' };
+}
+
+/**
+ * トークンの要求の `Origin` が、要求の `Host` の起点（`https://<Host>`）と同じか（ADR-0116 の D9 の 3）。
+ * スキーム・ホスト・ポートを比べる（`https` の既定のポート 443 は省いたものと同じ）。`Origin: null`・解釈できない値・
+ * `Host` がないときは false [assumed]。
+ */
+export function sameOriginAsHost(origin: string, host: string | undefined): boolean {
+  if (host === undefined || host === '' || origin === 'null') return false;
+  try {
+    const expected = new URL(`https://${host}`);
+    if (expected.username !== '' || expected.password !== '' || expected.pathname !== '/' || expected.search !== '') {
+      return false;
+    }
+    return new URL(origin).origin === expected.origin;
+  } catch {
+    return false;
+  }
 }
 
 /**

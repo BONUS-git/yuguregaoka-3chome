@@ -1,5 +1,5 @@
 # YGO-157 M1 TC-094・TC-095 トークンの認証（YGO-149 の子 E）
-状態: open
+状態: done
 M: M1
 種類: 実装
 
@@ -29,6 +29,9 @@ YGO-149（WAL-01）の子 E。FR-130（ブラウザの外からも使えるト�
 - トークンの形と ADR-0090 の置き換え（ADR-0116）・`.ai/security.md`・`.ai/api.md`・`.ai/db.md` の Cookie とトークンの記述: 子 D（done）。ただし `.ai/security.md` §3.5 の規則の表の発行の経路の書き方は、上の範囲のとおりこのチケットでそろえる。
 - Cookie だけで認証する経路の CSRF: M2（`.ai/gaps.md` の G-093 の (b)）。
 - 新しい OQ・要回答は 0 件。
+
+## 実装で決めた細部
+- `[assumed]`（`.ai/security.md` §3.5 の CSRF の細部と同じ）: `Authorization` は `Bearer`・空白 1 つ・43 文字の base64url（スキームの名前は大文字と小文字を問わない）。`__Host-session` は値の形によらず名前があれば「両方ある」。`Origin` は要求の `Host` ヘッダから作る `https://<Host>` とスキーム・ホスト・ポートで比べ、`Host` がない・解釈できない値は同じ起点でないとする。断る確かめは DB を引く前（`last_seen_at` も書かない）。発行は要求の Cookie を読まない（ADR-0116 の D8）。
 
 ## 受け入れ確認
 1. このチケットの 1〜4 行目が `# YGO-157 M1 TC-094・TC-095 トークンの認証（YGO-149 の子 E）`・`状態: done`・`M: M1`・`種類: 実装`。

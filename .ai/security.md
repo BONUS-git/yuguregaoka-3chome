@@ -200,6 +200,7 @@ ADR-0091 の退去の表と保持期間の表が正本（`staff_roles`・`auth_t
 
 - CSRF 対策:
   - **トークンの要求**（`Authorization: Bearer`、M1、ADR-0116 の D9）: 認証の要る経路の onRequest のフックで、本文を読む前に確かめる。`Authorization` と `__Host-session` Cookie が両方ある要求と、トークンでの要求で `Origin` があり要求の `Host` と同じ起点（`https://<Host>`）でないもの（`Origin: null` を含む）は、トークンの形が違う・知らない・期限切れ・取り消し済みのときと同じ 401 `unauthenticated` で断り、何も変えず、流量の制限に数えない。`Authorization` だけで `Origin` がないか同じ起点の要求は、状態を変える要求でも通し、独自ヘッダを求めない（ヘッダのトークンはブラウザが自動で付けないため）。WebView の包みの起点と CORS は YGO-150（MVP の後）で ADR-0116 を置き換えて決め、それまで CORS のヘッダは返さない。
+    細部 `[assumed]`: `Authorization` の形は `Bearer`・空白 1 つ・43 文字の base64url で、スキームの名前は大文字と小文字を問わない（前後の空白・2 つ以上の空白は形の違い）。`__Host-session` は値の形によらず、その名前の Cookie があれば「両方ある」とする。`Origin` と比べる起点は要求の `Host` ヘッダから `https://<Host>` として作り、スキーム・ホスト・ポートを比べる（`https` の 443 は省いたものと同じ）。`Host` がない・`Origin` が解釈できないときは同じ起点でないとする。これらの確かめは DB を引く前に行うので、断った要求では `last_seen_at` も書かない。
   - **Cookie だけで認証して状態を変える要求**: `Origin` ヘッダの検査 ＋ 独自ヘッダ（`X-Requested-With` 相当）の確認。M2 で入れる（`gaps.md` G-093 の (b)）。
 - **流量の制限**（ADR-0088・ADR-0117 の D4）: PostgreSQL の `rate_limit_buckets`（`db.md` §2）で、固定の窓ごとに数える。1 つの要求に当たる規則をすべて数え、どれか 1 つでも上限を超えたら 429（code は `rate_limited`。手紙・投稿・住所録の追加の 1 日の上限の `daily_limit_reached` とは分ける）を返し、本来の処理をしない。残りの回数・窓の終わりの時刻・`Retry-After` は返さない（api.md §5）。
   規則の表（正本。値はどれも `[assumed]`。経路は api.md §7）:
@@ -207,8 +208,8 @@ ADR-0091 の退去の表と保持期間の表が正本（`staff_roles`・`auth_t
   | 経路 | 数える主体 | 上限 | 守るもの |
   |---|---|---|---|
   | `POST /api/v1/registrations` | IP | 3 回／1 時間、10 回／1 日 | 開放式の登録の入り口（ADR-0030 の D2）・空き家を順に試す探りと先に押さえること（ADR-0084 の D18） |
-  | `POST /api/v1/sessions`・トークンの発行（`/api/v1/session-tokens` への POST。ログインと同じ窓で合わせて数える、ADR-0116 の D11） | 要求のメールアドレス | 10 回／15 分 | 1 人へのパスワードの総当たり（経路を変えて試行の上限を倍にさせない） |
-  | `POST /api/v1/sessions`・トークンの発行（`/api/v1/session-tokens` への POST。ログインと同じ窓で合わせて数える、ADR-0116 の D11） | IP | 50 回／15 分 | 多くのアドレスへの試し（同上） |
+  | `POST /api/v1/sessions`・`POST /api/v1/session-tokens`（トークンの発行。ログインと同じ規則・同じ窓で合わせて数える、ADR-0116 の D11） | 要求のメールアドレス | 10 回／15 分 | 1 人へのパスワードの総当たり（経路を変えて試行の上限を倍にさせない） |
+  | `POST /api/v1/sessions`・`POST /api/v1/session-tokens`（トークンの発行。ログインと同じ規則・同じ窓で合わせて数える、ADR-0116 の D11） | IP | 50 回／15 分 | 多くのアドレスへの試し（同上） |
   | `POST /api/v1/sessions/current/reauthentication` | 住民 | 10 回／15 分 | 端末を取った人の総当たり（ADR-0116 の D5） |
   | `POST /api/v1/email-verifications` | IP | 20 回／1 時間 | トークンの総当たり |
   | `POST /api/v1/email-verification-requests` | 要求のメールアドレス | 3 回／1 時間 | ほかの人へのメールの踏み台 |

@@ -53,6 +53,8 @@ const R = RATE_LIMIT_RULES;
 export const RATE_LIMIT_ROUTES: Readonly<Record<string, readonly RateLimitRule[]>> = Object.freeze({
   'POST /api/v1/registrations': Object.freeze([R.registrationIpHour, R.registrationIpDay]),
   'POST /api/v1/sessions': Object.freeze([R.sessionsEmail, R.sessionsIp]),
+  // トークンの発行はログインと同じ規則のオブジェクト（同じ名前 → 同じ HMAC の key）で、同じ窓に合わせて数える（ADR-0116 の D11）。
+  'POST /api/v1/session-tokens': Object.freeze([R.sessionsEmail, R.sessionsIp]),
   'POST /api/v1/sessions/current/reauthentication': Object.freeze([R.reauthenticationResident]),
   'POST /api/v1/email-verifications': Object.freeze([R.emailVerificationsIp]),
   'POST /api/v1/email-verification-requests': Object.freeze([

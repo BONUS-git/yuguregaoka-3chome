@@ -58,7 +58,7 @@ export function responseText(res: LightMyRequestResponse): string {
   return `${res.body}\n${JSON.stringify(headers)}`;
 }
 
-async function jobPayloads(t: TestApp): Promise<string[]> {
+export async function jobPayloads(t: TestApp): Promise<string[]> {
   const r = await t.db.query<{ data: unknown }>('SELECT data FROM pgboss.job ORDER BY created_on, id');
   const rows = r.rows.map((x) => JSON.stringify(x.data));
   const archive = await t.db.query<{ exists: boolean }>("SELECT to_regclass('pgboss.archive') IS NOT NULL AS exists");
@@ -72,7 +72,7 @@ async function jobPayloads(t: TestApp): Promise<string[]> {
 type Write = typeof process.stdout.write;
 
 /** 標準出力・標準エラー・console を包み、書かれた文字列を logs に集める。戻り値で元に戻す。 */
-function captureLogs(logs: string[]): () => void {
+export function captureLogs(logs: string[]): () => void {
   const outWrite = process.stdout.write;
   const errWrite = process.stderr.write;
   const methods = ['log', 'info', 'warn', 'error', 'debug'] as const;

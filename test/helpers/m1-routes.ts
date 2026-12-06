@@ -9,7 +9,7 @@ import type { MockMailAdapter } from '../../src/adapters/mail/index.js';
 import { TOWN_BASE_PATH } from '../../src/routes/map-base.js';
 import type { Worker } from '../../src/worker.js';
 import { type RegistrationBody, type TestApp, newEmail, newPassword, newTestIp, postRegistration, registrationBody } from './app.js';
-import { deleteCurrentSession, deleteSession, getSessions, postReauthentication } from './sessions.js';
+import { deleteCurrentSession, deleteSession, getSessions, postReauthentication, postSessionToken } from './sessions.js';
 import {
   getMe,
   getProfile,
@@ -82,7 +82,7 @@ async function drainMail(worker: Worker): Promise<void> {
  * 1 人の住民で M1 の経路のすべてを決まった順に呼ぶ。どの年齢でも同じ順・同じ要求の形にする。
  * 順: 地図の土台・候補・入居の一覧 → 登録 → 確認の前のログイン → 確認 → 同じ住所の登録（409）→ 確認のメールの送り直し →
  * ログイン 2 回 → GET・PATCH /me（200・400・401）→ プロフィール 2 件 → 再認証 → セッションの一覧・取り消し →
- * メールアドレスとパスワードの変更 → 再設定の依頼と完了 → 古いセッションの 401 → ログイン → ログアウト → 401。
+ * メールアドレスとパスワードの変更 → 再設定の依頼と完了 → 古いセッションの 401 → ログイン → ログアウト → 401 → トークンの発行。
  */
 export async function runM1Flow(
   t: TestApp,
@@ -196,6 +196,14 @@ export async function runM1Flow(
   const lastCookie = sessionCookieOf(relogin);
   step('logout', 'DELETE /api/v1/sessions/current', await deleteCurrentSession(t, lastCookie), 204);
   step('me after logout', 'GET /api/v1/me', await getMe(t, lastCookie), 401);
+
+  // 11. トークンの発行（YGO-157。取り消しの段のセッションの数を変えないよう最後に置く）。
+  step(
+    'session token',
+    'POST /api/v1/session-tokens',
+    await postSessionToken(t, { email: body.email, password: resetPassword }),
+    200,
+  );
 
   return { body, steps };
 }

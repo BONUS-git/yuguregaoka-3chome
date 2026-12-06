@@ -1,6 +1,9 @@
-// 認証の要る経路のフック（YGO-098・YGO-115、api.md §4。M1 の経路はどれも onRequest に置き、本文を読む前に確かめる）。
+// 認証の要る経路のフック（YGO-098・YGO-115・YGO-157、api.md §4。M1 の経路はどれも onRequest に置き、本文を読む前に確かめる）。
 // - DB がなければ 500 `internal`（依存の欠け）。
-// - Cookie の `__Host-session` がない・形が違う・セッションが通らなければ 401（http/errors.ts の SESSION_REQUIRED_BODY）。
+// - Cookie の `__Host-session` か `Authorization: Bearer <トークン>`（ADR-0116 の D1・D9）で認証する。
+//   `Authorization` があれば DB を引く前に D9 の断る条件（Cookie もある・形が違う・`Origin` が要求の `Host` と同じ起点でない）を
+//   確かめる。断った要求は流量の制限（このあとの onRequest）に届かず数えない。DB を引かないので last_seen_at も書かない。
+// - 値がない・形が違う・セッションが通らなければ 401（http/errors.ts の SESSION_REQUIRED_BODY。Cookie とトークンで同じ本文）。
 // - 通れば request.residentId に住民の ID、request.sessionId にセッションの ID、request.reauthenticatedAt に
 //   最後に再認証した時刻を入れる。どれも経路の中だけで使い、応答には出さない（api.md §5）。
 // - requireReauthentication（YGO-115、ADR-0090 の D5）: requireSession と流量の制限のあとに置く。
@@ -8,7 +11,13 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { authenticateSession } from '../domain/auth/authenticate.js';
-import { REAUTHENTICATION_WINDOW_MS, sessionTokenFromCookie } from '../domain/auth/sessions.js';
+import {
+  REAUTHENTICATION_WINDOW_MS,
+  bearerTokenFromAuthorization,
+  hasSessionCookie,
+  sameOriginAsHost,
+  sessionTokenFromCookie,
+} from '../domain/auth/sessions.js';
 import { sendInternal, sendReauthenticationRequired, sendSessionRequired } from './errors.js';
 
 declare module 'fastify' {
@@ -19,24 +28,48 @@ declare module 'fastify' {
     sessionId?: string;
     /** requireSession を通った要求のセッションの reauthenticated_at。応答に出さない。 */
     reauthenticatedAt?: Date;
+    /** requireSession を通った要求の持ち方（Cookie かトークン、ADR-0116 の D1）。ログアウトの Set-Cookie を分ける（D10）。 */
+    authKind?: AuthKind;
   }
 }
 
+export type AuthKind = 'cookie' | 'token';
+
 export interface SessionAuthDeps {
   db?: pg.Pool;
+}
+
+/**
+ * 要求から、セッションを引く値と持ち方を取り出す（ADR-0116 の D9）。断るときは undefined（DB を引かない）。
+ * - `Authorization` があれば: Cookie もある・`Bearer <値>` の形でない・`Origin` があり要求の `Host` と同じ起点でない、の
+ *   どれかで断る。`Origin` を比べる `Host` は要求の `host` ヘッダ [assumed]。
+ * - なければ Cookie の `__Host-session`（今までの Cookie の道）。
+ */
+export function sessionCredentialOf(request: FastifyRequest): { kind: AuthKind; token: string } | undefined {
+  const { authorization, cookie, origin } = request.headers;
+  if (authorization === undefined) {
+    const token = sessionTokenFromCookie(cookie);
+    return token === undefined ? undefined : { kind: 'cookie', token };
+  }
+  if (hasSessionCookie(cookie)) return undefined;
+  const bearer = bearerTokenFromAuthorization(authorization);
+  if (bearer.kind !== 'ok') return undefined;
+  if (origin !== undefined && !sameOriginAsHost(origin, request.headers.host)) return undefined;
+  return { kind: 'token', token: bearer.token };
 }
 
 export function requireSession(deps: SessionAuthDeps) {
   return async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
     const { db } = deps;
     if (!db) return sendInternal(reply);
-    const token = sessionTokenFromCookie(request.headers.cookie);
-    if (token === undefined) return sendSessionRequired(reply);
-    const session = await authenticateSession({ db, clock: request.server.clock }, token);
+    const credential = sessionCredentialOf(request);
+    if (credential === undefined) return sendSessionRequired(reply);
+    const session = await authenticateSession({ db, clock: request.server.clock }, credential.token);
     if (!session) return sendSessionRequired(reply);
     request.residentId = session.residentId;
     request.sessionId = session.sessionId;
     request.reauthenticatedAt = session.reauthenticatedAt;
+    request.authKind = credential.kind;
     return undefined;
   };
 }
