@@ -191,20 +191,22 @@ run_tree no_section
 expect_stop no_section 'YGO-903-example-next.md に「## 依存」の節がない'
 record "TC-091 表の行のチケットに依存の節がないと check.sh が止まる" "$f"
 
-# e. 「待つもの」に YGO-062・YGO-078、説明の箇条と「## 前に要らない関係」の節に YGO-903 があっても、
+# e. 「待つもの」に YGO-062・YGO-078、説明の箇条と「## 前に要らない関係」の節に YGO-997 があっても、
 #    前に要るチケットの箇条（字下げした項目と自分の ID を含む）が表の列と同じなら、この段では止まらない。
+#    YGO-997 はファイルのないチケットにする（木の YGO-903 にすると、YGO-903 → YGO-902 と合わせて E の段（TC-099）の
+#    循環になり、この段のあとで止まる。YGO-166）。この段がこれらの箇条を読めば、列にない YGO-997 で止まる。
 make_tree other_items
 put_ticket other_items YGO-902-example-fr '## 依存
-- 全体の順: YGO-901 → YGO-902（このチケット）→ YGO-903。
+- 全体の順: YGO-901 → YGO-902（このチケット）→ YGO-997。
 - 前に要るチケット（どれも done を待つ）:
   - YGO-901（例の土台。YGO-902 はこれを使う）
 
 - 待つもの:
   - YGO-062・YGO-078（どのチケットも待つ）
-- YGO-903 はこのチケットを待つ。
+- YGO-997 はこのチケットを待つ。
 
 ## 前に要らない関係
-- YGO-903（このチケットを待つ）
+- YGO-997（このチケットを待つ）
 '
 run_tree other_items
 expect_pass other_items
