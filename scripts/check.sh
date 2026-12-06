@@ -177,6 +177,30 @@ if [ -n "$m1_open" ]; then
     }
 fi
 
+# 標準入力の「N <ID>」（節）と「E <ID> <ID>」（前に要る関係）の行から、節のあいだの関係だけで、入る辺・出る辺のない節を
+# 繰り返し除き、残った節（循環にかかる ID）を空白区切りの 1 行で出す（YGO-148 の D の段と YGO-166 の E の段で使う）。
+cycle_nodes() {
+    awk '
+        $1 == "N" && $2 != "" { node[$2] = 1; next }
+        $1 == "E" { ne++; ea[ne] = $2; eb[ne] = $3 }
+        END {
+            for (i = 1; i <= ne; i++) if (!(ea[i] in node) || !(eb[i] in node)) dead[i] = 1
+            do {
+                changed = 0
+                for (n in node) { inn[n] = 0; outn[n] = 0 }
+                for (i = 1; i <= ne; i++) if (!dead[i]) { outn[ea[i]]++; inn[eb[i]]++ }
+                gone = ""
+                for (n in node) if (inn[n] == 0 || outn[n] == 0) gone = gone " " n
+                k = split(gone, g, " ")
+                for (j = 1; j <= k; j++) {
+                    delete node[g[j]]; changed = 1
+                    for (i = 1; i <= ne; i++) if (ea[i] == g[j] || eb[i] == g[j]) dead[i] = 1
+                }
+            } while (changed)
+            for (n in node) print n
+        }' | sort | tr '\n' ' '
+}
+
 # D. チケットの依存の節が表の前に要るチケットの列と同じで、前に要る関係が循環しないこと（YGO-148、G-100、TC-091）。
 # 表の行ごとに、その行のチケットの「## 依存」の節（次の「## 」の見出しまで）の「- 前に要るチケット」で始まる箇条
 # （その行と、その下の字下げした行）の YGO-NNN（自分を除く）の集まりが、前に要るチケットの列の集まり（「—」なら空）と
@@ -234,26 +258,8 @@ if [ -e .ai/roadmap.md ] && grep -qxF '### M1 の土台のチケット' .ai/road
     done <<EOF
 $d_rows
 EOF
-    # 表の行のチケットのあいだの関係だけで、入る辺・出る辺のない行を繰り返し除き、残った行を循環として出す。
-    d_cycle=$( { printf '%s\n' "$d_rows" | cut -f1 | sed 's/^/N /'; printf '%s' "$d_edges" | sed 's/^/E /'; } | awk '
-        $1 == "N" && $2 != "" { node[$2] = 1; next }
-        $1 == "E" { ne++; ea[ne] = $2; eb[ne] = $3 }
-        END {
-            for (i = 1; i <= ne; i++) if (!(ea[i] in node) || !(eb[i] in node)) dead[i] = 1
-            do {
-                changed = 0
-                for (n in node) { inn[n] = 0; outn[n] = 0 }
-                for (i = 1; i <= ne; i++) if (!dead[i]) { outn[ea[i]]++; inn[eb[i]]++ }
-                gone = ""
-                for (n in node) if (inn[n] == 0 || outn[n] == 0) gone = gone " " n
-                k = split(gone, g, " ")
-                for (j = 1; j <= k; j++) {
-                    delete node[g[j]]; changed = 1
-                    for (i = 1; i <= ne; i++) if (ea[i] == g[j] || eb[i] == g[j]) dead[i] = 1
-                }
-            } while (changed)
-            for (n in node) print n
-        }' | sort | tr '\n' ' ')
+    # 表の行のチケットのあいだの関係だけで循環を調べる。
+    d_cycle=$( { printf '%s\n' "$d_rows" | cut -f1 | sed 's/^/N /'; printf '%s' "$d_edges" | sed 's/^/E /'; } | cycle_nodes)
     [ -z "$d_cycle" ] || {
         echo "チケットの依存の節の前に要るチケットが循環している: ${d_cycle}（YGO-148、G-100）" >&2
         exit 1
@@ -270,6 +276,37 @@ else
             exit 1
         fi
     done
+fi
+
+# E. open のチケットの依存にかかる節の前に要る関係が循環しないこと（YGO-166、R-098、TC-099）。
+# D の段は表の行のチケットの「- 前に要るチケット」の箇条だけを読むので、ほかの箇条・ほかの節に書いた逆向きの ID
+# （YGO-161 で解いた循環の形）は見つからない。この段は、2 行目が「状態: open」のすべてのチケット（M と表の行に依らない）の、
+# 見出しに「依存」または「前に要」を含む「## 」の節（次の「## 」の見出しまで。「## 前に要らない関係」も含む）に書いた
+# YGO-NNN（自分を除く）をすべて前に要る関係として読み、open のチケットのあいだで循環すれば、循環する ID を出して止まる。
+# done のチケットは待たれる側で着手を待たないので読まない [assumed]。待つ側のチケットは、ID でなく役割の名前で書く
+# （roadmap.md §4 の表の下の文）。チケットの名前には依らない（R-076）。
+e_nodes=""
+e_edges=""
+for p in .ai/tickets/YGO-[0-9][0-9][0-9]-*.md; do
+    [ -e "$p" ] || continue
+    [ "$(sed -n '2p' "$p")" = '状態: open' ] || continue
+    e_id=$(basename "$p" | cut -c1-7)
+    e_nodes="${e_nodes}N $e_id
+"
+    for d in $(awk '
+        /^## / { in_sec = (index($0, "依存") > 0 || index($0, "前に要") > 0); next }
+        in_sec { print }
+    ' "$p" | grep -oE 'YGO-[0-9]{3}' | grep -vxF -- "$e_id" | sort -u || true); do
+        e_edges="${e_edges}E $e_id $d
+"
+    done
+done
+if [ -n "$e_nodes" ]; then
+    e_cycle=$( { printf '%s' "$e_nodes"; printf '%s' "$e_edges"; } | cycle_nodes)
+    [ -z "$e_cycle" ] || {
+        echo "open のチケットの依存にかかる節（見出しに「依存」か「前に要」を含む節）の ID が循環している: ${e_cycle}（待つ側のチケットは ID でなく役割の名前で書く。YGO-166、R-098）" >&2
+        exit 1
+    }
 fi
 
 # テスト（test/ の下の *.test.ts と、C1 の部品のテストの *.test.tsx。YGO-131）・コード（src/）・
