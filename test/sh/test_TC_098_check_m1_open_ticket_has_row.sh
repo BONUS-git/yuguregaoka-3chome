@@ -53,8 +53,9 @@ make_tree() {
 
 ### 受け入れ条件
 EOF
-    printf '# YGO-901 例の土台\n状態: done\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
-    printf '# YGO-902 例の FR\n状態: open\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
+    # 依存の節は表の列と同じにして、TC-091 の段（YGO-148）に掛からないようにする。
+    printf '# YGO-901 例の土台\n状態: done\nM: M1\n\n## 依存\n- 前に要るチケット: なし\n' > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
+    printf '# YGO-902 例の FR\n状態: open\nM: M1\n\n## 依存\n- 前に要るチケット: YGO-901\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
 }
 
 # 木で check.sh を動かし、終了コードを rc に、出力を $tmp/<木>.out に置く。

@@ -10,6 +10,7 @@ YGO-062 から分けた理由は、YGO-062 の「分けた理由」の節に書�
 `.ai/gaps.md` の G-082（YGO-078 の出し直しと R-074 の書き直し）も、ADR-0109 の D8・D11 によりこのチケットで追う。
 
 ## 依存
+- 前に要るチケット: YGO-062（`.ai/roadmap.md` §4 の表の列と同じ）
 - YGO-062（`.ai/tickets/YGO-062-m1-test-harness.md`）が `状態: done`。
 - 実装のジョブで `sh scripts/check.sh` が動くこと。ロックファイルの扱いは ADR-0106 の D1〜D3（`.ai/environment.md` §5 の「ジョブがコマンドを動かす権限」）。実装のジョブは npm を動かさないので、YGO-088（G-080 の権限の確かめ）を待たない。YGO-088 はこの変更で取り下げた。
 - CI の定義（秘書の `check.yml`）の `sh scripts/prepare.sh` の段は秘書が置く（ADR-0109 の D2・G-079）。このチケットは段ができるのを待たない。

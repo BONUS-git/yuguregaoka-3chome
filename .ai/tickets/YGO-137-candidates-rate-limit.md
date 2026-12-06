@@ -9,7 +9,7 @@ M: M1
 `GET /api/v1/addresses/candidates`（`src/routes/addresses.ts`）は流量の制限を通らない。`security.md` §3.5 の表と `api.md` §7 F-01 では、入居の一覧と合わせて IP ごとに 60 回／10 分、超えたら 429 `rate_limited`（ADR-0088）。YGO-038 は done だが、この経路は入っていない。
 
 ## 依存
-- なし
+- 前に要るチケット: YGO-090・YGO-093（`.ai/roadmap.md` §4 の表の列と同じ）
 
 ## 範囲
 - 候補の経路を、入居の一覧と同じ規則（合わせて数える）で `src/rate-limit/` に通す。超えたら 429 と api.md §5 の形の本文

@@ -42,8 +42,9 @@ make_tree() {
 |----------|----|----|------------------|
 | YGO-902 | FR-901（例） | TC-902・TC-903 | YGO-901 |
 EOF
-    printf '# YGO-901 例の土台\n状態: done\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
-    printf '# YGO-902 例の FR\n状態: done\nM: M1\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
+    # 依存の節は表の列と同じにして、TC-091 の段（YGO-148）に掛からないようにする。
+    printf '# YGO-901 例の土台\n状態: done\nM: M1\n\n## 依存\n- 前に要るチケット: なし\n' > "$tmp/$1/.ai/tickets/YGO-901-example-base.md"
+    printf '# YGO-902 例の FR\n状態: done\nM: M1\n\n## 依存\n- 前に要るチケット: YGO-901\n' > "$tmp/$1/.ai/tickets/YGO-902-example-fr.md"
 }
 
 run_tree() {
