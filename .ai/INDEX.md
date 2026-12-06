@@ -218,6 +218,7 @@
 - `.ai/reviews/0010-phase-evaluation-2026-12-04.md` — 段階の評価（2026-12-04、R-087〜R-089）
 - `.ai/reviews/0011-phase-evaluation-2026-12-05.md` — 段階の評価（2026-12-05、R-090〜R-094）
 - `.ai/reviews/0012-code-review-2026-12-05.md` — コードの見直し（定期の点検・2026-12-05、R-095〜R-097）
+- `.ai/reviews/0013-phase-evaluation-2026-12-06.md` — 段階の評価（2026-12-06、R-098〜R-101）
 
 ## チケット（`.ai/tickets/`）
 
@@ -386,3 +387,5 @@
 - `.ai/tickets/YGO-163-g-103-ygo-149-b-mvp-acceptance.md`
 - `.ai/tickets/YGO-164-ygo-149-c-replace-adr-0009-webview.md`
 - `.ai/tickets/YGO-165-ygo-149-d-replace-adr-0090-token-auth.md`
+- `.ai/tickets/YGO-166-r-098-ygo-161-retro-and-cycle-check.md`
+- `.ai/tickets/YGO-167-r-099-g-102-fr-128-131-mapping-rows.md`
