@@ -14,7 +14,7 @@
 - どのテストも `sh scripts/check.sh` から、ネットワークなしで動かす（`.ai/environment.md` §4.1）。使うのは使い捨ての PostgreSQL（Unix ソケットだけ）・Fastify の `inject`・差し替えた時計。テストの準備（`test/setup.ts`）で、外への接続を失敗させる。
 - メールは ADR-0033 のモックのアダプタで確かめる（外の SMTP には送らない）。
 - 偽の値は `.ai/environment.md` §4.2 のとおり: メールは `test@example.invalid`、住所は `夕暮ヶ丘三丁目 2-5`、存在しない住所は `夕暮ヶ丘三丁目 99-1`、鍵は `EXAMPLE_KEY_DO_NOT_USE`（鍵輪の変数だけは `EXAMPLE_KEY_DO_NOT_USE:<用途>:<版>` をカンマで並べる。例 `EXAMPLE_KEY_DO_NOT_USE:email:1`、§3.3）、漏れを探す目印の文字列は `EXAMPLE_MARKER_DO_NOT_USE` `[assumed]`。
-- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083、TC-076 は YGO-131、TC-077 は YGO-096、TC-087 は YGO-143、TC-088・TC-089 は YGO-126、TC-090 は YGO-140、TC-091 は YGO-148、TC-098 は YGO-156、TC-099 は YGO-166）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
+- TC-033 のテストは YGO-062 が土台の例として書く。土台のチケットが書く TC もある（TC-005 は YGO-103、TC-068 は YGO-077、TC-066 は YGO-072、TC-067 は YGO-076、TC-069 は YGO-080、TC-070 は YGO-085、TC-071 は YGO-081、TC-072 は YGO-082、TC-073 は YGO-084、TC-074 は YGO-093、TC-075 は YGO-083、TC-076 は YGO-131、TC-077 は YGO-096、TC-087 は YGO-143、TC-088・TC-089 は YGO-126、TC-090 は YGO-140、TC-091 は YGO-148、TC-098 は YGO-156、TC-099 は YGO-166、TC-101 は YGO-170）。ほかの TC のテストは FR のチケットで書く（チケットと TC の対応は `.ai/roadmap.md` §4 の土台のチケットの表と「M1 の FR のチケット」）。実装済みかどうかは `.ai/status.md` が示す。
 
 ## 種類
 
@@ -131,6 +131,7 @@
 | TC-098 | NFR-063 | シェル | `scripts/check.sh` は、`.ai/tickets/` のチケットのうち 2 行目が `状態: open` で 3 行目が `M: M1` のものの ID が、`.ai/roadmap.md` §4 の「M1 の土台のチケット」と「M1 の FR のチケット」の表のどちらの行の最初の列にもないとき、その ID を出して 0 以外で終わる。2 行目が `状態: done` のチケット・3 行目が M1 でないチケットは読まない。M1 の open のチケットがあるのに `roadmap.md`・表の見出し・表の行がないとき、行が M1 の表の外にだけあるときも 0 以外で終わる。M1 の open のチケットにどれも行があれば、この段で止まらない（G-101、YGO-156） |
 | TC-099 | NFR-063 | シェル | `scripts/check.sh` は、`.ai/tickets/` のチケットのうち 2 行目が `状態: open` のもの（M と `.ai/roadmap.md` §4 の表の行に依らない）の、見出しに「依存」または「前に要」を含む `## ` の節（`## 依存` のほかの箇条・`## 前に要らない関係`・ほかの名前の節を含む）に書いた YGO-NNN（自分を除く）をすべて前に要る関係として読み、open のチケットのあいだで循環するとき、循環するチケットの ID を出して 0 以外で終わる（表の列と「前に要るチケット」の箇条が一方向でも）。表に行のない M2 の open のチケットの循環でも 0 以外で終わる。相手のチケットが `状態: done` のとき、待つ側を ID でなく役割の名前（「子 H」など）で書いたときは、この段で止まらない（R-098、YGO-166） |
 | TC-100 | NFR-016, NFR-049 | 部品 | 画面の入口の部品（YGO-169、G-109。道具は YGO-062 の Vitest。開発のサーバーは起こさない）: `vite.config.ts` の `devApiTargetOf`（`CLIENT_DEV_API_TARGET` の読み込み、`.ai/environment.md` §3.2・§8.1）は、未設定・空・空白だけなら `null`（偽の応答）、`http://127.0.0.1:3000`・`http://localhost:3000`・`http://[::1]:3000` は通してその origin を返し、`https:`・LAN の IP・外のホスト（ループバックの名前を前に置いた外のホストを含む）・URL として読めない値は投げ、エラーの文に値が入らない。`src/client/ClientRoot.tsx` の `screenOfHash` は `#/map` なら地図の画面、`#/register`・空・ほかの `#` なら登録の画面を選ぶ。A-21 の MC-001〜MC-003（マスターが実機で確かめる）には数えない |
+| TC-101 | NFR-063 | シェル | `scripts/check.sh` は、`npx --no-install vite build` の段で組み立てが失敗するとき、`index.html` か `vite.config.ts` があるのに `package.json` の `scripts.build` がないとき、`index.html` か `vite.config.ts` があるのに `node_modules/vite` がないときに、その段の名前を出して 0 以外で終わる。組み立ての出力は `git status` に出ない。`index.html` も `vite.config.ts` もないときは、その段で止まらない（G-110、YGO-170） |
 
 ## M1 の外の TC
 
