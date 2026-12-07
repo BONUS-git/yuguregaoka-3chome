@@ -1,5 +1,5 @@
 # YGO-167 R-099 G-102 FR-128〜FR-131 を api・db・async の対応表に置く
-状態: open
+状態: done
 M: M1
 種類: 指摘の対応
 
