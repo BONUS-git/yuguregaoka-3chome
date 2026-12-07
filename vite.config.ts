@@ -10,7 +10,8 @@ import type { Plugin } from 'vite';
 // Vitest の設定は vitest.config.ts で、この設定は Vitest の設定としては使わない。TC-100 は devApiTargetOf を確かめるために
 // このファイルを import し、そのとき vite と @vitejs/plugin-react も読まれ、TOWN_BASE_FILE のパスの計算も走るが、
 // defineConfig に関数を渡しているので、import しても環境変数の読み込みもサーバーの起動も起きない。
-// main.tsx はテストから読まない。check.sh からは dev:client も build も動かさない。
+// main.tsx はテストから読まない。check.sh は dev:client を動かさない。build は check.sh の 1 の段の続き（vite build の段）が、
+// 出力をレポジトリの外の一時ディレクトリにし、CLIENT_DEV_API_TARGET を空にして動かす（YGO-170、TC-101）。
 // - 待ち受けは 127.0.0.1:5173 だけ（LAN に開かない）。
 // - CLIENT_DEV_API_TARGET が空なら、web のサーバー（G-088、M2）なしで画面を描けるよう、/api/v1 の候補・入居の一覧・/me・登録と
 //   /map/town-base.svg に偽の応答を返す [assumed]。住所は test/registration-picker-fixture.tsx と同じ架空の値。

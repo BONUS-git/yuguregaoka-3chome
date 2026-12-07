@@ -72,7 +72,7 @@
 - クライアントの開発サーバーの開き方（YGO-169）: `http://127.0.0.1:5173/#/register`（既定。`#` なしも同じ）で登録の画面、`#/map` で地図の画面を開く（`src/client/ClientRoot.tsx` の最小の切り替え `[assumed]`。ルーターの依存は使わない）。マスターの MC-001〜MC-003（`tests/test-plan.md` の「手動の確かめ」）は、`roadmap.md` §4 の A-21 のとおりこの 2 つの画面を幅 360px のスマホの実機のブラウザで確かめる。スマホの実機で開くときは、マスターが手元で `npm run dev:client -- --host` を動かして開発のサーバーを LAN に開き、スマホのブラウザで `http://<手元の機械の LAN の IP>:5173/#/register` と `#/map` を開く（LAN に開くのはその起動だけで、レポジトリの設定の待ち受けは `127.0.0.1` のまま広げない）。ブラウザの開発者の道具の端末の幅は、指のスクロール・ドラッグ・ピンチを確かめられないので、実機の代わりにならない。
   - `CLIENT_DEV_API_TARGET` が空のとき、web のサーバーの入口（`gaps.md` G-088、M2）なしで描けるよう、開発のサーバーだけで偽の応答を返す `[assumed]`: 住所の候補（`夕暮ヶ丘三丁目 4-7`・`12-30`）、入居の一覧（`1-1` 空き家・`2-5` 入居・`4-7`・`12-30`）、`/api/v1/me`（住所 `夕暮ヶ丘三丁目 2-5`・ニックネーム `偽の住民`・自己紹介は空）、`POST /api/v1/registrations` は本文を読み捨てて 201 `{status:'accepted'}`（記録も出力もしない）、`/map/town-base.svg` は `src/client/map/town-base.svg`。ほかの `/api/` は 404。値はどれも架空（`test/registration-picker-fixture.tsx` と同じ住所）。
   - `CLIENT_DEV_API_TARGET` に値があれば、`/api` と `/map/town-base.svg` をその先（`http://127.0.0.1:3000` の web）へ中継する。中継先は `http:` のループバック（`127.0.0.1`・`localhost`・`[::1]`）だけを許し、ほかの値なら値を出さずに起動を断る `[assumed]`。断る条件と画面の開き分け（`screenOfHash`）は TC-100（部品）で確かめる。
-  - 開発のサーバーと `npm run build` は `check.sh` から動かさない（Vitest の設定は `vitest.config.ts` で、`vite.config.ts` は設定としては使わない。TC-100 は `devApiTargetOf` を確かめるために `vite.config.ts` を import し、そのとき vite と `@vitejs/plugin-react` も読まれ、偽の SVG のパスの計算も走るが、`defineConfig` に関数を渡しているので、import しても環境変数の読み込みもサーバーの起動も起きない。`main.tsx` はテストから読まない）。
+  - `check.sh` は開発のサーバーを動かさず、`npm run build` と同じ組み立ては §4.1 の 1 の段の続き（vite build の段、YGO-170）で動かす（Vitest の設定は `vitest.config.ts` で、`vite.config.ts` は設定としては使わない。TC-100 は `devApiTargetOf` を確かめるために `vite.config.ts` を import し、そのとき vite と `@vitejs/plugin-react` も読まれ、偽の SVG のパスの計算も走るが、`defineConfig` に関数を渡しているので、import しても環境変数の読み込みもサーバーの起動も起きない。`main.tsx` はテストから読まない）。
 - 本番に近い形で確かめるときは、`npm run build` でクライアントを静的なファイル（`dist/`。`.gitignore` で無視する）にし、web がそれを配る（ADR-0115）。
 - 時計は外から差し替えられる（`src/clock.ts`、YGO-080）。web の経路は `buildApp` の引数で、worker のジョブはハンドラの引数 `JobDeps` で時計を受け取り、テストでは偽の時計を渡す。開発では `CLOCK_OFFSET` で時刻をずらし、配達回の流れ（`async.md` §3）を手元で早回しで見られるようにする [assumed]。
 
@@ -100,9 +100,9 @@
 
 ### §4.1 `check.sh` の流れ（コードができてから足す）
 
-`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。1・4・5・6 は `package.json` があるときに動き、テスト（`test/` の `*.test.ts`・`*.test.tsx`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
+`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。1・4・5・6 は `package.json` があるときに動き（1 の段の続きの vite build の段は `index.html` か `vite.config.ts` があるときに動く）、テスト（`test/` の `*.test.ts`・`*.test.tsx`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
 
-0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テスト（`test/` の `*.test.ts`・`*.test.tsx`。YGO-131）かコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。`migrations/*.sql` があり `package.json` がないときも、「package.json がないため migrations/*.sql を当てられない」を出して**失敗する**（YGO-076、TC-067）。
+0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テスト（`test/` の `*.test.ts`・`*.test.tsx`。YGO-131）かコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。`migrations/*.sql` があり `package.json` がないときも、「package.json がないため migrations/*.sql を当てられない」を出して**失敗する**（YGO-076、TC-067）。`index.html` か `vite.config.ts` があるのに組み立てを飛ばすことになる組み合わせは、1 の段の続きの vite build の段で**失敗する**（YGO-170、TC-101）。
    - 0 の段の前に、テストとチケットの状態が合っているかを確かめる（YGO-126、R-083）。チケットの名前には依らない（R-076）。
    - `roadmap.md` §4 の「M1 の土台のチケット」と「M1 の FR のチケット」の表の行で、TC の列の最初の「（」より前の TC のテストがどれもあるのに、その行のチケットの 2 行目が `状態: open` なら、ID を出して**失敗する**。TC のテストがあるのに表がない・チケットのファイルがない（または 2 つある）・2 行目が `状態:` の行でないときも**失敗する**（飛ばさない。TC-088）。
    - `test/` の `test_TC_NNN_<題>` の `<題>` が同じファイルが 2 つ以上あれば、そのパスを出して**失敗する**（TC-089）。
@@ -113,6 +113,7 @@
 1. **Node.js を確かめる**（YGO-062）: `node` のコマンドがあるかと、その主版が `package.json` の `engines.node` と合うかを確かめる。足りなければ、要る主版と「検証の環境に Node.js を入れる」を出して**失敗する**（飛ばさない）。
    - 続けて、`package-lock.json` があることと、`package.json` の依存の名前がどれもロックファイルにあり版に `^`・`~` がないことを確かめる（ADR-0106 の D1）。
    - 続けて、`initdb`・`pg_ctl`・`psql` があることと、それぞれの `--version` の主版が §3.1 の PostgreSQL の行の主版（18）と同じことを確かめる（YGO-076、TC-067）。ない・主版が違うときは、要る主版を出して**失敗する**（飛ばさない）。
+   - 続けて、vite build の段（YGO-170、G-110、TC-101）: `index.html` か `vite.config.ts` があるときだけ、`CLIENT_DEV_API_TARGET` を空にして `npx --no-install vite build` をネットワークなしで動かし、画面の入口 `src/client/main.tsx` と `vite.config.ts` が組み立てられることを確かめる。通れば「check: vite build の段を通った」を出す。出力はレポジトリの外の一時ディレクトリ（`mktemp -d`）に書いて消し、`git status` に出さない `[assumed]`。`package.json` の `scripts.build` がない・`node_modules/vite` がない（先に `sh scripts/prepare.sh`）・組み立てが失敗したときは、「vite build の段:」で始まる理由を出して**失敗する**（飛ばさない）。どちらのファイルもないときは、この段では止めない。
    - `scripts/prepare.sh` があれば、一時ディレクトリに `prepare.sh` と `package.json` だけを置いて動かし、ロックファイルを作らずに「package-lock.json がない」と出して終了コード 0 以外で止まることを確かめる（ADR-0106 の D3。npm に届く前に止まるのでネットワークなし）。
    - Node.js は `check.sh` を動かす機械（手元・CI・秘書のジョブの環境）にあらかじめ入っていることを前提にする。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。
      秘書は「マスターが用意するもの」の表を読み、Vitest を `check.sh` からつなぐ前に node があることを確かめる（`roadmap.md` §4 の M0 の依存）。

@@ -401,6 +401,34 @@ process.exit(bad);
     done
 fi
 
+# 1 の段の続き: vite build の段（YGO-170、G-110、.ai/environment.md §4.1 の 1、TC-101）。
+# 画面の入口（index.html）か vite.config.ts があるときだけ動き、ネットワークなしで組み立てられることを確かめる。
+# 確かめる相手があるのに飛ばすことになる組み合わせ（package.json の scripts.build がない・node_modules/vite がない）は
+# 失敗にする。出力はレポジトリの外の一時ディレクトリに書き、git status に出さない [assumed]。
+# CLIENT_DEV_API_TARGET は空にして動かす（vite.config.ts は build でもこの値を確かめるので、手元の値で断られない）[assumed]。
+if [ -e index.html ] || [ -e vite.config.ts ]; then
+    if [ ! -e package.json ] || ! node -e '
+const p = JSON.parse(require("fs").readFileSync("package.json", "utf8"));
+process.exit(p && p.scripts && typeof p.scripts.build === "string" && p.scripts.build !== "" ? 0 : 1);
+' 2>/dev/null; then
+        echo "vite build の段: index.html か vite.config.ts があるのに package.json の scripts.build がない（YGO-170）" >&2
+        exit 1
+    fi
+    [ -e node_modules/vite/package.json ] || {
+        echo "vite build の段: node_modules/vite がない: 先に sh scripts/prepare.sh を動かす（YGO-170）" >&2
+        exit 1
+    }
+    vite_out=$(mktemp -d)
+    trap 'rm -rf "$vite_out"' EXIT INT TERM HUP
+    if ! CLIENT_DEV_API_TARGET= npx --no-install vite build --outDir "$vite_out/dist" --emptyOutDir --logLevel warn; then
+        echo "vite build の段: 組み立てが失敗した（npx --no-install vite build。YGO-170）" >&2
+        exit 1
+    fi
+    rm -rf "$vite_out"
+    trap - EXIT INT TERM HUP
+    echo "check: vite build の段を通った"
+fi
+
 test -s .ai/brief.md
 test -s LICENSE
 for f in .ai/*.md .ai/adr/*.md .ai/reviews/*.md; do
