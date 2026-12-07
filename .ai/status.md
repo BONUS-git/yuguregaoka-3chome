@@ -5,7 +5,7 @@
 - 段階: 実装
 - 今の M: M1
 - 点検 0
-- チケット 143/147
+- チケット 144/147
 - TC 86/87
 - FR の TC 22/22
 - gaps のチケットなし 0
@@ -171,12 +171,12 @@
 - YGO-165 K-024 ADR-0090 をトークンの認証を含む ADR で置き換える（YGO-149 の子 D）
 - YGO-166 R-098 依存の循環が 3 回起きても検出の段 YGO-148 が未着手
 - YGO-167 R-099 G-102 FR-128〜FR-131 を api・db・async の対応表に置く
+- YGO-169 G-109 web の画面の入口のスクリプトと dev:client（MC-001〜MC-003 の前提）
 
 ## 未実装（M1 のチケットで done でない）
 - YGO-149 MVP の範囲の変更: スマホの端末で使える形と、ネイティブ化を見据えたリファクタリングを MVP に含める（open）
 - YGO-159 M1 TC-096 api.md の契約の版とクライアント（YGO-149 の子 G）（open）
 - YGO-168 G-079 秘書の check.yml を読み直して prepare.sh の段を確かめる（open）
-- YGO-169 G-109 web の画面の入口のスクリプトと dev:client（MC-001〜MC-003 の前提）（open）
 
 ## 暫定対応（`.ai/gaps.md` の暫定）
 - G-001（M6）掲示板の投稿の消し方は J14 の行を足すだけ。`rejected` は 30 日で本文を消し、`deleted` の行は通報のクローズから 1 年で消す `[assumed]`
@@ -266,4 +266,4 @@
 - G-106（M2）R-097。`emailToCount` が `sessions.ts` と `auth-requests.ts` に 2 つあり、IP ごとの制限の `onRequest` が `registrations.ts`・`sessions.ts`・`auth-requests.ts` でくり返されている。振る舞いを変えない整理で M1 の TC にかからないので、G-075 により M2 に向け、G-105 と同じチケットが 1 か所にまとめる（例: `ipRateLimit(deps, route, subjects)`）`[assumed]`。閉じる条件: 3 つの経路が同じ関数を使い、既存の流量の制限の TC がそのまま通る
 - G-107（M2）YGO-164（K-023）が ADR-0009 を ADR-0115 で置き換えた。`.ai/` の外の 2 つの注記（`scripts/check.sh` の 6 の段の「Vitest を動かす（ADR-0009、…）」と `src/app.ts` の「web のアプリを組み立てる（ADR-0009）」）が、置き換えた ADR の番号のまま残る。YGO-164 は `.ai/` の外を変えない指示の変更なので直さなかった。同じく YGO-165（K-024）が ADR-0090 を ADR-0116 で置き換え、`src/`・`test/` の注記（`src/domain/auth/` の `login.ts`・`logout.ts`・`sessions.ts`・`reauthenticate.ts`・`password-change.ts` など）に `ADR-0090` が残る。D1〜D7 は同じ番号で ADR-0116 に移したので、注記の「ADR-0090 の Dn」は ADR-0116 の同じ Dn を指す。YGO-165 は同じ変更で表の ADR-0102 も ADR-0117 で置き換え（D1〜D8 は同じ番号）、`src/`・`test/` の注記（`src/domain/auth/` の `tokens.ts`・`verify-email.ts`・`email-change.ts`・`mail-token-request.ts`・`aead.ts`、`src/domain/registrations/register.ts`、`src/jobs/handlers/` の `mail-send.ts`・`retention-purge.ts` と TC のテストなど）に `ADR-0102` が残る。YGO-165 もコードに触れない指示の変更なので直さなかった。注記だけで振る舞いは変わらず M1 の TC にかからないので、G-075 により M1 に向けず、そのファイルを次に触る M2 の変更で ADR-0115・ADR-0116・ADR-0117 に直す `[assumed]`。閉じる条件: `.ai/` の外のコード・テスト・台本に `ADR-0009`・`ADR-0090`・`ADR-0102` が残らない
 - G-108（M3）配達の通知は Web Push（ADR-0076）で、ADR-0076 は M3 の FR-028・FR-102 を指すので M3 に向ける。ADR-0115 の D4 で SPA を WebView で包んでアプリにするが、WebView の中では Web Push（ADR-0076）を受けられないことがある。アプリでの配達の通知の手段（Capacitor の通知のプラグインと APNs、またはアプリでは通知を出さず Web Push のブラウザに任せる、など）は、今の M（M1）の外の設計の細部なので ADR にせず、ここに暫定を置く。暫定: MVP のあいだの配達の通知は Web Push（ADR-0076）のままで、アプリの通知は作らない `[assumed]`。YGO-150 を始める前に、MVP の後の段階を計画する変更で、通知の手段を YGO-150 の範囲と受け入れ確認に足すか、別のチケットに切る。閉じる条件: アプリでの配達の通知の手段が ADR で決まり、それを受け持つチケットがある
-- G-109（M1）YGO-160 が web の入口の HTML（最上位の `index.html`。Vite の既定の入口 `[assumed]`）を置いた。中身は viewport の meta（`width=device-width, initial-scale=1`。ページの拡大を止めない、ADR-0114 の D1）と `#root` の要素だけで、画面を描くスクリプトの入口（`src/client/main.tsx`）・`npm run dev:client`・`npm run build` はまだない。M1 の TC（TC-092 を含む）は部品を jsdom で描いて確かめ、入口のスクリプトを使わない。ところが `roadmap.md` §4 の A-21 と `tests/test-plan.md` の MC-001〜MC-003 は、マスターが M1 のうちに幅 360px のスマホのブラウザで登録の画面と地図の画面を開いて確かめるので、入口のスクリプトと `npm run dev:client` は M1 に要る。M1 の土台のチケット YGO-169 が作る。web のサーバーの入口（G-088）は M2 のままなので、YGO-169 の開発のサーバーは web が動いていなくても 2 つの画面を偽の応答で描けるようにする `[assumed]`（YGO-169 の範囲）。閉じる条件: YGO-169 が `index.html` から入口のスクリプトを読み、`npm run dev:client` で登録の画面と地図の画面が開け、`状態: done` になる
+- G-109（M1）YGO-169 で、`index.html` が `<script type="module">` で読む画面を描くスクリプトの入口 `src/client/main.tsx`（`#root` に描く）と、`#/register`（既定）と `#/map` で登録の画面と地図の画面を開き分ける `src/client/ClientRoot.tsx`、`package.json` の `dev:client`（Vite、`127.0.0.1:5173`）と `build` を作った。設定は最上位の `vite.config.ts` で、web のサーバーの入口（G-088、M2）がなくても開発のサーバーだけが候補・入居の一覧・`/me`・登録・土台の SVG に架空の値の偽の応答を返し、`CLIENT_DEV_API_TARGET` に値があればループバックの web へ中継する（`environment.md` §3.2・§8.1）。M1 の TC は入口のスクリプトを使わず部品を jsdom で描き、MC-001〜MC-003 の結果はマスターが確かめる。残りはない
