@@ -67,9 +67,13 @@
 |----------|----------------------------|------------------|----------|
 | web | `npm run dev:web` | `src/server.ts`（ADR-0100）| `127.0.0.1:3000` |
 | worker | `npm run dev:worker` | `src/worker.ts`（ADR-0100）| 待ち受けない（DB だけに繋ぐ） |
-| クライアントの開発サーバー | `npm run dev:client` | Vite（入口の HTML は最上位の `index.html`。画面を描くスクリプトの入口と `npm run dev:client` はまだなく、M1 の YGO-169 が作る、`gaps.md` G-109） | `127.0.0.1:5173`。`/api` を web へ中継する |
+| クライアントの開発サーバー | `npm run dev:client` | Vite（設定は最上位の `vite.config.ts`。入口の HTML は最上位の `index.html`、画面を描くスクリプトの入口は `src/client/main.tsx`。YGO-169） | `127.0.0.1:5173`（`strictPort`。設定は LAN に開かない）。`CLIENT_DEV_API_TARGET`（§8.1）が空なら偽の応答、値があれば `/api` と `/map/town-base.svg` を web へ中継する |
 
-- 本番に近い形で確かめるときは、`npm run build` でクライアントを静的なファイルにし、web がそれを配る（ADR-0115）。
+- クライアントの開発サーバーの開き方（YGO-169）: `http://127.0.0.1:5173/#/register`（既定。`#` なしも同じ）で登録の画面、`#/map` で地図の画面を開く（`src/client/ClientRoot.tsx` の最小の切り替え `[assumed]`。ルーターの依存は使わない）。マスターの MC-001〜MC-003（`tests/test-plan.md` の「手動の確かめ」）は、`roadmap.md` §4 の A-21 のとおりこの 2 つの画面を幅 360px のスマホの実機のブラウザで確かめる。スマホの実機で開くときは、マスターが手元で `npm run dev:client -- --host` を動かして開発のサーバーを LAN に開き、スマホのブラウザで `http://<手元の機械の LAN の IP>:5173/#/register` と `#/map` を開く（LAN に開くのはその起動だけで、レポジトリの設定の待ち受けは `127.0.0.1` のまま広げない）。ブラウザの開発者の道具の端末の幅は、指のスクロール・ドラッグ・ピンチを確かめられないので、実機の代わりにならない。
+  - `CLIENT_DEV_API_TARGET` が空のとき、web のサーバーの入口（`gaps.md` G-088、M2）なしで描けるよう、開発のサーバーだけで偽の応答を返す `[assumed]`: 住所の候補（`夕暮ヶ丘三丁目 4-7`・`12-30`）、入居の一覧（`1-1` 空き家・`2-5` 入居・`4-7`・`12-30`）、`/api/v1/me`（住所 `夕暮ヶ丘三丁目 2-5`・ニックネーム `偽の住民`・自己紹介は空）、`POST /api/v1/registrations` は本文を読み捨てて 201 `{status:'accepted'}`（記録も出力もしない）、`/map/town-base.svg` は `src/client/map/town-base.svg`。ほかの `/api/` は 404。値はどれも架空（`test/registration-picker-fixture.tsx` と同じ住所）。
+  - `CLIENT_DEV_API_TARGET` に値があれば、`/api` と `/map/town-base.svg` をその先（`http://127.0.0.1:3000` の web）へ中継する。中継先は `http:` のループバック（`127.0.0.1`・`localhost`・`[::1]`）だけを許し、ほかの値なら値を出さずに起動を断る `[assumed]`。断る条件と画面の開き分け（`screenOfHash`）は TC-100（部品）で確かめる。
+  - 開発のサーバーと `npm run build` は `check.sh` から動かさない（Vitest の設定は `vitest.config.ts` で、`vite.config.ts` は設定としては使わない。TC-100 は `devApiTargetOf` を確かめるために `vite.config.ts` を import し、そのとき vite と `@vitejs/plugin-react` も読まれ、偽の SVG のパスの計算も走るが、`defineConfig` に関数を渡しているので、import しても環境変数の読み込みもサーバーの起動も起きない。`main.tsx` はテストから読まない）。
+- 本番に近い形で確かめるときは、`npm run build` でクライアントを静的なファイル（`dist/`。`.gitignore` で無視する）にし、web がそれを配る（ADR-0115）。
 - 時計は外から差し替えられる（`src/clock.ts`、YGO-080）。web の経路は `buildApp` の引数で、worker のジョブはハンドラの引数 `JobDeps` で時計を受け取り、テストでは偽の時計を渡す。開発では `CLOCK_OFFSET` で時刻をずらし、配達回の流れ（`async.md` §3）を手元で早回しで見られるようにする [assumed]。
 
 ### §3.3 開発でのアダプタ
@@ -361,6 +365,7 @@ infra/
 | `MAIL_SERVICE_CREDENTIALS` | 本番のメール送信サービスの認証情報 | worker | はい | 置かない。OQ-049 のあと |
 | `CLOCK_OFFSET` | 時計をずらす秒数（§3.2）| web・worker | いいえ | 開発だけ。`staging`・`production` で設定されていたら起動に失敗 |
 | `LOG_LEVEL` | ログの細かさ | web・worker | いいえ | `info` |
+| `CLIENT_DEV_API_TARGET` | クライアントの開発サーバーが `/api` と `/map/town-base.svg` を中継する先（§3.2。`http:` のループバックだけ）`[assumed]` | クライアントの開発サーバー（`vite.config.ts`） | いいえ | なし（偽の応答）か `http://127.0.0.1:3000` |
 
 - 各プロセスは、自分の列にある変数だけを読む。どちらのプロセスも、自分の列にない秘密が設定されていたら起動に失敗する [assumed]。
   web は `LLM_API_KEY`・`VAPID_PRIVATE_KEY`・`NEWS_SOURCE_CREDENTIALS`・`MAIL_SERVICE_CREDENTIALS` で（A-07 を設定の側でも守る）、worker は `SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING` で失敗する。

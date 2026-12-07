@@ -2,7 +2,8 @@
 <!--
   web の入口の HTML（Vite の既定の入口 [assumed]。FR-128・NFR-049、ADR-0114 の D1、YGO-160、TC-092）。
   viewport は width=device-width だけを書き、ページの拡大は止めない（user-scalable・maximum-scale・minimum-scale を書かない）。
-  画面を描くスクリプトの入口（main.tsx）は、まだない（.ai/gaps.md の G-109。M1 の YGO-169 が作る）。
+  画面を描くスクリプトの入口は src/client/main.tsx（YGO-169、G-109）。#/register（既定）で登録の画面、#/map で地図の画面を開く。
+  開発のサーバーは npm run dev:client、build は npm run build（vite.config.ts、.ai/environment.md §3.2）。
 -->
 <html lang="ja">
   <head>
@@ -12,5 +13,6 @@
   </head>
   <body>
     <div id="root"></div>
+    <script type="module" src="/src/client/main.tsx"></script>
   </body>
 </html>
