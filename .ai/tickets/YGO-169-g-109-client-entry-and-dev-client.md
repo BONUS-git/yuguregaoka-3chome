@@ -1,5 +1,5 @@
 # YGO-169 G-109 web の画面の入口のスクリプトと dev:client（MC-001〜MC-003 の前提）
-状態: open
+状態: done
 M: M1
 種類: 実装
 
@@ -30,6 +30,8 @@ M: M1
 4. `package.json` の `scripts` に `dev:client` と `build` があり、`dev:client` が web なしで登録の画面と地図の画面を開ける（偽の応答の値はどれも本物と見分けのつく偽の値）。
 5. `.ai/gaps.md` の G-109 が閉じ（理由の列に作ったものと「残りはない」、出どころの列に `（YGO-169）`）、`.ai/environment.md` §3.2 と `.ai/tests/test-plan.md` の「手動の確かめ」の前置きが今の状態と同じ。
 6. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わる。
+7. `.ai/environment.md` §3.2・§8.1 の `CLIENT_DEV_API_TARGET` の断る条件（`http:` のループバックでなければ値を出さずに断る）と画面の開き分け（`screenOfHash`）を、部品の TC-100（`.ai/tests/test-plan.md`、`.ai/roadmap.md` §4 のこの行の TC の列）の `test/test_TC_100_client_entry_parts.test.tsx` が確かめる。開発のサーバーは起こさない。
+8. `.ai/tests/test-plan.md` の「手動の確かめ」の前置きと `.ai/environment.md` §3.2 が、A-21 と同じく MC-001〜MC-003 をスマホの実機で確かめると書き、実機で開く手順（`npm run dev:client -- --host`、レポジトリの設定は広げない）を同じ文で書く。
 
 ## 変更の説明
-画面を描くスクリプトの入口と `npm run dev:client` を作り、マスターが MC-001〜MC-003 で登録の画面と地図の画面をスマホのブラウザに開けるようにした（G-109）。
+画面を描くスクリプトの入口と `npm run dev:client` を作り、マスターが MC-001〜MC-003 で登録の画面と地図の画面をスマホの実機のブラウザに開けるようにした（G-109）。中継先の守りと画面の開き分けは部品の TC-100 で確かめる。

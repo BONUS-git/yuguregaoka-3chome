@@ -7,7 +7,9 @@
     "node": "26.x"
   },
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev:client": "vite",
+    "build": "vite build"
   },
   "dependencies": {
     "fastify": "5.12.8",
