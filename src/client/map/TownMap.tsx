@@ -15,6 +15,8 @@
 // - 入居の印と自分の家の印は aria-hidden の `<g>` に入れ、ハンドラを付けない。
 // - ハンドラは React の props で付け、DOM に文字列のイベント属性（on*）を出さない（D8、security.md §7 の T-07）。
 // 拡大・移動・検索の操作を持たず、API を呼ばない（ADR-0083 の D1 (a)・D3）。
+// スマホの幅（360px から）では幅に合わせて縮める。ADR-0114 の D1・D2、YGO-160。ドラッグ・ピンチ・ホイールの処理は持たず、
+// touch-action も書かない（ページの縦のスクロールと拡大はブラウザに任せる）。
 // 部品から src/routes/map-base.ts は読み込まない（node:fs を読むため）。経路が同じことは TC-044 のテストが
 // map-base.ts の TOWN_BASE_PATH と比べて確かめる。
 import { useId, useState } from 'react';
@@ -154,16 +156,23 @@ export function TownMap({ marks, selection }: TownMapProps) {
   // 層の順に安定に並べ直す（同じ層の中は渡された順のまま）。
   placed.sort((a, b) => a.layer - b.layer);
 
+  // 枠は親の幅に合わせて縮め（最大は土台の幅）、高さは土台の img の縦横比が決める。印の層は枠いっぱいに重ね、
+  // viewBox が土台と同じ縦横比なので印の位置は土台とそろう（ADR-0114 の D1・D2、YGO-160）[assumed]。
+  // img の width・height の属性は縦横比の手がかりとして残す。
   const frame = (layerProps: Record<string, string>, children: ReactElement | ReactElement[]) => (
-    <div data-town-map="" style={{ position: 'relative', width: MAP_WIDTH, height: MAP_HEIGHT }}>
-      <img src={TOWN_BASE_SRC} alt={TOWN_MAP_ALT} width={MAP_WIDTH} height={MAP_HEIGHT} style={{ display: 'block' }} />
+    <div data-town-map="" style={{ position: 'relative', width: '100%', maxWidth: MAP_WIDTH }}>
+      <img
+        src={TOWN_BASE_SRC}
+        alt={TOWN_MAP_ALT}
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
+        style={{ display: 'block', width: '100%', height: 'auto' }}
+      />
       <svg
         {...layerProps}
         data-map-marks=""
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-        width={MAP_WIDTH}
-        height={MAP_HEIGHT}
-        style={{ position: 'absolute', left: 0, top: 0 }}
+        style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
       >
         {children}
       </svg>

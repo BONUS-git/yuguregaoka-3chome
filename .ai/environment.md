@@ -67,7 +67,7 @@
 |----------|----------------------------|------------------|----------|
 | web | `npm run dev:web` | `src/server.ts`（ADR-0100）| `127.0.0.1:3000` |
 | worker | `npm run dev:worker` | `src/worker.ts`（ADR-0100）| 待ち受けない（DB だけに繋ぐ） |
-| クライアントの開発サーバー | `npm run dev:client` | Vite | `127.0.0.1:5173`。`/api` を web へ中継する |
+| クライアントの開発サーバー | `npm run dev:client` | Vite（入口の HTML は最上位の `index.html`。画面を描くスクリプトの入口と `npm run dev:client` はまだなく、M1 の YGO-169 が作る、`gaps.md` G-109） | `127.0.0.1:5173`。`/api` を web へ中継する |
 
 - 本番に近い形で確かめるときは、`npm run build` でクライアントを静的なファイルにし、web がそれを配る（ADR-0115）。
 - 時計は外から差し替えられる（`src/clock.ts`、YGO-080）。web の経路は `buildApp` の引数で、worker のジョブはハンドラの引数 `JobDeps` で時計を受け取り、テストでは偽の時計を渡す。開発では `CLOCK_OFFSET` で時刻をずらし、配達回の流れ（`async.md` §3）を手元で早回しで見られるようにする [assumed]。

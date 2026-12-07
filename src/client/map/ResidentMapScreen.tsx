@@ -1,6 +1,6 @@
 // 入居のあとの地図の画面（FR-114 の TC-051、ADR-0084 の D4・D5・D6・D8、ADR-0083 の D1 (a)、YGO-133）。
 // 確認まで済ませてログインした住民の地図。地図の部品（TownMap.tsx）を窓の中に置き、自分の家を窓の中心にする。
-// - 窓（見える範囲）は土台の 2 倍（幅 MAP_WIDTH*2・高さ MAP_HEIGHT*2）。家の位置は土台の中にあるので、土台はいつも窓に収まる。
+// - 窓（見える範囲）は土台の座標で土台の 2 倍（幅 MAP_WIDTH*2・高さ MAP_HEIGHT*2）。画面では幅に合わせて縮める（YGO-160）。家の位置は土台の中にあるので、土台はいつも窓に収まる。
 // - 呼ぶ API は許された集合（me・candidates・address-book・occupancy。ADR-0084 の D5）の中だけで、M1 では
 //   `GET /api/v1/me`（自分の家）と `GET /api/v1/addresses/occupancy`（入居の層）の 2 つを、開いたときに 1 回ずつ呼ぶ
 //   [assumed]（住所録の知り合いの家の印は M2、候補の印は登録の画面のもの）。
@@ -58,20 +58,29 @@ export function ResidentMapScreen() {
   const houses = occupancyMarks(state.houses);
   const marks: MapMark[] = homePos === null ? houses : [...houses, { address: state.home, kind: 'home' }];
 
+  // 窓と土台の位置は割合で書き、画面の幅に合わせて縮める（ADR-0114 の D1・D2、YGO-160）[assumed]。
+  // 窓の幅は親の幅（最大は MAP_WINDOW_WIDTH）、高さは縦横比で決め、土台は窓の幅の 50%（土台の座標で窓の半分）。
+  // 位置の割合は土台の座標を窓の大きさで割ったもので、縮めても「窓は土台の 2 倍・家が中心」は変わらない。
   return (
     <div
       data-map-window=""
       style={{
         position: 'relative',
         overflow: 'hidden',
-        width: MAP_WINDOW_WIDTH,
-        height: MAP_WINDOW_HEIGHT,
+        width: '100%',
+        maxWidth: MAP_WINDOW_WIDTH,
+        aspectRatio: `${MAP_WINDOW_WIDTH} / ${MAP_WINDOW_HEIGHT}`,
         backgroundColor: '#ffffff',
       }}
     >
       <div
         data-map-offset=""
-        style={{ position: 'absolute', left: MAP_WIDTH - center.x, top: MAP_HEIGHT - center.y }}
+        style={{
+          position: 'absolute',
+          left: `${((MAP_WIDTH - center.x) / MAP_WINDOW_WIDTH) * 100}%`,
+          top: `${((MAP_HEIGHT - center.y) / MAP_WINDOW_HEIGHT) * 100}%`,
+          width: '50%',
+        }}
       >
         <TownMap marks={marks} />
       </div>
