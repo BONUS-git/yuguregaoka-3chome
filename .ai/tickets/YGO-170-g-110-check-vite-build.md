@@ -1,5 +1,5 @@
 # YGO-170 G-110 check.sh に vite build の段を足し、画面の入口が組み立てられることを確かめる
-状態: open
+状態: done
 M: M1
 種類: 指摘の対応
 
