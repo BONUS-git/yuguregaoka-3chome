@@ -18,7 +18,7 @@
 | 年齢と誕生日 | `.ai/diagrams/m1-er.md`・`.ai/diagrams/m1-registration-sequence.md` | `.ai/db.md` §2 の `residents`、`.ai/api.md` §7 F-02、ADR-0093 |
 | プロセスの分け方（web / worker）と C1〜C13 の置き場 | `.ai/diagrams/m1-components.md` | ADR-0100、`.ai/architecture.md` §1 の 1・§2 の「動くプロセス」の列 |
 | M1 の FR の一覧 | — | `.ai/roadmap.md` §4 の「今の M の範囲」、`.ai/mvp.md` (b)（FR-128〜FR-131 の受け入れ条件を含む） |
-| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | — | `.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行・MVP の範囲の文・受け入れ条件の A-20（ジョブが確かめる）と A-21（マスターが確かめる）・§7 のネイティブアプリの行、`.ai/brief-map.md` の WAL-01 の段落、`.ai/tests/test-plan.md` の TC-092〜TC-096 と「手動の確かめ」の MC-001〜MC-003、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）・ADR-0116（Cookie とトークンのセッション。トークンの発行・`Authorization: Bearer`・CSRF の条件・流量の制限）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160 |
+| スマホの端末で使える形とネイティブ化への備え（レスポンシブとタッチ・UI からのモジュールの分離・トークンの認証・API の版） | `.ai/diagrams/m1-components.md` | 幅とタッチの実装は `src/client/map/`・`src/client/registration/`・最上位の `index.html`（viewport）で、テストは `test/test_TC_092_responsive_touch.test.tsx`。`.ai/requirements.md` §3.12 の FR-128〜FR-131・§4.5 の NFR-049、`.ai/roadmap.md` §4 の M1 の行・MVP の範囲の文・受け入れ条件の A-20（ジョブが確かめる）と A-21（マスターが確かめる）・§7 のネイティブアプリの行、`.ai/brief-map.md` の WAL-01 の段落、`.ai/tests/test-plan.md` の TC-092〜TC-096 と「手動の確かめ」の MC-001〜MC-003、ADR-0113（M1 に入れる）・ADR-0114（幅とタッチの操作の決まり）・ADR-0115（WAL-01 と MVP の後の WebView のアプリ化）・ADR-0116（Cookie とトークンのセッション。トークンの発行・`Authorization: Bearer`・CSRF の条件・流量の制限）、`.ai/tickets/YGO-149-mvp-scope-mobile-web-native-ready.md`（子 A〜H の分け方）、子 A〜D のチケット YGO-162〜YGO-165（A: MVP の範囲の文・B: `mvp.md`・C: ADR-0009 の置き換え・D: ADR-0090 の置き換え）、子 E〜H のチケット YGO-157〜YGO-160、MC-001〜MC-003 で画面をブラウザに開く入口のスクリプトと `npm run dev:client` の YGO-169（`.ai/gaps.md` G-109） |
 | M1 の TC が依存する M0 の土台のチケットと依存の順 | — | `.ai/roadmap.md` §4 の「M1 の土台のチケット」（YGO-062・YGO-078・YGO-075・YGO-076・YGO-103・YGO-077・YGO-080〜YGO-086） |
 | M1 の FR のチケットと TC の対応・依存の順 | — | `.ai/roadmap.md` §4 の「M1 の FR のチケット」（YGO-089〜YGO-098・YGO-108〜YGO-125・YGO-131〜YGO-136 の表） |
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
@@ -391,3 +391,4 @@
 - `.ai/tickets/YGO-166-r-098-ygo-161-retro-and-cycle-check.md`
 - `.ai/tickets/YGO-167-r-099-g-102-fr-128-131-mapping-rows.md`
 - `.ai/tickets/YGO-168-g-079-reread-check-yml-prepare-step.md`
+- `.ai/tickets/YGO-169-g-109-client-entry-and-dev-client.md`

@@ -7,7 +7,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
-import { MAP_ERROR_TEXT, MAP_LOADING_TEXT, ResidentMapScreen } from '../src/client/map/ResidentMapScreen.js';
+import {
+  MAP_ERROR_TEXT,
+  MAP_LOADING_TEXT,
+  MAP_WINDOW_HEIGHT,
+  MAP_WINDOW_WIDTH,
+  ResidentMapScreen,
+} from '../src/client/map/ResidentMapScreen.js';
 import { MAP_HEIGHT, MAP_WIDTH, mapPositionOf } from '../src/client/map/layout.js';
 
 // 許された集合（ADR-0084 の D5、architecture.md の C1）。部品の定数から作らず、ここに直接書く。
@@ -69,10 +75,18 @@ function count(calls: Call[], url: string): number {
   return calls.filter((c) => c.url === url).length;
 }
 
-function px(value: string): number {
-  const m = /^(-?[0-9.]+)(px)?$/.exec(value);
-  if (m === null) throw new Error(`px でない: ${value}`);
+function percent(value: string): number {
+  const m = /^(-?[0-9.e+-]+)%$/.exec(value);
+  if (m === null) throw new Error(`割合でない: ${value}`);
   return Number(m[1]);
+}
+
+// 土台の位置（土台の座標）。窓とオフセットは割合で書く（YGO-160、ADR-0114）ので、割合 ÷ 100 × 窓の大きさ（土台の座標）。
+function offsetOf(offset: HTMLElement) {
+  return {
+    x: (percent(offset.style.left) / 100) * MAP_WINDOW_WIDTH,
+    y: (percent(offset.style.top) / 100) * MAP_WINDOW_HEIGHT,
+  };
 }
 
 async function renderReady() {
@@ -103,10 +117,16 @@ function isWhite(color: string): boolean {
 
 // 印の中心（窓の座標）= offset + 印の中心（土台の座標）。
 function markCenterInWindow(mark: SVGRectElement, offset: HTMLElement) {
+  const o = offsetOf(offset);
   return {
-    x: px(offset.style.left) + Number(mark.getAttribute('x')) + Number(mark.getAttribute('width')) / 2,
-    y: px(offset.style.top) + Number(mark.getAttribute('y')) + Number(mark.getAttribute('height')) / 2,
+    x: o.x + Number(mark.getAttribute('x')) + Number(mark.getAttribute('width')) / 2,
+    y: o.y + Number(mark.getAttribute('y')) + Number(mark.getAttribute('height')) / 2,
   };
+}
+
+function expectCenter(p: { x: number; y: number }, want: { x: number; y: number }) {
+  expect(p.x).toBeCloseTo(want.x, 6);
+  expect(p.y).toBeCloseTo(want.y, 6);
 }
 
 async function settle() {
@@ -122,23 +142,27 @@ describe('TC-051 入居のあとの地図（自分の家が中心・窓は土台
       expect(r.container.textContent).toBe(MAP_LOADING_TEXT);
       r.unmount();
       const { win, offset, unmount } = await renderReady();
-      expect(px(win.style.width)).toBe(MAP_WIDTH * 2);
-      expect(px(win.style.height)).toBe(MAP_HEIGHT * 2);
+      // 窓は土台の座標で土台の 2 倍。画面では幅に合わせて縮め（窓の幅は親の 100%）、土台は窓の幅の 50%（YGO-160）。
+      expect(MAP_WINDOW_WIDTH).toBe(MAP_WIDTH * 2);
+      expect(MAP_WINDOW_HEIGHT).toBe(MAP_HEIGHT * 2);
+      expect(win.style.width).toBe('100%');
+      expect(offset.style.width).toBe('50%');
       expect(win.style.overflow).toBe('hidden');
       expect(isWhite(win.style.backgroundColor), win.style.backgroundColor).toBe(true);
       const pos = mapPositionOf(home)!;
       expect(pos).not.toBeNull();
-      expect(px(offset.style.left) + pos.x).toBe(MAP_WIDTH);
-      expect(px(offset.style.top) + pos.y).toBe(MAP_HEIGHT);
+      const o = offsetOf(offset);
+      expect(o.x + pos.x).toBeCloseTo(MAP_WIDTH, 6);
+      expect(o.y + pos.y).toBeCloseTo(MAP_HEIGHT, 6);
       // 土台（MAP_WIDTH×MAP_HEIGHT）が窓の中に収まる。
-      expect(px(offset.style.left)).toBeGreaterThanOrEqual(0);
-      expect(px(offset.style.top)).toBeGreaterThanOrEqual(0);
-      expect(px(offset.style.left) + MAP_WIDTH).toBeLessThanOrEqual(MAP_WIDTH * 2);
-      expect(px(offset.style.top) + MAP_HEIGHT).toBeLessThanOrEqual(MAP_HEIGHT * 2);
+      expect(o.x).toBeGreaterThanOrEqual(0);
+      expect(o.y).toBeGreaterThanOrEqual(0);
+      expect(o.x + MAP_WIDTH).toBeLessThanOrEqual(MAP_WIDTH * 2 + 1e-6);
+      expect(o.y + MAP_HEIGHT).toBeLessThanOrEqual(MAP_HEIGHT * 2 + 1e-6);
       // 自分の家の印の中心が窓の中心。
       const homeMark = marksOf(win).find((m) => m.getAttribute('data-kind') === 'home')!;
       expect(homeMark.getAttribute('data-address')).toBe(home);
-      expect(markCenterInWindow(homeMark, offset)).toEqual({ x: MAP_WIDTH, y: MAP_HEIGHT });
+      expectCenter(markCenterInWindow(homeMark, offset), { x: MAP_WIDTH, y: MAP_HEIGHT });
       // 窓に住所や数のラベルを足さない（D9）。
       expect(win.textContent).toBe('');
       expect(win.querySelectorAll('img')).toHaveLength(1);
@@ -223,7 +247,7 @@ describe('TC-051 入居のあとの地図（自分の家が中心・窓は土台
     expect(marks.filter((m) => m.getAttribute('data-kind') !== 'home')).toHaveLength(0);
     const homes = marks.filter((m) => m.getAttribute('data-kind') === 'home');
     expect(homes).toHaveLength(1);
-    expect(markCenterInWindow(homes[0], offset)).toEqual({ x: MAP_WIDTH, y: MAP_HEIGHT });
+    expectCenter(markCenterInWindow(homes[0], offset), { x: MAP_WIDTH, y: MAP_HEIGHT });
     expect(container.textContent).toBe('');
   });
 
@@ -248,8 +272,8 @@ describe('TC-051 入居のあとの地図（自分の家が中心・窓は土台
     const marks = marksOf(container);
     expect(marks.filter((m) => m.getAttribute('data-kind') === 'home')).toHaveLength(0);
     expect(marks).toHaveLength(HOUSES.length);
-    expect(px(offset.style.left)).toBe(MAP_WIDTH / 2);
-    expect(px(offset.style.top)).toBe(MAP_HEIGHT / 2);
+    expect(offsetOf(offset).x).toBeCloseTo(MAP_WIDTH / 2, 6);
+    expect(offsetOf(offset).y).toBeCloseTo(MAP_HEIGHT / 2, 6);
     expect(container.textContent).toBe('');
   });
 });

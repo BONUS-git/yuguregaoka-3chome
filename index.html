@@ -1,0 +1,16 @@
+<!doctype html>
+<!--
+  web の入口の HTML（Vite の既定の入口 [assumed]。FR-128・NFR-049、ADR-0114 の D1、YGO-160、TC-092）。
+  viewport は width=device-width だけを書き、ページの拡大は止めない（user-scalable・maximum-scale・minimum-scale を書かない）。
+  画面を描くスクリプトの入口（main.tsx）は、まだない（.ai/gaps.md の G-109。M1 の YGO-169 が作る）。
+-->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>夕暮ヶ丘三丁目</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
