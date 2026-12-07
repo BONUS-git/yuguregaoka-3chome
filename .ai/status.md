@@ -5,7 +5,7 @@
 - 段階: 実装
 - 今の M: M1
 - 点検 0
-- チケット 144/148
+- チケット 145/148
 - TC 86/87
 - FR の TC 22/22
 - gaps のチケットなし 0
@@ -172,12 +172,12 @@
 - YGO-166 R-098 依存の循環が 3 回起きても検出の段 YGO-148 が未着手
 - YGO-167 R-099 G-102 FR-128〜FR-131 を api・db・async の対応表に置く
 - YGO-169 G-109 web の画面の入口のスクリプトと dev:client（MC-001〜MC-003 の前提）
+- YGO-170 G-110 check.sh に vite build の段を足し、画面の入口が組み立てられることを確かめる
 
 ## 未実装（M1 のチケットで done でない）
 - YGO-149 MVP の範囲の変更: スマホの端末で使える形と、ネイティブ化を見据えたリファクタリングを MVP に含める（open）
 - YGO-159 M1 TC-096 api.md の契約の版とクライアント（YGO-149 の子 G）（open）
 - YGO-168 G-079 秘書の check.yml を読み直して prepare.sh の段を確かめる（open）
-- YGO-170 G-110 check.sh に vite build の段を足し、画面の入口が組み立てられることを確かめる（open）
 
 ## 暫定対応（`.ai/gaps.md` の暫定）
 - G-001（M6）掲示板の投稿の消し方は J14 の行を足すだけ。`rejected` は 30 日で本文を消し、`deleted` の行は通報のクローズから 1 年で消す `[assumed]`
@@ -268,4 +268,4 @@
 - G-107（M2）YGO-164（K-023）が ADR-0009 を ADR-0115 で置き換えた。`.ai/` の外の 2 つの注記（`scripts/check.sh` の 6 の段の「Vitest を動かす（ADR-0009、…）」と `src/app.ts` の「web のアプリを組み立てる（ADR-0009）」）が、置き換えた ADR の番号のまま残る。YGO-164 は `.ai/` の外を変えない指示の変更なので直さなかった。同じく YGO-165（K-024）が ADR-0090 を ADR-0116 で置き換え、`src/`・`test/` の注記（`src/domain/auth/` の `login.ts`・`logout.ts`・`sessions.ts`・`reauthenticate.ts`・`password-change.ts` など）に `ADR-0090` が残る。D1〜D7 は同じ番号で ADR-0116 に移したので、注記の「ADR-0090 の Dn」は ADR-0116 の同じ Dn を指す。YGO-165 は同じ変更で表の ADR-0102 も ADR-0117 で置き換え（D1〜D8 は同じ番号）、`src/`・`test/` の注記（`src/domain/auth/` の `tokens.ts`・`verify-email.ts`・`email-change.ts`・`mail-token-request.ts`・`aead.ts`、`src/domain/registrations/register.ts`、`src/jobs/handlers/` の `mail-send.ts`・`retention-purge.ts` と TC のテストなど）に `ADR-0102` が残る。YGO-165 もコードに触れない指示の変更なので直さなかった。注記だけで振る舞いは変わらず M1 の TC にかからないので、G-075 により M1 に向けず、そのファイルを次に触る M2 の変更で ADR-0115・ADR-0116・ADR-0117 に直す `[assumed]`。閉じる条件: `.ai/` の外のコード・テスト・台本に `ADR-0009`・`ADR-0090`・`ADR-0102` が残らない
 - G-108（M3）配達の通知は Web Push（ADR-0076）で、ADR-0076 は M3 の FR-028・FR-102 を指すので M3 に向ける。ADR-0115 の D4 で SPA を WebView で包んでアプリにするが、WebView の中では Web Push（ADR-0076）を受けられないことがある。アプリでの配達の通知の手段（Capacitor の通知のプラグインと APNs、またはアプリでは通知を出さず Web Push のブラウザに任せる、など）は、今の M（M1）の外の設計の細部なので ADR にせず、ここに暫定を置く。暫定: MVP のあいだの配達の通知は Web Push（ADR-0076）のままで、アプリの通知は作らない `[assumed]`。YGO-150 を始める前に、MVP の後の段階を計画する変更で、通知の手段を YGO-150 の範囲と受け入れ確認に足すか、別のチケットに切る。閉じる条件: アプリでの配達の通知の手段が ADR で決まり、それを受け持つチケットがある
 - G-109（M1）YGO-169 で、`index.html` が `<script type="module">` で読む画面を描くスクリプトの入口 `src/client/main.tsx`（`#root` に描く）と、`#/register`（既定）と `#/map` で登録の画面と地図の画面を開き分ける `src/client/ClientRoot.tsx`、`package.json` の `dev:client`（Vite、`127.0.0.1:5173`）と `build` を作った。設定は最上位の `vite.config.ts` で、web のサーバーの入口（G-088、M2）がなくても開発のサーバーだけが候補・入居の一覧・`/me`・登録・土台の SVG に架空の値の偽の応答を返し、`CLIENT_DEV_API_TARGET` に値があればループバックの web へ中継する（`environment.md` §3.2・§8.1）。M1 の TC は入口のスクリプトを使わず部品を jsdom で描き、MC-001〜MC-003 の結果はマスターが確かめる。YGO-169 の受け入れ確認 4 のうち、組み立てが通るか（`vite build`）と `dev:client` で 2 つの画面が開けるかの確かめは、YGO-169 の中で vite を動かせなかったので G-110 に移した。この行で作るものは YGO-169 で作り終え、確かめの残りは G-110 が受け持つので、この行の残りはない
-- G-110（M1）YGO-169 は受け入れ確認 4（`npm run dev:client` が web なしで登録の画面と地図の画面を開ける）を、vite を一度も動かさずに done にした（変更の説明にそう書かれている）。`scripts/check.sh` は vitest だけを動かし、`npm run build`（`vite build`）を通さないので、入口のスクリプト `src/client/main.tsx` と `vite.config.ts` が組み立てられることはどこにも記録がない。マスターの MC-001〜MC-003（A-21、FR-128）はこれを前提にする。暫定: 題に G-110 を付けたチケットが、ネットワークなしで動く `npx --no-install vite build` の段を `check.sh` に足す（出力は一時のディレクトリか `.gitignore` にある場所）。段が組み立ての失敗を拾うことは、test/sh のシェルのテスト（test-plan に足す部品の TC の番号を付ける）で確かめる `[assumed]`。`dev:client` の起動そのものは開発のサーバーを起こし、終わる確かめにならないので `check.sh` に入れない。受け入れ確認 4 の残り（`npm run dev:client` が web なしで `#/register` と `#/map` の 2 つの画面を開ける）は、マスターが MC-001〜MC-003 の手順の最初で `dev:client` を起こして確かめる（MC はもともと `dev:client` で画面を開いて行う手順なので、開けなければ MC がその場で失敗として拾う）。組み立てが通ること（入口のスクリプト・`vite.config.ts`・依存の解決）はジョブが確かめられる部分で、`dev:client` が開けない原因の多くはここに出るので、ジョブの側の閉じる条件は build だけでよい `[assumed]`。閉じる条件: `check.sh` が `vite build` を通して `check: ok` で終わり、そのチケットが `状態: done` になる（開けることの確かめはマスターの MC-001〜MC-003 に残る）
+- G-110（M1）YGO-170 で、`scripts/check.sh` の 1 の段の続きに vite build の段を作った（`environment.md` §4.1 の 1）。`index.html` か `vite.config.ts` があるとき、`CLIENT_DEV_API_TARGET` を空にして `npx --no-install vite build` をネットワークなしで動かし、出力はレポジトリの外の一時ディレクトリに書いて消すので `git status` に出ない `[assumed]`。`scripts.build` がない・`node_modules/vite` がない・組み立てが失敗したときは「vite build の段:」で始まる理由を出して失敗し、どちらのファイルもないときは止めない。この振る舞いは TC-101 のシェルのテスト `test/sh/test_TC_101_check_vite_build.sh`（8 件）で確かめる。本物の入口 `src/client/main.tsx` と `vite.config.ts` は直さずに組み立てが通り、`check.sh` は `check: ok` で終わった。ジョブの側の残りはない。`npm run dev:client` が web なしで `#/register` と `#/map` の 2 つの画面を開けるかは、開発のサーバーを起こして終わる確かめにならないので `check.sh` に入れず、マスターが MC-001〜MC-003 の手順の最初で `dev:client` を起こして確かめる（A-21）
