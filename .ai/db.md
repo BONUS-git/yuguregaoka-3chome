@@ -929,6 +929,10 @@ stateDiagram-v2
 | FR-127 | §2 `residents.birthday_month`・`birthday_day`（CHECK で暦にある月日だけ。書き換えない、ADR-0093 の D3・D5）・§2 `newspaper_editions.edition_key` の `acquaintance:`（誕生日の欄、ADR-0074 の D9）・§2 `newspaper_birthday_entries`（欄の中身。組 1・2 と一緒に作る）・§4・§5（載った住民の退去で消して組み直す） |
 | FR-093, FR-097 | §5 退去処理（ADR-0091） |
 | FR-099 | §4 `mailbox_items.deleted_at` |
+| FR-128 | 足す表・列はない（画面の幅とタッチの操作の要求で、持つデータがない。ADR-0114） |
+| FR-129 | 足す表・列はない（クライアントのモジュールの置き場の要求で、API の経路を通して既存の表を読み書きする。ADR-0113 の D1・ADR-0115） |
+| FR-130 | §2 `sessions`（Cookie とトークンのセッションを同じ表・同じ列に持ち、値の SHA-256 だけを持つ。列は足さない、ADR-0116 の D1・ADR-0117 の D1）・§4 セッションのライフサイクル・§5 退去（退去での無効化は M6、ADR-0113 の D2） |
+| FR-131 | 足す表・列はない（`api.md` の契約の版の要求で、DB に版を持たない。ADR-0113 の D1） |
 | NFR-002 | §1 原則 5（個人情報最小限） |
 | NFR-009 | §4 ログ 30 日廃棄 |
 | NFR-017 | §2 `letters.body_encrypted`（ADR-0006） |
