@@ -4,7 +4,7 @@
 - 日付: 2026-11-21
 - チケット: YGO-009
 - 根拠: `.ai/brief.md`・`requirements.md`（NFR-058・NFR-063・NFR-065・NFR-067・NFR-071〜NFR-080・NFR-091・NFR-092）・`architecture.md`・`async.md`・`db.md`・`security.md`・`roadmap.md`・ADR-0006・0010〜0012・0021・0033・0076・0085・0086・0100・0115
-- 関連 ADR: 0052（ローカルの開発と `check.sh` の環境・IaC は OpenTofu で設計だけ）・0068（使い終わった道具は片付ける）・0106（依存を足す・変える変更ごとのロックファイル）・0118（CI は prepare.sh のあとに check.sh、CI の定義は秘書の決まった形の check.yml）
+- 関連 ADR: 0052（ローカルの開発と `check.sh` の環境・IaC は OpenTofu で設計だけ）・0068（使い終わった道具は片付ける）・0106（依存を足す・変える変更ごとのロックファイル）・0119（CI は prepare.sh のあとに check.sh、CI の定義は秘書の決まった形の check.yml）
 
 ---
 
@@ -132,7 +132,7 @@
    - マイグレーションのあと、接続を閉じる前に `node scripts/queue-install.mjs <ソケットのディレクトリ> yuguregaoka_template` で pg-boss のスキーマ `pgboss` と M1 のキュー（`src/jobs/queues.ts`、`async.md` §5）をひな型の DB に入れる。Unix ソケットだけを使う。入れられなければ理由を出して失敗する（YGO-081）。
    - テストの準備 `test/setup.ts`（`vitest.config.ts` の `setupFiles`）が、テストのファイルごとに `CREATE DATABASE ygo_test_<uuid> TEMPLATE yuguregaoka_template` で DB を作り、その DB を指す `DATABASE_URL`（`postgresql://postgres@localhost:5432/<名前>?host=<ソケットのディレクトリ>`）を組み立てる [assumed]。テストどうしが互いのデータを見ない。作った DB は消さず、クラスタごと 4 の片付けで消える [assumed]。
    - `check.sh` が Vitest に渡すのは `YGO_TEST_PG_SOCKET_DIR`（ソケットのディレクトリ）と `YGO_TEST_PG_TEMPLATE`（ひな型の DB の名前）の 2 つだけ（`export` しない）。どちらかがなければ `test/setup.ts` は「sh scripts/check.sh から動かす」を出して失敗する。
-6. Vitest を動かす（ADR-0115）。`node_modules/` がなければ `sh scripts/prepare.sh` を先に動かすよう出して失敗する（5 の段の pg-boss も依存を読むので、この確かめは 4 の段の始め、`initdb` の前に行う。YGO-081）。`check.sh` は `prepare.sh` も `npm ci` も呼ばず、依存は CI と手元で `check.sh` の前に `prepare.sh` が入れる（ADR-0118 の D1・D3）。`npx --no-install vitest run` で動かし、結果を JUnit XML で `test-results/junit.xml` に書く（標準の出力の報告も残す）。XML がない・`skipped`（skip と todo）がある・名前に TC-NNN のないテストがある、のどれでも失敗する。単体・統合（DB）・API（Fastify の `inject`。ポートを開かない）・組版のスナップショット・C1 の部品のテスト（Vitest と Testing Library）。
+6. Vitest を動かす（ADR-0115）。`node_modules/` がなければ `sh scripts/prepare.sh` を先に動かすよう出して失敗する（5 の段の pg-boss も依存を読むので、この確かめは 4 の段の始め、`initdb` の前に行う。YGO-081）。`check.sh` は `prepare.sh` も `npm ci` も呼ばず、依存は CI と手元で `check.sh` の前に `prepare.sh` が入れる（ADR-0119 の D1・D3）。`npx --no-install vitest run` で動かし、結果を JUnit XML で `test-results/junit.xml` に書く（標準の出力の報告も残す）。XML がない・`skipped`（skip と todo）がある・名前に TC-NNN のないテストがある、のどれでも失敗する。単体・統合（DB）・API（Fastify の `inject`。ポートを開かない）・組版のスナップショット・C1 の部品のテスト（Vitest と Testing Library）。
    - `vitest.config.ts` は `test.projects` で 2 つに分ける（YGO-131）`[assumed]`。`server` は `test/**/*.test.ts` を `node` の環境で、`client` は C1 の部品のテスト `test/**/*.test.tsx` を `jsdom` の環境で `@vitejs/plugin-react` を通して動かす。どちらも `test/setup.ts`（外への接続を失敗させる・ファイルごとの DB）を読み、`client` は加えて `test/setup-dom.ts`（Testing Library の片付け）を読む。JUnit XML の出力先と `allowOnly: false`・`passWithNoTests: false` は 2 つに共通。C1 のコードは `src/client/` に置く `[assumed]`（YGO-132〜YGO-136 が作る）。道具の土台の確かめは TC-076。
    - 1 の段の土台の確かめに当たるときは、Vitest のあとで `test-results/junit.xml` があることも確かめる（G-083）。
    - 続けて、シェルのテスト `test/sh/test_TC_*.sh` を順に `sh` で動かす（YGO-072）。どれかが 0 以外で終わる・結果の `test-results/sh/<名前>.xml` がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗する。
@@ -168,10 +168,18 @@
 
 ## §5 CI の計画
 
-- **CI の設定のファイルはジョブの変更の外**（NFR-091・CLAUDE.md）。CI の定義は秘書の CI の決まった形 `.github/workflows/check.yml` で、入れるのは秘書（ADR-0118 の D2）。ジョブは書かない・変えない。ここは計画だけ。
+- **CI の設定のファイルはジョブの変更の外**（NFR-091・CLAUDE.md）。CI の定義は秘書の CI の決まった形 `.github/workflows/check.yml` で、入れるのは秘書（ADR-0119 の D2）。ジョブは書かない・変えない。ここは計画だけ。
   NFR-091 と CLAUDE.md の「変えないもの」はジョブ（秘書の変更のジョブ）の変更の決まりで、秘書が決まった形の `check.yml` をプロジェクトに入れること（CLAUDE.md の作り方の節）を止めない。CI の実行の環境に道具を入れるのはマスター（OQ-086 → 決定）。
-- CI の仕事は 1 つ: レポジトリを取り出す → `sh scripts/prepare.sh`（依存の取り込み。CI でネットワークを使うのはここだけ。CI ではロックファイルを作らず、コミットしたものを `npm ci` で使う。ロックファイルを作り・直す例外は依存を足す・変える変更の中だけ、ADR-0106）→ `sh scripts/check.sh`。この順は ADR-0118 の D1 で、M1 のテストは Vitest と npm の依存で書くため、`prepare.sh` の段がないと `check.sh` は `node_modules/` がないとして失敗する。
-  秘書の `check.yml` が、`sh scripts/prepare.sh` の段を `sh scripts/check.sh` の前に置く（ADR-0118 の D2）`[assumed]`。YGO-101 で確かめた事実（`.ai/gaps.md` の G-079）: レポジトリに `.github/` がなく、`git ls-files` に `.github/workflows/` の下のファイルがなく、`git log --all -- .github` も空なので、CI の定義はまだなく、`sh scripts/prepare.sh` の段も `sh scripts/check.sh` の段もない。秘書には、`check.yml` を入れるときに `sh scripts/prepare.sh` の段を `sh scripts/check.sh` の段より前に置くことを伝える（G-079。置かないと CI は緑にならず M1 の達成を止める）。秘書が `check.yml` を入れたあと、題に G-079 を付けた YGO-168 がそれを読み、`sh scripts/prepare.sh` の行が `sh scripts/check.sh` の行より前にあれば G-079 を閉じ、段がないか後ろにあれば閉じずに秘書に伝えて続きのチケットを切る `[assumed]`（ADR-0118 の D4）。CI の定義に段があることはどのチケットの受け入れ確認にも入れない（ADR-0118 の D4・D6）。CI が緑かは M1 の達成の確認で見る。
+- CI の仕事は 1 つ: レポジトリを取り出す → `sh scripts/prepare.sh`（依存の取り込み。CI でネットワークを使うのはここだけ。CI ではロックファイルを作らず、コミットしたものを `npm ci` で使う。ロックファイルを作り・直す例外は依存を足す・変える変更の中だけ、ADR-0106）→ `sh scripts/check.sh`。この順は ADR-0119 の D1 で、M1 のテストは Vitest と npm の依存で書くため、`prepare.sh` の段がないと `check.sh` は `node_modules/` がないとして失敗する。
+  秘書の `check.yml` が満たす形（ADR-0119 の D4。ファイルを読めば確かめられる 4 項目）:
+  1. push のたびに動く。
+  2. レポジトリを取り出したあとに `sh scripts/prepare.sh` の行がある。
+  3. 2 の行より後ろに `sh scripts/check.sh` の行がある。
+  4. 2 と 3 の行は、どちらも失敗を握りつぶさない（`|| true`・`continue-on-error` を付けない）`[assumed]`。
+
+  決まった形が 2 の段を含むことは `[assumed]`（CLAUDE.md は決まった形が `check.sh` を push のたびに動かすことだけを書く。ADR-0119 の D2）。秘書には、`check.yml` を入れるときに 1〜4 を満たすことを伝える（2 の段がないか 3 より後ろだと、`check.sh` は `node_modules/` がないとして失敗し、CI が緑にならず M1 の達成を止める。担い手が秘書なのでマスターへの要回答にはしない）。
+  確かめた事実（2026-12-08、YGO-168）: レポジトリに `.github/` のディレクトリがなく、`check.yml` はまだない（YGO-101 の 2026-12-07 の確かめでも、`git ls-files` に `.github/workflows/` の下のファイルがなく、`git log --all -- .github` も空）。
+  読み直す人と時機: 秘書が、`check.yml` をプロジェクトに入れるときと、M1 の達成の確認のとき（`roadmap.md` §4 の取り下げたチケットの表の前の「M1 の達成の確認」の段落に、秘書が確かめるものとして CI が緑であることと 1〜4 がある）に、1〜4 を読んで確かめる。ジョブは `check.yml` を待たず、読まない（ADR-0119 の D4）。`check.sh` は `node_modules/` がないと失敗する（§4.1 の 6）ので、CI が緑なら 2 → 3 の順で動いたことが分かる。`check.yml` の中身はどのチケットの受け入れ確認にも入れない（ADR-0119 の D4）。
   Node.js と PostgreSQL のサーバーの道具は、CI の実行の環境（イメージ）にあらかじめ入れておく（§4.1）。マスターが入れる（OQ-086 → 決定）。入れた道具は使い終わっても置いたままにする（OQ-090 → 決定、§4.4）。マスターが用意する道具と主版は「マスターが用意するもの」の表にある。
   `check.sh` の中身は手元と同じで、CI だけの確認を作らない。
 - **ジョブがコマンドを動かす権限**: 依存を変える変更でのロックファイルの扱いは ADR-0106 の D1〜D3 のとおりで、この節はそれに段を足さない。
@@ -418,7 +426,7 @@ infra/
 
 金額は書かない。事業者が決まっていない（OQ-085）ので、ここでは量と式だけを書き、事業者の料金表で計算するのはデプロイの準備のとき（契約と支出はマスターの事前承認、NFR-080）。
 
-- **開発とテスト**: 手元と CI で動くだけで、費用はかからない（クラウドを使わない、NFR-072・NFR-076）。CI の実行の時間は、使う CI の無料の範囲に収まるかを、秘書が `check.yml` を入れるときに確かめる（ADR-0118 の D2。費用がかかるならマスターの事前承認、NFR-080）。
+- **開発とテスト**: 手元と CI で動くだけで、費用はかからない（クラウドを使わない、NFR-072・NFR-076）。CI の実行の時間は、使う CI の無料の範囲に収まるかを、秘書が `check.yml` を入れるときに確かめる（ADR-0119 の D2。費用がかかるならマスターの事前承認、NFR-080）。
 - **外部の LLM**: `roadmap.md` §9.1（ADR-0086）。ここでは数えない。
 
 | 項目 | 量（ADR-0012 の規模、[assumed]）| 式 |
@@ -446,7 +454,7 @@ infra/
 
 - デプロイ・IaC の適用・クラウドの契約・アカウントの作成・ドメインの取得（NFR-071・NFR-072）。
 - IaC のコード（`infra/`）を書くこと（ADR-0052 の D5）。
-- CI の設定を足すこと（NFR-091。`check.yml` は秘書が入れる、ADR-0118 の D2）。
+- CI の設定を足すこと（NFR-091。`check.yml` は秘書が入れる、ADR-0119 の D2）。
 - `.env*` のファイルを作ること（NFR-091）。
 
 ### §10.2 未確定事項
