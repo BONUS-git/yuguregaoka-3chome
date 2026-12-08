@@ -5,7 +5,7 @@
 - 段階: 実装
 - 今の M: M1
 - 点検 0
-- チケット 145/150
+- チケット 146/150
 - TC 86/87
 - FR の TC 22/22
 - gaps のチケットなし 0
@@ -171,13 +171,13 @@
 - YGO-165 K-024 ADR-0090 をトークンの認証を含む ADR で置き換える（YGO-149 の子 D）
 - YGO-166 R-098 依存の循環が 3 回起きても検出の段 YGO-148 が未着手
 - YGO-167 R-099 G-102 FR-128〜FR-131 を api・db・async の対応表に置く
+- YGO-168 G-079 秘書の check.yml が満たす形と読み直す人と時機を書いて閉じる
 - YGO-169 G-109 web の画面の入口のスクリプトと dev:client（MC-001〜MC-003 の前提）
 - YGO-170 G-110 check.sh に vite build の段を足し、画面の入口が組み立てられることを確かめる
 
 ## 未実装（M1 のチケットで done でない）
 - YGO-149 MVP の範囲の変更: スマホの端末で使える形と、ネイティブ化を見据えたリファクタリングを MVP に含める（open）
 - YGO-159 M1 TC-096 api.md の契約の版とクライアント（YGO-149 の子 G）（open）
-- YGO-168 G-079 秘書の check.yml を読み直して prepare.sh の段を確かめる（open）
 - YGO-171 R-102 仕分けが 2 回続けて G-103 のチケットを次に回した（open）
 - YGO-172 R-104 TC-096 にまだテストがない（open）
 
@@ -239,7 +239,7 @@
 - G-076（M2）M2 以降の未着手の設計は、それぞれの M を今の M にするまで新しい ADR にせず、gaps の暫定のまま置く。M1 の設計の文書だけを詰める `[assumed]`。M2 を今の M にしたときに、その M の暫定の行から ADR にする
 - G-077（M1）YGO-068 で、準備書 `.ai/deploy/readiness.md` を作り（`- 確かめた M: M1`。デプロイしない前提の L0、サーバー側の項目の状態、`environment.md` §5〜§9 の節と持ち越しの OQ の 6 件の対応）、`INDEX.md` に載せた。残りはない
 - G-078（M1）YGO-069 で、マスターに伝える道具の主版の一覧を `environment.md` §5.1 の表にまとめ、§3.1 の PostgreSQL の行に 18 `[assumed]` を書き、§3.1・§4.1・§5 の文と YGO-076 の依存の節・範囲・受け入れ確認 5 はその表を指す形にした。`.ai/triage.md` の G-078 の今の事実は仕分け 11 の行で、仕分け 10 の行は前の回の記録として変えない。残りはない
-- G-079（M1）YGO-101 で確かめた事実（2026-12-07）: レポジトリに `.github/` のディレクトリがなく、`git ls-files` に `.github/workflows/` の下のファイルがなく、`git log --all -- .github` もどのブランチでも空。CI の定義（`.github/workflows/check.yml`）がないので、`sh scripts/prepare.sh` の段も `sh scripts/check.sh` の段もなく、2 つの段の順は確かめられない。ADR-0118 の D1 は CI が `prepare.sh` → `check.sh` の順に動かすことを前提にする（`environment.md` §5）。担い手は秘書（ADR-0118 の D2・CLAUDE.md の作り方の節）: `check.yml` は秘書の CI の決まった形で、秘書が入れ、ジョブは書かない。秘書に伝えること: 決まった形の `check.yml` を入れるときに、`sh scripts/prepare.sh` の段を `sh scripts/check.sh` の段より前に置く（ないと `check.sh` は `node_modules/` がないとして失敗し、CI が緑にならず M1 の達成を止める。担い手が秘書なのでマスターへの要回答にはしない。ADR-0118 の D2）。決まった形がこの段を含むことは `[assumed]`（CLAUDE.md は決まった形が `check.sh` を push のたびに動かすことだけを書く）。秘書が `check.yml` を入れたあとで読み直して記録する仕事がジョブに残るので、ADR-0118 の D4・D6 により、題に G-079 を付けた YGO-168 で追う（`check.yml` が入るまで実装の変更は出さない。CI の定義の事実は受け入れ確認に入れず、受け入れ確認は `.ai/` の中の記録と書き直しだけを見る）。閉じる条件: YGO-168 が `check.yml` を読み、`sh scripts/prepare.sh` の行が `sh scripts/check.sh` の行より前にあることをこの行に記録して、`状態: done` になる。読んで段がないか後ろにあったときは、YGO-168 はこの行を閉じずにその事実を記録し、段を前に置くことを秘書に伝え、題に G-079 を付けた続きのチケットを切って `done` になる `[assumed]`（ADR-0118 の D4）。CI が緑かは M1 の達成の確認で見る
+- G-079（M1）YGO-168 で、ADR-0118 を丸ごと置き換える ADR-0119 を作り（D4: ジョブは `check.yml` を待たず読まない）、`environment.md` §5 に、秘書の `check.yml` が満たす形を読めば確かめられる 4 項目（push のたびに動く・取り出したあとに `sh scripts/prepare.sh` の行・その後ろに `sh scripts/check.sh` の行・どちらも失敗を握りつぶさない `[assumed]`）と、確かめた事実（2026-12-08 に `.github/` のディレクトリがなく、`check.yml` はまだない。YGO-101 の 2026-12-07 の確かめも同じ）と、読み直す人（秘書）と時機（`check.yml` を入れるときと M1 の達成の確認のとき）を書いた。準備書 `.ai/deploy/readiness.md` §4 と `roadmap.md` の依存の順の段落をそれにそろえた。記録は日付つきで、`check.yml` が入ってもジョブが作るものは残らない（ADR-0119 の D4）。残りはない
 - G-080（M1）YGO-078 の変更で、ADR-0106 の D1 のコマンドで作った `package-lock.json` が `package.json` と同じ変更に入り、`sh scripts/check.sh` が `check: ok` で終わった（`environment.md` §5 の「ジョブがコマンドを動かす権限」は ADR-0106 の D1〜D3 だけを書く）。実装のジョブで npm のコマンドを動かす仕事はなくなり、YGO-088 はこの表の冒頭の形で取り下げた。残りはない
 - G-081（M1）YGO-100 で、K-021 の決定として ADR-0105 と ADR-0108 を丸ごと置き換える ADR-0109 を作り（CI の定義の担い手は秘書の `check.yml`、D2）、同じ ADR で YGO-070 を取り下げた（D5、取り下げの形はこの表の冒頭）。YGO-078 を待つ理由（ADR-0105 の D2 の時機）は ADR-0109 でなくなったので待たない（D10）。YGO-070 を指す文書（YGO-062・YGO-078・YGO-089〜YGO-098・`roadmap.md`）を直し、G-079 を ADR-0109 の D4・D6 の行として、秘書の `check.yml` を待つ YGO-101 に渡した。YGO-078 の変更（`package.json` を入れる道具の追加）とは分けた。残りはない
 - G-082（M1）YGO-078 で、ルートの `package.json`（`fastify` と、devDependencies の `vitest`・`typescript`・`@types/node`。どれも固定の版、`engines.node` は `26.x`）と、ADR-0106 の D1 のコマンドで作った `package-lock.json` を同じ変更に入れ（G-080）、`sh scripts/check.sh` から Vitest を動かして TC-033 を通し、YGO-078 を `状態: done` にした。G-080 は閉じた。R-074: 31d9315 の見直しの原文はこの変更の指示にも渡されず、YGO-078 の「31d9315 の見直しの指摘」の節に書く中身がない（節には推測の文がなく、原文が渡されていないという事実だけがある）。残りはない
