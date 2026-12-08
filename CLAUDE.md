@@ -49,7 +49,9 @@
 2. 図 `.ai/diagrams/`（Mermaid。各図に対応する FR・ADR と「確かめた M」）
 3. 文書の節（地図が指すところだけ。毎回すべての文書を読み直さない）
 
-`.ai/` の生成物: MVP の定義 `mvp.md`・ブリーフの対応 `brief-map.md`・図 `diagrams/`・地図 `INDEX.md`・
+`.ai/` の生成物: MVP の定義 `mvp.md`・画面のデザインのモック `design/mock/`
+（MVP の次に作り、マスターが確かめる。技術の選定はその後）・ブリーフの対応 `brief-map.md`・
+図 `diagrams/`・地図 `INDEX.md`・
 持ち越し `gaps.md`・仕分け `triage.md`（秘書の仕分けのジョブが書く）・テスト項目書 `tests/test-plan.md`・
 デプロイの準備書 `deploy/readiness.md`・進捗の写し `status.md`（秘書が書く）。
 新しい文書や図を足したら地図に載せる
