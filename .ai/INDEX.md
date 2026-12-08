@@ -24,7 +24,7 @@
 | M の分け方と、手紙の一続きが通る M・中心の体験の全体がそろう M | — | `.ai/roadmap.md` §4 の段階、ADR-0099・ADR-0097、`.ai/gaps.md` G-069 |
 | 要回答で止まる M・FR があるか | — | `.ai/roadmap.md` §8、ADR-0099 の D6、`.ai/open-questions.md` §2（一覧） |
 | M1 の受け入れ条件 | — | `.ai/roadmap.md` §4 の受け入れ条件（A-01〜A-21。A-21 はマスターが実機で確かめる） |
-| 取り下げたチケット（状態: done のまま。M1 の達成の確認で別に見る） | — | `.ai/roadmap.md` §4 の「取り下げたチケット」、`.ai/gaps.md` G-085、ADR-0118（D5・D9。取り下げを決めた ADR-0109 を引き継ぐ） |
+| 取り下げたチケット（状態: done のまま。M1 の達成の確認で別に見る） | — | `.ai/roadmap.md` §4 の「取り下げたチケット」、`.ai/gaps.md` G-085、ADR-0119（D5・D9。取り下げを決めた ADR-0109 を引き継ぐ） |
 | M1 の FR ごとのテスト項目（TC）と `scripts/check.sh` の振る舞いのテスト（NFR-063） | — | `.ai/tests/test-plan.md`（TC-066・TC-067・TC-087・TC-088・TC-089・TC-091・TC-098・TC-099・TC-101 のシェルのテストは `test/sh/`、結果は `test-results/sh/`）、`.ai/roadmap.md` §4 の受け入れ条件、`.ai/async.md` §7 のテスト、`.ai/environment.md` §4 |
 | 要求の原文と区分 | — | `.ai/brief.md`、`.ai/brief-map.md`（表と、`brief.md` の見出しにまだない WAL-01 の段落）、`.ai/requirements.md` §3・§4 |
 | ジョブ・定時の処理 | — | `.ai/async.md` §2・§3（配達回の状態と J0、ADR-0094）・§4（審査キューの一意と持ち越し、ADR-0095）・§4（M1 で使うのは J14 の確認が済まない登録と数えの行と期限切れのトークンの削除と、J18 の確認と再設定のメール、ADR-0087・0117） |
@@ -36,7 +36,7 @@
 | マスターに聞くこと・決まったこと | — | `.ai/open-questions.md` §2（一覧）・§3（要回答） |
 | 持ち越し・仕分け | — | `.ai/gaps.md`（冒頭: 今の M の行を 1 行 1 チケットで閉じる決まり）、`.ai/triage.md` |
 | 進み具合・振り返り | — | `.ai/status.md`、`.ai/retros.md` |
-| 環境・秘密・費用 | — | `.ai/environment.md` §3・§4・§8（依存の変更ごとのロックファイルとネットワークの例外は §3.1・§3.2 の 1・§5、ADR-0106。CI の順（`prepare.sh` → `check.sh`）と `check.yml` を入れる人（秘書）は §4.1 の 6・§5、ADR-0118。レポジトリにまだ `check.yml` がない事実と、それを読み直して閉じるチケット（YGO-168）は `.ai/gaps.md` G-079。マスターに伝える道具の主版の一覧は §5.1 の表。`check.sh` の流れと JUnit XML の出力先は §4.1。C1 の部品のテスト（`*.test.tsx` を jsdom で動かす `vitest.config.ts` の 2 つの project）は §4.1 の 6）、`.ai/roadmap.md` §9・§4 A-07（M0 の環境の約束の受け入れ条件） |
+| 環境・秘密・費用 | — | `.ai/environment.md` §3・§4・§8（依存の変更ごとのロックファイルとネットワークの例外は §3.1・§3.2 の 1・§5、ADR-0106。CI の順（`prepare.sh` → `check.sh`）と `check.yml` を入れる人（秘書）は §4.1 の 6・§5、ADR-0119。`check.yml` が満たす形の 4 項目・まだない事実（日付つき）・読み直す人（秘書）と時機は §5、ADR-0119 の D4。マスターに伝える道具の主版の一覧は §5.1 の表。`check.sh` の流れと JUnit XML の出力先は §4.1。C1 の部品のテスト（`*.test.tsx` を jsdom で動かす `vitest.config.ts` の 2 つの project）は §4.1 の 6）、`.ai/roadmap.md` §9・§4 A-07（M0 の環境の約束の受け入れ条件） |
 | デプロイの準備（デプロイしない前提） | — | `.ai/deploy/readiness.md`、`.ai/environment.md` §5〜§10、`.ai/roadmap.md` §9 |
 
 ## 図（`.ai/diagrams/`）
@@ -203,7 +203,8 @@
 - `.ai/adr/0115-typescript-fastify-react-webview-app.md` — 採用
 - `.ai/adr/0116-sessions-cookie-and-bearer-token-auth.md` — 採用
 - `.ai/adr/0117-auth-tables-cookie-and-token-sessions.md` — 採用
-- `.ai/adr/0118-ci-definition-owner-and-check-yml-reread.md` — 採用
+- `.ai/adr/0118-ci-definition-owner-and-check-yml-reread.md` — 置き換え（→ 0119）
+- `.ai/adr/0119-ci-definition-owner-and-ci-green-check.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 

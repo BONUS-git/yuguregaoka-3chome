@@ -134,4 +134,5 @@
 - [0115 — TypeScript・Fastify・React と WebView 化](0115-typescript-fastify-react-webview-app.md)
 - [0116 — Cookie とトークンのセッション・再認証・流量](0116-sessions-cookie-and-bearer-token-auth.md)
 - [0117 — 認証の表（Cookie とトークンのセッション）とメール](0117-auth-tables-cookie-and-token-sessions.md)
-- [0118 — CI の定義の担い手と check.yml の読み直しのチケット](0118-ci-definition-owner-and-check-yml-reread.md)
+- [0118 — CI の定義の担い手と check.yml の読み直しのチケット](0118-ci-definition-owner-and-check-yml-reread.md)（ADR-0119 で置き換え）
+- [0119 — CI の定義の担い手と check.yml の段の確かめ方](0119-ci-definition-owner-and-ci-green-check.md)
