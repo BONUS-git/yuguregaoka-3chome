@@ -64,6 +64,7 @@ export function createClientApi(options: ClientApiOptions = {}): ClientApi {
 export const clientApi: ClientApi = createClientApi();
 
 export { API_PATHS } from './paths.js';
+export { API_CONTRACT_VERSION, API_MAJOR_VERSION, API_PREFIX } from './contract.js';
 export { readCandidates, readOccupancy } from './addresses.js';
 export type { OccupancyHouse } from './addresses.js';
 export { readMeAddress } from './me.js';
