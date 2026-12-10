@@ -59,43 +59,43 @@
 
 ## 画面のデザインのモック（`.ai/design/`）
 
-- `.ai/design/notes.md` — モックの意図・情報の優先順位・配色・文字・余白・レスポンシブの方針・案ごとの違い・出典（最初の 3 案。マスターが選ぶ）
-- `.ai/design/mock/a-morning-post/index.html` — 案 A 朝の郵便受け: トップ
-- `.ai/design/mock/a-morning-post/welcome.html` — 案 A: 入口とログイン（M1）
-- `.ai/design/mock/a-morning-post/register.html` — 案 A: 住所を選んで登録する（M1）
-- `.ai/design/mock/a-morning-post/map.html` — 案 A: 地図（M1）
-- `.ai/design/mock/a-morning-post/profile.html` — 案 A: プロフィール（M1）
-- `.ai/design/mock/a-morning-post/mailbox.html` — 案 A: 郵便受け
-- `.ai/design/mock/a-morning-post/letter.html` — 案 A: 手紙を読む
-- `.ai/design/mock/a-morning-post/write.html` — 案 A: 手紙を書く
-- `.ai/design/mock/a-morning-post/newspaper.html` — 案 A: 朝刊
-- `.ai/design/mock/a-morning-post/board.html` — 案 A: 町内掲示板
-- `.ai/design/mock/a-morning-post/address-book.html` — 案 A: 住所録
-- `.ai/design/mock/a-morning-post/style.css` — 案 A の CSS
-- `.ai/design/mock/b-dusk-town/index.html` — 案 B 夕暮れの町: トップ
-- `.ai/design/mock/b-dusk-town/welcome.html` — 案 B: 入口とログイン（M1）
-- `.ai/design/mock/b-dusk-town/register.html` — 案 B: 住所を選んで登録する（M1）
-- `.ai/design/mock/b-dusk-town/map.html` — 案 B: 地図（M1）
-- `.ai/design/mock/b-dusk-town/profile.html` — 案 B: プロフィール（M1）
-- `.ai/design/mock/b-dusk-town/mailbox.html` — 案 B: 郵便受け
-- `.ai/design/mock/b-dusk-town/letter.html` — 案 B: 手紙を読む
-- `.ai/design/mock/b-dusk-town/write.html` — 案 B: 手紙を書く
-- `.ai/design/mock/b-dusk-town/newspaper.html` — 案 B: 朝刊
-- `.ai/design/mock/b-dusk-town/board.html` — 案 B: 町内掲示板
-- `.ai/design/mock/b-dusk-town/address-book.html` — 案 B: 住所録
-- `.ai/design/mock/b-dusk-town/style.css` — 案 B の CSS
-- `.ai/design/mock/c-newsprint/index.html` — 案 C 新聞の紙面: トップ
-- `.ai/design/mock/c-newsprint/welcome.html` — 案 C: 入口とログイン（M1）
-- `.ai/design/mock/c-newsprint/register.html` — 案 C: 住所を選んで登録する（M1）
-- `.ai/design/mock/c-newsprint/map.html` — 案 C: 地図（M1）
-- `.ai/design/mock/c-newsprint/profile.html` — 案 C: プロフィール（M1）
-- `.ai/design/mock/c-newsprint/mailbox.html` — 案 C: 郵便受け
-- `.ai/design/mock/c-newsprint/letter.html` — 案 C: 手紙を読む
-- `.ai/design/mock/c-newsprint/write.html` — 案 C: 手紙を書く
-- `.ai/design/mock/c-newsprint/newspaper.html` — 案 C: 朝刊
-- `.ai/design/mock/c-newsprint/board.html` — 案 C: 町内掲示板
-- `.ai/design/mock/c-newsprint/address-book.html` — 案 C: 住所録
-- `.ai/design/mock/c-newsprint/style.css` — 案 C の CSS
+- `.ai/design/notes.md` — モックの意図・情報の優先順位・配色・文字・余白・レスポンシブの方針・案ごとの違い・出典（昭和の街並みと時間帯の光の 3 案。マスターが選ぶ）
+- `.ai/design/mock/a-genkan-mailbox/index.html` — 案 A 玄関先の郵便受け: トップ
+- `.ai/design/mock/a-genkan-mailbox/welcome.html` — 案 A: 入口とログイン（M1）
+- `.ai/design/mock/a-genkan-mailbox/register.html` — 案 A: 住所を選んで登録する（M1）
+- `.ai/design/mock/a-genkan-mailbox/map.html` — 案 A: 地図（M1）
+- `.ai/design/mock/a-genkan-mailbox/profile.html` — 案 A: プロフィール（M1）
+- `.ai/design/mock/a-genkan-mailbox/mailbox.html` — 案 A: 郵便受け
+- `.ai/design/mock/a-genkan-mailbox/letter.html` — 案 A: 手紙を読む
+- `.ai/design/mock/a-genkan-mailbox/write.html` — 案 A: 手紙を書く
+- `.ai/design/mock/a-genkan-mailbox/newspaper.html` — 案 A: 朝刊
+- `.ai/design/mock/a-genkan-mailbox/board.html` — 案 A: 町内掲示板
+- `.ai/design/mock/a-genkan-mailbox/address-book.html` — 案 A: 住所録
+- `.ai/design/mock/a-genkan-mailbox/style.css` — 案 A の CSS
+- `.ai/design/mock/b-sanchome-street/index.html` — 案 B 三丁目の通り: トップ
+- `.ai/design/mock/b-sanchome-street/welcome.html` — 案 B: 入口とログイン（M1）
+- `.ai/design/mock/b-sanchome-street/register.html` — 案 B: 住所を選んで登録する（M1）
+- `.ai/design/mock/b-sanchome-street/map.html` — 案 B: 地図（M1）
+- `.ai/design/mock/b-sanchome-street/profile.html` — 案 B: プロフィール（M1）
+- `.ai/design/mock/b-sanchome-street/mailbox.html` — 案 B: 郵便受け
+- `.ai/design/mock/b-sanchome-street/letter.html` — 案 B: 手紙を読む
+- `.ai/design/mock/b-sanchome-street/write.html` — 案 B: 手紙を書く
+- `.ai/design/mock/b-sanchome-street/newspaper.html` — 案 B: 朝刊
+- `.ai/design/mock/b-sanchome-street/board.html` — 案 B: 町内掲示板
+- `.ai/design/mock/b-sanchome-street/address-book.html` — 案 B: 住所録
+- `.ai/design/mock/b-sanchome-street/style.css` — 案 B の CSS
+- `.ai/design/mock/c-chanoma-newspaper/index.html` — 案 C 茶の間の朝刊: トップ
+- `.ai/design/mock/c-chanoma-newspaper/welcome.html` — 案 C: 入口とログイン（M1）
+- `.ai/design/mock/c-chanoma-newspaper/register.html` — 案 C: 住所を選んで登録する（M1）
+- `.ai/design/mock/c-chanoma-newspaper/map.html` — 案 C: 地図（M1）
+- `.ai/design/mock/c-chanoma-newspaper/profile.html` — 案 C: プロフィール（M1）
+- `.ai/design/mock/c-chanoma-newspaper/mailbox.html` — 案 C: 郵便受け
+- `.ai/design/mock/c-chanoma-newspaper/letter.html` — 案 C: 手紙を読む
+- `.ai/design/mock/c-chanoma-newspaper/write.html` — 案 C: 手紙を書く
+- `.ai/design/mock/c-chanoma-newspaper/newspaper.html` — 案 C: 朝刊
+- `.ai/design/mock/c-chanoma-newspaper/board.html` — 案 C: 町内掲示板
+- `.ai/design/mock/c-chanoma-newspaper/address-book.html` — 案 C: 住所録
+- `.ai/design/mock/c-chanoma-newspaper/style.css` — 案 C の CSS
 
 ## 文書（`.ai/` の直下）
 

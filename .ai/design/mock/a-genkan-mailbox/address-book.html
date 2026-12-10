@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>住所録｜夕暮ヶ丘三丁目（案 A 玄関先の郵便受け・モック）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="screen-address-book">
+<input type="radio" name="time" id="t-morning" class="time-input" aria-label="時間帯: 朝" checked>
+<input type="radio" name="time" id="t-day" class="time-input" aria-label="時間帯: 昼">
+<input type="radio" name="time" id="t-evening" class="time-input" aria-label="時間帯: 夕">
+<input type="radio" name="time" id="t-night" class="time-input" aria-label="時間帯: 夜">
+<input type="radio" name="time" id="t-cycle" class="time-input" aria-label="時間帯: 一日を流す">
+<div class="town" aria-hidden="true"><div class="layer sky sky-d"></div><div class="layer sky sky-m l-m"></div><div class="layer sky sky-e l-e"></div><div class="layer sky sky-n l-n"></div><div class="layer houses"></div><div class="layer light-east l-m"></div><div class="layer light-west l-e"></div><div class="layer shadow-m l-m"></div><div class="layer shadow-e l-e"></div><div class="layer dark l-n"></div><div class="layer windows l-n"></div><div class="layer lamps l-n"></div></div>
+<div class="page">
+<p class="mock-note"><span class="tag">M2</span>案 A 玄関先の郵便受け｜見本のデータ（架空）｜<a href="welcome.html">入口</a></p>
+<header class="genkan-head"><a class="brand" href="index.html">夕暮ヶ丘三丁目</a><p class="hyosatsu">夕暮ヶ丘三丁目 2-5</p></header>
+<nav class="kifuda" aria-label="画面"><ul><li><a href="index.html">トップ</a></li><li><a href="mailbox.html">郵便受け</a></li><li><a href="newspaper.html">新聞</a></li><li><a href="board.html">掲示板</a></li><li><a href="address-book.html" aria-current="page">住所録</a></li><li><a href="map.html">地図</a></li><li><a href="write.html">手紙を書く</a></li><li><a href="profile.html">プロフィール</a></li></ul></nav>
+<main class="main">
+<h1 class="page-title">住所録</h1>
+<form class="panel form search" action="address-book.html" method="get" role="search">
+<label class="field"><span>住所録を探す（住所・ニックネーム・メモ）</span><input type="search" name="q" value="さんぽ"></label>
+<p><button type="submit" class="button">探す</button></p>
+</form>
+<form class="panel form" action="address-book.html" method="get">
+<label class="field"><span>住所を入れて足す</span><input type="text" name="address" value="夕暮ヶ丘三丁目 19-52"></label>
+<p><button type="submit" class="button primary">住所録に足す</button></p>
+</form>
+<section class="panel">
+<h2>住所録</h2>
+<ul class="entries">
+<li class="entry"><p class="entry-addr">夕暮ヶ丘三丁目 7-31</p><p class="entry-nick">こもれび</p><span class="mark-ok">手紙を出せる</span><p class="entry-memo"><span>自分だけのメモ</span>坂の上の家。柿の木の話をよく書いてくる</p><p class="entry-actions"><a class="button" href="write.html">手紙を書く</a><a class="button" href="address-book.html">メモを直す</a><a class="button" href="address-book.html">削除する</a></p></li>
+<li class="entry"><p class="entry-addr">夕暮ヶ丘三丁目 12-4</p><p class="entry-nick">時計屋の娘</p><span class="mark-ok">手紙を出せる</span><p class="entry-memo"><span>自分だけのメモ</span>古い掛け時計を直している人</p><p class="entry-actions"><a class="button" href="write.html">手紙を書く</a><a class="button" href="address-book.html">メモを直す</a><a class="button" href="address-book.html">削除する</a></p></li>
+<li class="entry"><p class="entry-addr">夕暮ヶ丘三丁目 41-88</p><p class="entry-nick">さんぽ係</p><span class="mark-ok">手紙を出せる</span><p class="entry-memo"><span>自分だけのメモ</span>掲示板の朝の散歩の会から</p><p class="entry-actions"><a class="button" href="write.html">手紙を書く</a><a class="button" href="address-book.html">メモを直す</a><a class="button" href="address-book.html">削除する</a></p></li>
+<li class="entry"><p class="entry-addr">夕暮ヶ丘三丁目 66-15</p><p class="entry-nick">しおり</p><span class="mark-wait">互いに住所録に入れると手紙を出せます</span><p class="entry-memo"><span>自分だけのメモ</span>古本の交換の投稿を見て足した</p><p class="entry-actions"><a class="button" href="address-book.html">メモを直す</a><a class="button" href="address-book.html">削除する</a></p></li>
+</ul>
+</section>
+</main>
+<footer class="foot"><p>夕暮ヶ丘三丁目のモック（案 A）。届くのは朝便と夕便だけです。</p></footer>
+<details class="clock"><summary><span class="clock-face" aria-hidden="true"></span><span class="clock-text">時間帯</span></summary><fieldset class="clock-set"><legend>時間帯（見本）</legend><label for="t-morning">朝</label><label for="t-day">昼</label><label for="t-evening">夕</label><label for="t-night">夜</label><label for="t-cycle">一日を流す</label><p class="reduce-note">動きを減らす設定のため、一日を流す見本は止めて朝のままにしています。</p><p class="clock-hint">ほかの画面へ移ると朝に戻ります（モックの限界）。</p></fieldset></details>
+</div>
+</body>
+</html>

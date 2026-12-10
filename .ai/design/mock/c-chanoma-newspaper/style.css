@@ -1,0 +1,358 @@
+@charset "utf-8";
+/* 案 C 茶の間の朝刊（モック）。新聞紙の灰白・墨・畳と襖の色。明朝（ラベルはゴシック）、本文 16px、余白は詰める。
+   題字の下に罫線で区切ったナビ。トップは茶の間の木枠の窓越しの街並みと、ちゃぶ台の上の朝刊と手紙。新聞の見出しは縦書き。
+   背景は昭和の路地（data: の SVG の層）。時間帯（朝・昼・夕・夜）はラジオの兄弟セレクタで層の opacity を切り替え、
+   2.4 秒で溶け合わせる。街灯は裸電球（暖色）。スクリプト・外のフォント・外の画像・画像ファイルは使わない。
+   幅 360px から崩れない（ADR-0114）。押せるところは 44px 以上。 */
+@property --tint { syntax: "<color>"; inherits: true; initial-value: rgba(255, 206, 140, 0.12); }
+:root {
+  --ink: #1b1a17;
+  --muted: #47433b;
+  --link: #3b4a1f;
+  --stamp: #1b1a17;
+  --shu: #a8321e;
+  --shu-rule: #b23a2c;
+  --shu-text: #8a2a17;
+  --zip-red: #c8352a;
+  --paper: #efe9da;
+  --news: #ece8dd;
+  --binsen: #faf6ea;
+  --rule: #cfa89a;
+  --kraft: #e8d9bb;
+  --form: #fcf9f1;
+  --form-head: #f6e4dc;
+  --fusen: #f4e6a6;
+  --note-bg: #fffdf7;
+  --edge: #bfb6a0;
+  --wood: #6b4528;
+  --chabudai: #5b3a24;
+  --tatami: #a3a56b;
+  --tint-m: rgba(255, 206, 140, 0.12);
+  --tint-d: rgba(255, 255, 255, 0);
+  --tint-e: rgba(255, 150, 90, 0.16);
+  --tint-n: rgba(255, 170, 80, 0.22);
+  --clock-bottom: 0.75rem;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDPMincho", "Noto Serif JP", serif;
+  --gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "BIZ UDPGothic", "Noto Sans JP", "Meiryo", sans-serif;
+  /* 紙の地のノイズ（feTurbulence。最も濃いところで 12%） */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .22 0 0 0 0 .16 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 郵便受けの手紙の行の切手（図柄は架空） */
+  --stamp-mini: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Crect width='30' height='36' fill='%23fbf6ea'/%3E%3Crect x='.75' y='.75' width='28.5' height='34.5' fill='none' stroke='%23b9ab8c' stroke-width='1.5' stroke-dasharray='2 2'/%3E%3Crect x='4' y='4' width='22' height='28' fill='%23d9e4d0'/%3E%3Ccircle cx='15' cy='20' r='7' fill='%23e07a32'/%3E%3Cpath d='M15 13q3-4 6-3q-2 3-6 3z' fill='%234f6b3a'/%3E%3C/svg%3E");
+  /* 「投函する」の丸ポストの形 */
+  --post-icon: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Cpath d='M3 9a7 7 0 0 1 14 0v15H3z' fill='%23fff'/%3E%3Crect x='1' y='24' width='18' height='3' fill='%23fff'/%3E%3Crect x='6' y='11' width='8' height='2' fill='%23a8321e'/%3E%3C/svg%3E");
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b23a2c' stroke-width='2'/%3E%3C/svg%3E");
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: #141a33;
+  color: var(--ink);
+  font-family: var(--mincho);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+a { color: var(--link); text-underline-offset: 0.2em; }
+svg { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--shu); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---- 1. 街並みの背景（飾り。文字は載せない） ---- */
+.time-input { position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.town { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.layer {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease;
+  background-repeat: no-repeat; background-position: center bottom; background-size: cover;
+}
+.sky { background-size: 100% 100%; }
+.sky-d, .houses { opacity: 1; }
+.l-m { opacity: 1; }
+.sky-d { background-image: linear-gradient(to top, #e4edf2 0%, #b4d0e8 45%, #7aa7d6 100%); }
+.sky-m { background-image: radial-gradient(circle at 14% 60%, rgba(255, 244, 214, 0.95) 0, rgba(255, 226, 170, 0.7) 3%, rgba(255, 214, 150, 0) 24%), linear-gradient(to top, #f7cf98 0%, #f4e0bd 28%, #c3d6e6 62%, #93b5d6 100%); }
+.sky-e { background-image: radial-gradient(circle at 86% 62%, rgba(255, 226, 170, 0.95) 0, rgba(255, 170, 100, 0.7) 3%, rgba(255, 140, 80, 0) 26%), linear-gradient(to top, #f29a55 0%, #e06a4a 26%, #9a4a6b 58%, #3a3462 100%); }
+.sky-n { background-image: radial-gradient(circle at 18% 12%, #fff 0 1px, transparent 2px), radial-gradient(circle at 42% 22%, #fff 0 1px, transparent 2px), radial-gradient(circle at 67% 9%, #fff 0 1px, transparent 2px), radial-gradient(circle at 84% 26%, #fff 0 1px, transparent 2px), radial-gradient(circle at 8% 30%, #fff 0 1px, transparent 2px), linear-gradient(to top, #2a2e4a 0%, #161b36 45%, #070a1a 100%); }
+/* 家並み（木造二階建て・瓦屋根・電柱と電線・赤い丸ポスト・銭湯の煙突・琺瑯の看板。看板の文字は架空） */
+.houses { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3Cpattern id='sd' width='12' height='12' patternUnits='userSpaceOnUse'%3E%3Crect width='12' height='1.6' fill='%23000' fill-opacity='.2'/%3E%3C/pattern%3E%3Cpattern id='kw' width='10' height='8' patternUnits='userSpaceOnUse'%3E%3Crect width='10' height='8' fill='%233b4150'/%3E%3Crect width='2' height='8' fill='%232b303b'/%3E%3Crect y='6' width='10' height='2' fill='%2330353f'/%3E%3C/pattern%3E%3C/defs%3E%3Crect y='780' width='1200' height='120' fill='%237a7368'/%3E%3Crect y='780' width='1200' height='6' fill='%235e584e'/%3E%3Cellipse cx='700' cy='842' rx='22' ry='8' fill='%23625c52'/%3E%3Crect x='770' y='220' width='22' height='350' fill='%238d7461'/%3E%3Cpath d='M770 236h22v8h-22zM770 300h22v8h-22zM770 364h22v8h-22z' fill='%235a4a40'/%3E%3Crect x='10' y='540' width='180' height='240' fill='%236e4b31'/%3E%3Crect x='215' y='500' width='170' height='280' fill='%23b5a585'/%3E%3Crect x='400' y='530' width='170' height='250' fill='%237a5538'/%3E%3Crect x='630' y='560' width='170' height='220' fill='%23c4ad86'/%3E%3Crect x='820' y='530' width='166' height='250' fill='%236a4630'/%3E%3Crect x='1012' y='560' width='178' height='220' fill='%23a9997c'/%3E%3Cpath d='M10 540h180v240h-180zM400 530h170v250h-170zM820 530h166v250h-166z' fill='url(%23sd)'/%3E%3Cpath d='M0 540L200 540L178 492L22 492zM205 500L395 500L375 462L225 462zM390 530L580 530L558 484L412 484zM618 560L812 560L715 468zM810 530L996 530L974 488L832 488zM1004 560L1198 560L1180 520L1020 520z' fill='url(%23kw)'/%3E%3Cpath d='M4 650L196 650L188 632L12 632zM394 648L576 648L568 630L402 630zM814 648L992 648L984 630L822 630z' fill='%233b4150'/%3E%3Cpath d='M27 557h54v52h-54zM119 557h54v52h-54zM117 673h56v50h-56zM237 517h50v46h-50zM313 517h50v46h-50zM417 547h52v50h-52zM501 547h52v50h-52zM497 669h56v50h-56zM837 547h52v50h-52zM917 547h52v50h-52z' fill='%23d8cdb4'/%3E%3Cpath d='M30 560h48v46h-48zM122 560h48v46h-48zM120 676h50v44h-50zM240 520h44v40h-44zM316 520h44v40h-44zM420 550h46v44h-46zM504 550h46v44h-46zM500 672h50v44h-50zM840 550h46v44h-46zM920 550h46v44h-46z' fill='%233a424b'/%3E%3Cpath d='M54 560v46M30 583h48M146 560v46M122 583h48M145 676v44M120 698h50M262 520v40M240 540h44M338 520v40M316 540h44M443 550v44M420 572h46M527 550v44M504 572h46M525 672v44M500 694h50M863 550v44M840 572h46M943 550v44M920 572h46' stroke='%23d8cdb4' stroke-width='3'/%3E%3Cpath d='M25 665h66v115h-66zM417 661h64v119h-64zM837 661h62v119h-62z' fill='%234a3020'/%3E%3Cpath d='M28 668h60v112h-60zM420 664h58v116h-58zM840 664h56v116h-56z' fill='%233a424b'/%3E%3Cpath d='M38 668v112M48 668v112M58 668v112M68 668v112M78 668v112M28 730h60M430 664v116M439 664v116M449 664v116M459 664v116M468 664v116M420 728h58M849 664v116M859 664v116M868 664v116M877 664v116M887 664v116M840 728h56' stroke='%23c9b48e' stroke-width='2'/%3E%3Crect x='226' y='582' width='148' height='34' fill='%23f1ead8'/%3E%3Crect x='228' y='584' width='144' height='30' fill='%231f3a6b'/%3E%3Ctext x='300' y='606' font-size='20' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E三丁目商店%3C/text%3E%3Crect x='228' y='630' width='144' height='150' fill='%234f5c63'/%3E%3Cpath d='M264 630v150M300 630v150M336 630v150' stroke='%23c9b48e' stroke-width='3'/%3E%3Crect x='510' y='722' width='40' height='16' fill='%23efe3c8'/%3E%3Crect x='666' y='572' width='98' height='32' fill='%233b2414'/%3E%3Crect x='668' y='574' width='94' height='28' fill='%23f1ead8'/%3E%3Ctext x='715' y='596' font-size='20' font-family='serif' font-weight='700' text-anchor='middle' fill='%232b2118'%3E夕暮湯%3C/text%3E%3Crect x='680' y='690' width='70' height='90' fill='%2323365e'/%3E%3Cpath d='M715 690v90' stroke='%2318264a' stroke-width='2'/%3E%3Ctext x='715' y='744' font-size='30' font-family='serif' font-weight='700' text-anchor='middle' fill='%23fff'%3Eゆ%3C/text%3E%3Crect x='918' y='692' width='60' height='64' fill='%23f1ead8'/%3E%3Crect x='920' y='694' width='56' height='60' fill='%231f3a6b'/%3E%3Ctext x='948' y='717' font-size='11' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3Eユウグレ%3C/text%3E%3Ctext x='948' y='743' font-size='17' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E牛乳%3C/text%3E%3Crect x='1030' y='640' width='100' height='70' fill='%234f5c63'/%3E%3Crect x='1030' y='708' width='100' height='10' fill='%23b0301f'/%3E%3Crect x='1030' y='722' width='110' height='58' fill='%238c8a80'/%3E%3Cpath d='M1030 730h110M1030 738h110M1030 746h110M1030 754h110M1030 762h110M1030 770h110' stroke='%236e6c63' stroke-width='1.5'/%3E%3Crect x='1148' y='594' width='32' height='104' fill='%232b2118'/%3E%3Crect x='1150' y='596' width='28' height='100' fill='%23e2bd3e'/%3E%3Ctext font-size='19' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%232b2118'%3E%3Ctspan x='1164' y='622'%3Eた%3C/tspan%3E%3Ctspan x='1164' y='652'%3Eば%3C/tspan%3E%3Ctspan x='1164' y='682'%3Eこ%3C/tspan%3E%3C/text%3E%3Cpath d='M197 330h7v452h-7zM179 352h43v5h-43zM609 330h7v452h-7zM591 352h43v5h-43zM997 330h7v452h-7zM979 352h43v5h-43z' fill='%235b4a3b'/%3E%3Crect x='186' y='600' width='18' height='72' fill='%231f3a6b'/%3E%3Ctext font-size='13' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E%3Ctspan x='195' y='618'%3E三%3C/tspan%3E%3Ctspan x='195' y='638'%3E丁%3C/tspan%3E%3Ctspan x='195' y='658'%3E目%3C/tspan%3E%3C/text%3E%3Cpath d='M0 352Q100 364 200 348Q404 370 612 348Q804 370 1000 348Q1100 364 1200 352M0 366Q100 378 200 362Q404 384 612 362Q804 384 1000 362Q1100 378 1200 366' stroke='%232a2622' stroke-width='2' fill='none'/%3E%3Cpath d='M204 424h26v3h-26zM584 424h26v3h-26zM1004 424h26v3h-26z' fill='%233a3029'/%3E%3Cpath d='M215 434h26l-7-8h-12zM573 434h26l-7-8h-12zM1015 434h26l-7-8h-12z' fill='%232f5a4a'/%3E%3Cpath d='M224 438a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM582 438a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM1024 438a4 4 0 1 0 8 0a4 4 0 1 0-8 0z' fill='%23d9d2c0'/%3E%3Crect x='580' y='774' width='30' height='6' fill='%234a3a34'/%3E%3Crect x='582' y='716' width='26' height='58' fill='%23b8321f'/%3E%3Cellipse cx='595' cy='716' rx='13' ry='9' fill='%23b8321f'/%3E%3Cellipse cx='595' cy='709' rx='9' ry='4' fill='%238e2416'/%3E%3Crect x='587' y='728' width='16' height='3' fill='%233a1410'/%3E%3C/svg%3E"); }
+/* 朝日が東（左）の面に当たる */
+.light-east { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffc878' stop-opacity='.6'/%3E%3Cstop offset='.6' stop-color='%23ffc878' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M10 780V540H0L22 492H178L200 540H190V780z'/%3E%3Cpath d='M215 780V500H205L225 462H375L395 500H385V780z'/%3E%3Cpath d='M400 780V530H390L412 484H558L580 530H570V780z'/%3E%3Cpath d='M630 780V560H618L715 468L812 560H800V780z'/%3E%3Cpath d='M820 780V530H810L832 488H974L996 530H986V780z'/%3E%3Cpath d='M1012 780V560H1004L1020 520H1180L1198 560H1190V780z'/%3E%3Cpath d='M770 570V220h22v350z'/%3E%3Cpath d='M582 774V707h26v67z'/%3E%3C/g%3E%3C/svg%3E"); }
+/* 夕陽が西（右）の面に当たる */
+.light-west { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23ff7a3c' stop-opacity='.6'/%3E%3Cstop offset='.6' stop-color='%23ff7a3c' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M10 780V540H0L22 492H178L200 540H190V780z'/%3E%3Cpath d='M215 780V500H205L225 462H375L395 500H385V780z'/%3E%3Cpath d='M400 780V530H390L412 484H558L580 530H570V780z'/%3E%3Cpath d='M630 780V560H618L715 468L812 560H800V780z'/%3E%3Cpath d='M820 780V530H810L832 488H974L996 530H986V780z'/%3E%3Cpath d='M1012 780V560H1004L1020 520H1180L1198 560H1190V780z'/%3E%3Cpath d='M770 570V220h22v350z'/%3E%3Cpath d='M582 774V707h26v67z'/%3E%3C/g%3E%3C/svg%3E"); }
+/* 影: 朝は右へ、夕は左へ長く伸びる */
+.shadow-m { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cpath d='M10 782H190L340 852H160zM215 782H385L535 852H365zM400 782H570L720 852H550zM630 782H800L950 852H780zM820 782H986L1136 852H970zM1012 782H1190L1340 852H1162zM10 650h180v16h-180zM400 648h170v16h-170zM820 648h166v16h-166zM197 780H204L504 872H497zM609 780H616L916 872H909zM997 780H1004L1304 872H1297zM582 780H608L688 810H662z' fill='%23191428' fill-opacity='.32'/%3E%3C/svg%3E"); }
+.shadow-e { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cpath d='M10 782H190L40 852H-140zM215 782H385L235 852H65zM400 782H570L420 852H250zM630 782H800L650 852H480zM820 782H986L836 852H670zM1012 782H1190L1040 852H862zM10 650h180v16h-180zM400 648h170v16h-170zM820 648h166v16h-166zM197 780H204L-96 872H-103zM609 780H616L316 872H309zM997 780H1004L704 872H697zM582 780H608L528 810H502z' fill='%23191428' fill-opacity='.32'/%3E%3C/svg%3E"); }
+/* 夜の暗がり（影の層の一つ） */
+.dark { background-color: rgba(10, 14, 34, 0.6); }
+/* 夜の窓の灯り */
+.windows { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M24 554h60v58h-60zM116 554h60v58h-60zM114 670h62v56h-62zM414 544h58v56h-58zM498 544h58v56h-58zM494 666h62v56h-62zM914 544h58v56h-58z' fill='%23ffc463' fill-opacity='.7' filter='url(%23b)'/%3E%3Cpath d='M30 560h48v46h-48zM122 560h48v46h-48zM120 676h50v44h-50zM420 550h46v44h-46zM504 550h46v44h-46zM500 672h50v44h-50zM920 550h46v44h-46z' fill='%23ffd78a'/%3E%3Cpath d='M54 560v46M30 583h48M146 560v46M122 583h48M145 676v44M120 698h50M443 550v44M420 572h46M527 550v44M504 572h46M525 672v44M500 694h50M943 550v44M920 572h46' stroke='%236b4a2a' stroke-width='3'/%3E%3Crect x='228' y='630' width='144' height='150' fill='%23ffd78a' fill-opacity='.75'/%3E%3Cpath d='M264 630v150M300 630v150M336 630v150' stroke='%236b4a2a' stroke-width='3'/%3E%3Crect x='1030' y='640' width='100' height='70' fill='%23ffd78a' fill-opacity='.8'/%3E%3C/svg%3E"); }
+/* 街灯の光の輪（裸電球の暖色） */
+.lamps { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffc46e' stop-opacity='.85'/%3E%3Cstop offset='.35' stop-color='%23ffc46e' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23ffc46e' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='228' cy='436' r='150'/%3E%3Ccircle cx='586' cy='436' r='150'/%3E%3Ccircle cx='1028' cy='436' r='150'/%3E%3Cellipse cx='228' cy='810' rx='140' ry='30'/%3E%3Cellipse cx='586' cy='810' rx='140' ry='30'/%3E%3Cellipse cx='1028' cy='810' rx='140' ry='30'/%3E%3C/g%3E%3Cg fill='%23fff4d6'%3E%3Ccircle cx='228' cy='438' r='6'/%3E%3Ccircle cx='586' cy='438' r='6'/%3E%3Ccircle cx='1028' cy='438' r='6'/%3E%3C/g%3E%3C/svg%3E"); }
+
+/* ---- 2. 時間帯の光（スクリプトなし。朝が最初） ---- */
+#t-day:checked ~ .town .l-m, #t-evening:checked ~ .town .l-m, #t-night:checked ~ .town .l-m { opacity: 0; }
+#t-evening:checked ~ .town .l-e, #t-night:checked ~ .town .l-n { opacity: 1; }
+/* 「一日を流す」: 押したときだけ、朝→昼→夕→夜→朝を 60 秒で回す */
+#t-cycle:checked ~ .town .l-m { animation: cycle-m 60s linear infinite; }
+#t-cycle:checked ~ .town .l-e { animation: cycle-e 60s linear infinite; }
+#t-cycle:checked ~ .town .l-n { animation: cycle-n 60s linear infinite; }
+@keyframes cycle-m { 0%, 20% { opacity: 1; } 25%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes cycle-e { 0%, 45% { opacity: 0; } 50%, 70% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes cycle-n { 0%, 70% { opacity: 0; } 75%, 95% { opacity: 1; } 100% { opacity: 0; } }
+/* 紙に当たる光（紙の色の上に薄く重ねる。文字の比は notes.md §4 の表） */
+.page { --tint: var(--tint-m); transition: --tint 2.4s ease; }
+#t-day:checked ~ .page { --tint: var(--tint-d); }
+#t-evening:checked ~ .page { --tint: var(--tint-e); }
+#t-night:checked ~ .page { --tint: var(--tint-n); }
+#t-cycle:checked ~ .page { animation: cycle-tint 60s linear infinite; }
+@keyframes cycle-tint { 0%, 20%, 100% { --tint: var(--tint-m); } 25%, 45% { --tint: var(--tint-d); } 50%, 70% { --tint: var(--tint-e); } 75%, 95% { --tint: var(--tint-n); } }
+.reduce-note { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .layer, .page { transition: none; animation: none !important; }
+  .reduce-note { display: block; }
+}
+
+/* ---- 3. 紙の素材（文字は不透明な紙の上にだけ置く） ---- */
+.panel, .card, .plate, .page-title, .lead, .main > .hint, .back, .foot, .clock-set, .status, .zip-check, .button {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
+}
+/* 新聞紙: 灰がかった地・網点・折り目 */
+.news, .item-news a, .masthead, .ruled-nav {
+  background-color: var(--news);
+  background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(90deg, transparent calc(50% - 2px), rgba(0, 0, 0, 0.05) 50%, rgba(255, 255, 255, 0.35) calc(50% + 1px), transparent calc(50% + 3px)), radial-gradient(rgba(0, 0, 0, 0.06) 0.6px, transparent 1px), var(--noise);
+  background-size: auto, auto, 4px 4px, auto;
+}
+/* 便箋: 行の高さに合わせた罫 */
+.letter-paper, textarea {
+  background-color: var(--binsen);
+  background-image: linear-gradient(var(--tint), var(--tint)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px), var(--rule) var(--lh)), var(--noise);
+}
+/* 封筒（クラフト紙） */
+.envelope, .item-letter a {
+  background-color: var(--kraft);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
+}
+
+/* ---- 4. 画面の骨組み ---- */
+.page { min-height: 100vh; padding-bottom: 8rem; }
+.mock-note { margin: 0; padding: 0.5rem 1rem; font-family: var(--gothic); font-size: 0.8125rem; line-height: 1.6; background: var(--note-bg); color: var(--ink); }
+.mock-note .tag { display: inline-block; margin-right: 0.5em; padding: 0 0.5em; background: var(--ink); color: #fff; }
+.main { display: block; padding: 1rem 0.75rem; }
+h1, h2, h3 { line-height: 1.45; }
+h2 { font-size: 1.0625rem; margin: 1.5rem 0 0.75rem; }
+.page-title { display: table; margin: 0.5rem 0 1rem; padding: 0.25rem 0.875rem; font-size: 1.375rem; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
+.lead, .main > .hint, .back { display: table; margin: 0 0 1rem; padding: 0.375rem 0.875rem; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
+.foot { margin: 0 0.75rem 1rem; padding: 0.375rem 0.875rem; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
+.foot p { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.hint { color: var(--muted); font-size: 0.875rem; }
+.panel, .card { margin: 0 0 1rem; padding: 1rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.panel > h2:first-child, .card > h2:first-child { margin-top: 0; }
+.intro { padding: 0.5rem 0; }
+
+/* 入力: 届出用紙の朱の罫の記入枠・便箋の罫 */
+.field { display: block; margin: 0 0 1rem; }
+.field > span {
+  display: block; width: fit-content; min-width: 7em; padding: 0.125rem 0.625rem;
+  border: 1.5px solid var(--shu-rule); border-bottom: 0;
+  background-color: var(--form-head); background-image: linear-gradient(var(--tint), var(--tint));
+  font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; color: var(--ink);
+}
+.field.inline { display: inline-block; margin-right: 1rem; }
+input[type="email"], input[type="password"], input[type="text"], input[type="number"], input[type="search"], select {
+  font: inherit; width: 100%; min-height: 48px; padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--shu-rule); border-radius: 0;
+  background-color: var(--form); background-image: linear-gradient(var(--tint), var(--tint));
+  box-shadow: inset 0 0 0 3px var(--form), inset 0 0 0 4px rgba(178, 58, 44, 0.45);
+  color: var(--ink);
+}
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 2.25rem;
+  background-image: var(--select-arrow), linear-gradient(var(--tint), var(--tint));
+  background-repeat: no-repeat; background-position: right 0.75rem center, 0 0; background-size: 12px 8px, auto;
+}
+.field.inline select { width: auto; min-width: 5.5rem; }
+textarea {
+  --lh: 2rem;
+  display: block; font: inherit; line-height: var(--lh); width: 100%; min-height: calc(var(--lh) * 3); padding: 0 0.75rem;
+  border: 1px solid var(--edge); border-left: 3px double var(--rule); border-radius: 0;
+  background-attachment: local; color: var(--ink); resize: vertical; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
+.choice { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; }
+.choice input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--shu); }
+.choices .choice { border-bottom: 1px dashed var(--edge); }
+/* ボタン: ふつうは墨のゴム印、強いものは朱の判子、「投函する」は丸ポストの朱 */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.375rem 1.125rem;
+  border: 2px solid var(--stamp); border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--stamp), 0 1px 2px rgba(0, 0, 0, 0.25);
+  color: var(--stamp); font: inherit; font-family: var(--gothic); font-weight: 700; letter-spacing: 0.08em; text-decoration: none; cursor: pointer;
+}
+.button.primary {
+  border-color: var(--shu); border-radius: 10px; background-color: var(--shu); background-image: none; color: #fff;
+  box-shadow: inset 0 0 0 2px var(--shu), inset 0 0 0 3.5px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.button.post {
+  border-radius: 1.5rem 1.5rem 6px 6px; padding-left: 2.75rem;
+  background-image: var(--post-icon); background-repeat: no-repeat; background-position: 1rem center; background-size: 16px 22px;
+}
+.notice { padding: 0.5rem 0.75rem; border: 2px solid var(--shu-rule); font-weight: 700; }
+.status { padding: 0.75rem 1rem; border: 1px solid var(--edge); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+.status.alert { border: 2px solid var(--shu-rule); }
+.samples h2 { font-size: 0.9375rem; margin-top: 1rem; }
+.back a, .card-link a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; }
+/* 住所の確かめ: 葉書の郵便番号の赤い枠 */
+.zip-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1rem; padding: 0.75rem; border: 1px solid var(--edge); }
+.zip-boxes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.zip-boxes span { display: inline-flex; align-items: center; justify-content: center; width: 1.75em; height: 2.25em; border: 2px solid var(--zip-red); background: var(--form); font-family: var(--gothic); font-weight: 700; color: var(--ink); }
+.zip-boxes .zip-dash { width: auto; border: 0; background: none; }
+
+/* 地図（白黒の印は TownMap.tsx と同じ形。案の色は枠の外だけ） */
+.map-frame { background: #fff; border: 1px solid #808080; overflow: hidden; }
+.town-map { display: block; width: 100%; height: auto; }
+.map-legend { list-style: none; padding: 0; margin: 0.75rem 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
+.map-legend li { display: flex; align-items: center; gap: 0.4rem; }
+.mark-swatch { width: 18px; height: 18px; flex: none; background: #fff; }
+.card-link { margin: 0.75rem 0 0; }
+.excerpt { margin: 0; }
+
+/* 郵便受け: 新聞は新聞紙の帯、手紙は封筒の行 */
+.round { margin: 0 0 1rem; }
+.round-name { font-size: 0.9375rem; margin: 0 0 0.5rem; color: var(--link); }
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.item a { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; min-height: 52px; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); color: var(--ink); text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.item-letter a { padding-right: 3.25rem; }
+.item-letter a::after { content: ""; position: absolute; top: 0.5rem; right: 0.625rem; width: 26px; height: 32px; background: var(--stamp-mini) no-repeat center / contain; }
+.item .kind { font-family: var(--gothic); font-size: 0.75rem; font-weight: 700; line-height: 1.7; padding: 0 0.5em; border: 1.5px solid currentColor; }
+.item-news .what { font-weight: 700; letter-spacing: 0.05em; }
+.item-letter .what { flex-basis: 100%; color: var(--muted); font-size: 0.9375rem; }
+
+/* 手紙: 封筒と便箋 */
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.address-big { font-size: 1.25rem; font-weight: 700; margin: 0; }
+.actions { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions form { margin: 0; }
+.letter { margin: 0 0 1rem; }
+.envelope { padding: 1rem; border: 1px solid #b9a67f; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.envelope::after { content: ""; display: block; clear: both; }
+.envelope-marks { float: right; width: 8.5rem; margin: 0 0 0.5rem 0.75rem; }
+.envelope-marks svg { display: block; width: 100%; height: auto; }
+.env-zip { display: flex; gap: 3px; margin: 0 0 0.75rem; }
+.env-zip span { width: 14px; height: 20px; border: 1.5px solid var(--zip-red); }
+.envelope .page-title { display: block; margin: 0 0 0.5rem; padding: 0; background: none; box-shadow: none; }
+.letter-paper { --lh: 2.125rem; position: relative; margin: -0.25rem 0.5rem 0; padding: var(--lh) 1.25rem; line-height: var(--lh); border-left: 3px double var(--rule); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); }
+.letter-paper p { margin: 0 0 var(--lh); }
+.letter-paper p:last-child { margin-bottom: 0; text-align: right; }
+.sent { list-style: none; padding: 0; margin: 0; }
+.sent li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.6rem 0; border-bottom: 1px dashed var(--edge); }
+.sent .state { color: var(--muted); font-size: 0.875rem; }
+
+/* 新聞: 題字の下の二重線・段の罫線 */
+.news { margin: 0 0 1rem; padding: 1rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.paper-title { text-align: center; margin: 0 0 1rem; padding: 0 0 0.5rem; border-bottom: 4px double var(--ink); }
+.paper-title > :first-child { margin: 0; font-family: var(--mincho); font-size: clamp(1.75rem, 8vw, 2.5rem); font-weight: 800; letter-spacing: 0.2em; }
+.paper-title p { margin: 0; font-family: var(--gothic); font-size: 0.8125rem; color: var(--muted); }
+.story { margin: 0 0 1rem; padding: 0 0 1rem; border-bottom: 1px solid var(--ink); }
+.headline { font-family: var(--mincho); font-size: 1.1875rem; font-weight: 800; margin: 0 0 0.5rem; }
+.post-frame { margin: 0; padding: 0.75rem 1rem; border: 1px solid var(--ink); }
+.post-frame p { margin: 0 0 0.5rem; }
+.post-frame footer { font-family: var(--gothic); font-size: 0.8125rem; color: var(--muted); }
+.outside p { margin: 0; }
+.kyukan-mark { border: 4px double var(--shu-rule); padding: 1rem; text-align: center; }
+.kyukan-title { font-size: 1.75rem; font-weight: 800; letter-spacing: 0.5em; color: var(--shu-text); margin: 0; }
+
+/* 掲示板・住所録 */
+.posts, .entries { list-style: none; padding: 0; margin: 0; }
+.post, .entry { padding: 0.75rem 0; border-bottom: 1px dashed var(--edge); }
+.post-meta, .entry-addr { margin: 0; font-weight: 700; }
+.post-body { margin: 0.25rem 0; }
+.post-when { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.entry-nick { margin: 0; }
+.mark-ok { display: inline-block; margin: 0.25rem 0; padding: 0 0.5em; border: 2px solid var(--shu-rule); color: var(--shu-text); font-family: var(--gothic); font-size: 0.8125rem; font-weight: 700; transform: rotate(-2deg); }
+.mark-wait { display: inline-block; margin: 0.25rem 0; font-size: 0.8125rem; color: var(--muted); }
+.entry-memo { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background-color: var(--fusen); background-image: linear-gradient(var(--tint), var(--tint)); font-size: 0.9375rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.entry-memo span { display: block; font-size: 0.75rem; color: var(--muted); }
+.entry-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; }
+
+/* セッションの一覧（FR-100） */
+.sessions { list-style: none; padding: 0; margin: 0.75rem 0; }
+.session { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: 44px; }
+.session dl { flex: 1 1 14rem; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.75rem; margin: 0; }
+.session dt { color: var(--muted); font-size: 0.875rem; }
+.session dd { margin: 0; }
+.session form { margin: 0; }
+.session-current { display: inline-block; margin: 0.25rem 0 0; padding: 0 0.75em; background: var(--ink); color: var(--form); font-size: 0.875rem; font-weight: 700; }
+
+/* 柱時計の形の時間帯の切り替え（見本。画面の右下） */
+.clock { position: fixed; right: 0.75rem; bottom: calc(var(--clock-bottom) + env(safe-area-inset-bottom, 0px)); z-index: 20; font-family: var(--gothic); }
+.clock > summary {
+  list-style: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; min-height: 92px; margin-left: auto; padding: 6px 4px 8px;
+  border: 2px solid #3a2414; border-radius: 32px 32px 6px 6px;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 5px, rgba(0, 0, 0, 0.12) 5px 6px) #6b4528;
+  color: #fbf1de; cursor: pointer; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+.clock > summary::-webkit-details-marker { display: none; }
+.clock-face { position: relative; width: 40px; height: 40px; border: 3px solid #c9a24a; border-radius: 50%; background: #f8f1df; }
+.clock-face::before, .clock-face::after { content: ""; position: absolute; left: 50%; bottom: 50%; width: 2px; margin-left: -1px; background: #2a2018; transform-origin: 50% 100%; }
+.clock-face::before { height: 10px; transform: rotate(-120deg); }
+.clock-face::after { height: 15px; }
+.clock-text { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.clock-set {
+  display: grid; grid-template-columns: repeat(4, 48px); gap: 0.375rem; width: max-content; max-width: calc(100vw - 1.5rem);
+  margin: 0.5rem 0 0; padding: 0.5rem 0.75rem 0.75rem; border: 2px solid #3a2414; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+.clock-set legend { padding: 0 0.25rem; font-size: 0.875rem; }
+.clock-set label { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 2px solid var(--ink); border-radius: 50%; background: var(--form); color: var(--ink); font-weight: 700; cursor: pointer; }
+.clock-set label[for="t-cycle"] { grid-column: 1 / -1; border-radius: 6px; }
+.reduce-note, .clock-hint { grid-column: 1 / -1; max-width: 13.5rem; margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+#t-morning:checked ~ .page label[for="t-morning"], #t-day:checked ~ .page label[for="t-day"], #t-evening:checked ~ .page label[for="t-evening"], #t-night:checked ~ .page label[for="t-night"], #t-cycle:checked ~ .page label[for="t-cycle"] { background: var(--ink); color: var(--form); }
+#t-morning:focus-visible ~ .page label[for="t-morning"], #t-day:focus-visible ~ .page label[for="t-day"], #t-evening:focus-visible ~ .page label[for="t-evening"], #t-night:focus-visible ~ .page label[for="t-night"], #t-cycle:focus-visible ~ .page label[for="t-cycle"], .time-input:focus-visible ~ .page .clock > summary { outline: 3px solid var(--shu); outline-offset: 2px; }
+
+/* ---- 5. 案 C の形: 題字と罫線のナビ、茶の間の窓とちゃぶ台、縦書きの見出し ---- */
+.masthead, .ruled-nav { max-width: 64rem; margin: 0 auto; }
+.masthead { padding: 0.5rem 1rem 0.25rem; text-align: center; }
+.masthead-date, .whoami { margin: 0; font-family: var(--gothic); font-size: 0.8125rem; color: var(--muted); }
+.brand { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; letter-spacing: 0.2em; line-height: 1.2; color: var(--ink); text-decoration: none; }
+.logged-out .masthead { border-bottom: 4px double var(--ink); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
+.ruled-nav { border-top: 4px double var(--ink); border-bottom: 1px solid var(--ink); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
+.ruled-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; }
+.ruled-nav li { border-right: 1px solid var(--ink); }
+.ruled-nav li:last-child { border-right: 0; }
+.ruled-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 0.625rem; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.ruled-nav a[aria-current="page"] { background: var(--ink); color: var(--news); }
+/* 新聞の見出しだけ縦書き（右に見出し、左に本文） */
+.news .story { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 0.75rem; }
+.news .story > :not(.headline) { flex: 1 1 auto; min-width: 0; }
+.news .headline { flex: none; margin: 0; padding-left: 0.625rem; border-left: 1px solid var(--ink); writing-mode: vertical-rl; text-orientation: mixed; max-height: 10em; font-size: 1.25rem; line-height: 1.5; letter-spacing: 0.08em; }
+/* トップ: 日めくり・茶の間の木枠の窓（中は透かして街並みを見せる）・ちゃぶ台 */
+.himekuri { padding: 0.5rem 1rem 0.25rem; border-top: 10px solid #3a2a20; text-align: center; }
+.chanoma-window {
+  height: 32vh; min-height: 10rem; border: 14px solid var(--wood); border-bottom-width: 18px;
+  background-image: linear-gradient(90deg, transparent calc(50% - 4px), var(--wood) calc(50% - 4px), var(--wood) calc(50% + 4px), transparent calc(50% + 4px)), linear-gradient(transparent calc(38% - 3px), var(--wood) calc(38% - 3px), var(--wood) calc(38% + 3px), transparent calc(38% + 3px));
+  box-shadow: inset 0 0 0 2px #3a2414, 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.chabudai {
+  margin: 1rem 0 0; padding: 1.25rem 0.75rem 1.5rem; border-radius: 18px 18px 28px 28px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0) 60%), repeating-linear-gradient(170deg, rgba(0, 0, 0, 0) 0 14px, rgba(0, 0, 0, 0.14) 14px 16px) var(--chabudai);
+  box-shadow: inset 0 0 0 3px #3a2414, 0 6px 12px rgba(0, 0, 0, 0.45);
+}
+.front-page { transform: rotate(-0.6deg); }
+.side > *:last-child { margin-bottom: 0; }
+/* セッションは罫線で詰めた行 */
+.session { padding: 0.375rem 0; gap: 0.25rem 0.75rem; border-bottom: 1px solid var(--ink); }
+.panel, .card { padding: 0.875rem; }
+@media (min-width: 768px) {
+  .main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
+  .chabudai { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 1rem; align-items: start; padding: 1.5rem; }
+  .chabudai > * { margin: 0; }
+  .newspaper .columns { column-count: 2; column-gap: 1.5rem; column-rule: 1px solid var(--ink); }
+  .columns .story { break-inside: avoid; }
+  .posts, .entries { column-count: 2; column-gap: 1.5rem; }
+  .post, .entry { break-inside: avoid; }
+}
+@media (min-width: 1100px) {
+  .newspaper .columns { column-count: 3; }
+}

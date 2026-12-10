@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>町内掲示板｜夕暮ヶ丘三丁目（案 A 玄関先の郵便受け・モック）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="screen-board">
+<input type="radio" name="time" id="t-morning" class="time-input" aria-label="時間帯: 朝" checked>
+<input type="radio" name="time" id="t-day" class="time-input" aria-label="時間帯: 昼">
+<input type="radio" name="time" id="t-evening" class="time-input" aria-label="時間帯: 夕">
+<input type="radio" name="time" id="t-night" class="time-input" aria-label="時間帯: 夜">
+<input type="radio" name="time" id="t-cycle" class="time-input" aria-label="時間帯: 一日を流す">
+<div class="town" aria-hidden="true"><div class="layer sky sky-d"></div><div class="layer sky sky-m l-m"></div><div class="layer sky sky-e l-e"></div><div class="layer sky sky-n l-n"></div><div class="layer houses"></div><div class="layer light-east l-m"></div><div class="layer light-west l-e"></div><div class="layer shadow-m l-m"></div><div class="layer shadow-e l-e"></div><div class="layer dark l-n"></div><div class="layer windows l-n"></div><div class="layer lamps l-n"></div></div>
+<div class="page">
+<p class="mock-note"><span class="tag">M4</span>案 A 玄関先の郵便受け｜見本のデータ（架空）｜<a href="welcome.html">入口</a></p>
+<header class="genkan-head"><a class="brand" href="index.html">夕暮ヶ丘三丁目</a><p class="hyosatsu">夕暮ヶ丘三丁目 2-5</p></header>
+<nav class="kifuda" aria-label="画面"><ul><li><a href="index.html">トップ</a></li><li><a href="mailbox.html">郵便受け</a></li><li><a href="newspaper.html">新聞</a></li><li><a href="board.html" aria-current="page">掲示板</a></li><li><a href="address-book.html">住所録</a></li><li><a href="map.html">地図</a></li><li><a href="write.html">手紙を書く</a></li><li><a href="profile.html">プロフィール</a></li></ul></nav>
+<main class="main">
+<h1 class="page-title">町内掲示板</h1>
+<form class="panel form" action="board.html" method="get">
+<h2>投稿する</h2>
+<label class="field"><span>本文（1,000 文字まで）</span><textarea name="body" rows="5">12月の第 2 日曜、集会所で古い写真を見る会を開きます。</textarea></label>
+<p class="hint">確かめたあと、次の配達回の新聞から載ります。絵文字は入りません。</p>
+<p><button type="submit" class="button primary">投稿する</button></p>
+</form>
+<section class="panel">
+<h2>あなたの投稿</h2>
+<ul class="posts"><li class="post"><p class="post-body">12月の第 2 日曜、集会所で古い写真を見る会を開きます。</p><p class="post-when">確かめています。次の配達回の新聞から載ります</p></li></ul>
+</section>
+<section class="panel">
+<h2>投稿</h2>
+<ul class="posts">
+<li class="post"><p class="post-meta">夕暮ヶ丘三丁目 41-88　さんぽ係</p><p class="post-body">土曜の朝、川沿いを歩く会を開きます。集まるのは 3 番の角の掲示板の前、7:30 ごろ。歩くのが遅い人も歓迎です。</p><p class="post-when">12月10日（木）朝刊に載りました</p><p><a class="button" href="address-book.html">この投稿の人を住所録に足す</a></p></li>
+<li class="post"><p class="post-meta">夕暮ヶ丘三丁目 66-15　しおり</p><p class="post-body">読み終えた文庫本を交換しませんか。古いもの、表紙の取れたものでもかまいません。手紙でやりとりできたらうれしいです。</p><p class="post-when">12月9日（水）夕刊に載りました</p><p><a class="button" href="address-book.html">この投稿の人を住所録に足す</a></p></li>
+<li class="post"><p class="post-meta">夕暮ヶ丘三丁目 19-52　豆腐屋の隣</p><p class="post-body">朝、ラッパの音で目が覚める方はいますか。あの音の出どころを探しています。</p><p class="post-when">12月9日（水）朝刊に載りました</p></li>
+</ul>
+</section>
+</main>
+<footer class="foot"><p>夕暮ヶ丘三丁目のモック（案 A）。届くのは朝便と夕便だけです。</p></footer>
+<details class="clock"><summary><span class="clock-face" aria-hidden="true"></span><span class="clock-text">時間帯</span></summary><fieldset class="clock-set"><legend>時間帯（見本）</legend><label for="t-morning">朝</label><label for="t-day">昼</label><label for="t-evening">夕</label><label for="t-night">夜</label><label for="t-cycle">一日を流す</label><p class="reduce-note">動きを減らす設定のため、一日を流す見本は止めて朝のままにしています。</p><p class="clock-hint">ほかの画面へ移ると朝に戻ります（モックの限界）。</p></fieldset></details>
+</div>
+</body>
+</html>
