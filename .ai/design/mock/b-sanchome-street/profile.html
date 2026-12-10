@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プロフィール｜夕暮ヶ丘三丁目（案 B 三丁目の通り・モック）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="screen-profile">
+<input type="radio" name="time" id="t-morning" class="time-input" aria-label="時間帯: 朝" checked>
+<input type="radio" name="time" id="t-day" class="time-input" aria-label="時間帯: 昼">
+<input type="radio" name="time" id="t-evening" class="time-input" aria-label="時間帯: 夕">
+<input type="radio" name="time" id="t-night" class="time-input" aria-label="時間帯: 夜">
+<input type="radio" name="time" id="t-cycle" class="time-input" aria-label="時間帯: 一日を流す">
+<div class="town" aria-hidden="true"><div class="layer sky sky-d"></div><div class="layer sky sky-m l-m"></div><div class="layer sky sky-e l-e"></div><div class="layer sky sky-n l-n"></div><div class="layer houses"></div><div class="layer light-east l-m"></div><div class="layer light-west l-e"></div><div class="layer shadow-m l-m"></div><div class="layer shadow-e l-e"></div><div class="layer dark l-n"></div><div class="layer windows l-n"></div><div class="layer lamps l-n"></div></div>
+<div class="page">
+<p class="mock-note"><span class="tag">M1</span>案 B 三丁目の通り｜見本のデータ（架空）｜<a href="welcome.html">入口</a></p>
+<header class="horo-head"><div class="horo-bar"><a class="brand" href="index.html">夕暮ヶ丘三丁目</a><p class="whoami">夕暮ヶ丘三丁目 2-5</p><p class="head-links"><a href="map.html">地図</a><a href="write.html">手紙を書く</a><a href="profile.html" aria-current="page">プロフィール</a></p></div></header>
+<nav class="tabbar" aria-label="画面"><ul><li><a href="index.html">トップ</a></li><li><a href="mailbox.html">郵便受け</a></li><li><a href="newspaper.html">新聞</a></li><li><a href="board.html">掲示板</a></li><li><a href="address-book.html">住所録</a></li><li class="tab-extra"><a href="map.html">地図</a></li><li class="tab-extra"><a href="write.html">手紙を書く</a></li><li class="tab-extra"><a href="profile.html" aria-current="page">プロフィール</a></li></ul></nav>
+<main class="main">
+<h1 class="page-title">プロフィール</h1>
+<section class="panel">
+<h2>住所</h2>
+<p class="address-big">夕暮ヶ丘三丁目 2-5</p>
+<p class="hint">住所はあなたの名前です。ほかの住民には、住所・ニックネーム・自己紹介が見えます。</p>
+</section>
+<form class="panel form" action="profile.html" method="get">
+<h2>ニックネームと自己紹介</h2>
+<label class="field"><span>ニックネーム</span><input type="text" name="nickname" value="ほたる"></label>
+<label class="field"><span>自己紹介</span><textarea name="bio" rows="5">夕方の鐘の音が好きです。古い喫茶店と、手書きの地図を集めています。</textarea></label>
+<p class="hint">絵文字は入りません。</p>
+<p><button type="submit" class="button primary">保存する</button></p>
+</form>
+<section class="panel">
+<h2>あなただけに見えるもの</h2>
+<dl class="facts"><dt>年齢</dt><dd>34（誕生日に進みます。あなたが手紙を出した相手にも見えます）</dd><dt>誕生日</dt><dd>3月14日（この町での誕生日。あなたにだけ見えます）</dd></dl>
+<p class="hint">年齢と誕生日はあとから変えられません</p>
+</section>
+<section class="panel">
+<h2>アカウント</h2>
+<ul class="actions">
+<li><a class="button" href="profile.html">メールアドレスを変える</a></li>
+<li><a class="button" href="profile.html">パスワードを変える</a></li>
+<li><a class="button" href="welcome.html">ログアウト</a></li>
+</ul>
+<p class="hint">メールアドレスとパスワードを変えるときは、もう一度パスワードを入れます。退去（アカウントの削除）は M6 で足します。</p>
+</section>
+<section class="panel" aria-labelledby="sessions-title">
+<h2 id="sessions-title">ログインしているセッション</h2>
+<p class="hint">いくつの端末からでもログインできます。心当たりのないものや使わなくなったものは、1 つずつ取り消せます（パスワードは要りません）。</p>
+<ul class="sessions">
+<li class="session"><dl><dt>作った日時</dt><dd>12月1日（火）21:40</dd><dt>最後に使った日時</dt><dd>12月10日（木）06:52</dd></dl><p class="session-current">今のセッション</p><form action="welcome.html" method="get"><input type="hidden" name="session" value="mock-session-1"><button type="submit" class="button">取り消す</button></form></li>
+<li class="session"><dl><dt>作った日時</dt><dd>11月20日（金）19:05</dd><dt>最後に使った日時</dt><dd>12月9日（水）17:20</dd></dl><form action="profile.html" method="get"><input type="hidden" name="session" value="mock-session-2"><button type="submit" class="button">取り消す</button></form></li>
+<li class="session"><dl><dt>作った日時</dt><dd>11月3日（火）08:15</dd><dt>最後に使った日時</dt><dd>11月28日（土）07:31</dd></dl><form action="profile.html" method="get"><input type="hidden" name="session" value="mock-session-3"><button type="submit" class="button">取り消す</button></form></li>
+</ul>
+<p class="hint">今のセッションを取り消すと、この画面からもログアウトします。IP アドレスや端末の種類は記録せず、ここにも出しません。</p>
+</section>
+</main>
+<footer class="foot"><p>夕暮ヶ丘三丁目のモック（案 B）。届くのは朝便と夕便だけです。</p></footer>
+<details class="clock"><summary><span class="clock-face" aria-hidden="true"></span><span class="clock-text">時間帯</span></summary><fieldset class="clock-set"><legend>時間帯（見本）</legend><label for="t-morning">朝</label><label for="t-day">昼</label><label for="t-evening">夕</label><label for="t-night">夜</label><label for="t-cycle">一日を流す</label><p class="reduce-note">動きを減らす設定のため、一日を流す見本は止めて朝のままにしています。</p><p class="clock-hint">ほかの画面へ移ると朝に戻ります（モックの限界）。</p></fieldset></details>
+</div>
+</body>
+</html>
