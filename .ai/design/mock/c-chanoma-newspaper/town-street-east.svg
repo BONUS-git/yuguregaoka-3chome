@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<!-- 朝: 左からの朝日が、右の並みの左を向いた面と、丸ポスト・電柱・街灯の左の側に当たる（town-street.svg と同じ形） -->
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc878" stop-opacity=".55"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></linearGradient>
+  <linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc878" stop-opacity=".55"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></linearGradient>
+</defs>
+<g fill="url(#g)">
+  <path d="M1200 150L1050 273V784L1200 880z"/>
+  <path d="M1050 336L950 400V720L1050 784z"/>
+  <path d="M950 335L880 398V675L950 720z" opacity=".88"/>
+  <path d="M880 430L820 474V637L880 675z" opacity=".8"/>
+  <path d="M820 464L770 504V605L820 637z" opacity=".72"/>
+  <path d="M770 512L725 543V576L770 605z" opacity=".62"/>
+  <path d="M680 534H724V572H680z" opacity=".5"/>
+</g>
+<g fill="url(#h)">
+  <path d="M578 764H600V852H578z"/>
+  <path d="M1031 92H1042V866H1031zM902.5 274H909V747H902.5zM810.5 404H814V662H810.5zM489 293H492V781H489zM738 300H745V556H738z"/>
+</g>
+</svg>
