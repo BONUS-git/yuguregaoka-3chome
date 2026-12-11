@@ -54,6 +54,10 @@
   --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='480' height='240'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .09 0 0 0 0 .04 1.3 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='480' height='240' filter='url(%23w)'/%3E%3C/svg%3E");
   /* 和紙の繊維（白い短い筋を縦横に重ねる。紙を明るくするだけで、字と地の比を下げない） */
   --washi: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .4' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.6'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.4 .03' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23a)'/%3E%3Crect width='260' height='260' filter='url(%23b)'/%3E%3C/svg%3E");
+  /* 住所録の探す欄の見本 A の綴じ糸（背に沿う糸と、穴から背へ回る糸。四つ目綴じの形） */
+  --toji: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 28 48'%3E%3Cpath d='M16 0v48M0 12h16M0 36h16' stroke='%233a2414' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='16' cy='12' r='2.2' fill='%233a2414'/%3E%3Ccircle cx='16' cy='36' r='2.2' fill='%233a2414'/%3E%3C/svg%3E");
+  /* 住所録の探す欄の見本 C の虫眼鏡（墨の輪と木の柄） */
+  --loupe: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M13 13l6.5 6.5' stroke='%233a2414' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M13.5 13.5l5.5 5.5' stroke='%236b4528' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='8.5' cy='8.5' r='6.5' fill='%23faf6ea' fill-opacity='.7' stroke='%231b1a17' stroke-width='2'/%3E%3C/svg%3E");
   --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b23a2c' stroke-width='2'/%3E%3C/svg%3E");
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -385,6 +389,71 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .search-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; }
 .search-row .field { flex: 1 1 12rem; margin: 0; }
 .search-row .button { flex: none; }
+/* 住所録の探す欄の見本（notes.md §3.9。スクリプトなし）: 3 案を住所録の「探す欄の見本」で切り替える。変わるのは探す欄だけ。
+   3 案に共通: 項目名は明朝の 700、朱の届出用紙の枠は外し、入力の境界は墨か焦げ茶（3:1 以上）。字はどれも紙の上 */
+.search { position: relative; }
+.search .field > span { border: 0; background: none; padding: 0; font-family: var(--mincho); font-size: 0.9375rem; font-weight: 700; }
+.search input[type="search"] { -webkit-appearance: none; appearance: none; border: 1.5px solid var(--ink); box-shadow: none; }
+.search-deco { display: none; }
+/* 案 A 和綴じの帳面: 左にクラフト紙の綴じしろと綴じ糸、項目名は題簽、入力は便箋の地に墨の下線だけ */
+#ab-a:checked ~ .page .search { padding-left: calc(1.75rem + 0.875rem); }
+#ab-a:checked ~ .page .search-deco {
+  display: block; position: absolute; top: 0; bottom: 0; left: 0; width: 1.75rem; border-right: 1px solid var(--wood-dark);
+  background-color: var(--kraft); background-image: var(--toji), linear-gradient(var(--tint), var(--tint)), var(--noise);
+  background-repeat: repeat-y, repeat, repeat; background-size: 1.75rem 3rem, auto, auto;
+}
+#ab-a:checked ~ .page .search .field > span {
+  width: fit-content; margin: 0 0 0.375rem; padding: 0.125rem 0.625rem; border: 1px solid var(--wood-dark);
+  background-color: var(--binsen); background-image: linear-gradient(var(--tint), var(--tint));
+}
+#ab-a:checked ~ .page .search input[type="search"] {
+  border: 0; border-bottom: 2px solid var(--ink);
+  background-color: var(--binsen); background-image: linear-gradient(var(--tint), var(--tint));
+}
+/* 案 B 桐の索引箱: 欄は引き出しの前板（§3.8 の枠の作り方。8px・下だけ 18px の木の枠と字のない取っ手）、項目名と入力は索引カード */
+#ab-b:checked ~ .page .search {
+  border: 8px solid rgba(58, 36, 20, 0.35); border-bottom-width: 18px;
+  background:
+    linear-gradient(var(--tint), var(--tint)) padding-box, var(--washi) padding-box, var(--noise) padding-box,
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    linear-gradient(var(--tint), var(--tint)) border-box, var(--wood-grain) border-box,
+    linear-gradient(var(--wood), var(--wood)) border-box;
+  box-shadow: inset 0 0 0 1px var(--wood-dark), 0 0 0 1px var(--wood-dark), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+#ab-b:checked ~ .page .search-deco {
+  display: block; position: absolute; left: 50%; bottom: -13px; width: 4.5rem; height: 8px; margin-left: -2.25rem; border-radius: 4px;
+  background-color: var(--wood-dark); background-image: linear-gradient(var(--tint), var(--tint)), var(--wood-grain);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+#ab-b:checked ~ .page .search .field > span {
+  width: fit-content; padding: 0.125rem 0.625rem; border-top: 2px solid var(--shu-rule);
+  background-color: var(--note-bg); background-image: linear-gradient(var(--tint), var(--tint));
+}
+#ab-b:checked ~ .page .search input[type="search"] {
+  border: 1px solid var(--ink); border-top: 2px solid var(--shu-rule);
+  background-color: var(--note-bg);
+  background-image: linear-gradient(var(--tint), var(--tint)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(0.75rem - 1px), rgba(207, 168, 154, 0.45) calc(0.75rem - 1px), rgba(207, 168, 154, 0.45) 0.75rem);
+}
+/* 案 C 付箋と虫眼鏡: 欄は和紙のまま、項目名は付箋、入力は便箋の切れ端（罫と左の二重の罫）、「探す」に木の柄の虫眼鏡 */
+#ab-c:checked ~ .page .search .field > span {
+  width: fit-content; margin: 0 0 0.375rem; padding: 0.125rem 0.625rem; transform: rotate(-1.5deg);
+  background-color: var(--fusen); background-image: linear-gradient(var(--tint), var(--tint)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+#ab-c:checked ~ .page .search input[type="search"] {
+  padding-left: 1.125rem; border: 1px solid var(--wood-dark);
+  background-color: var(--binsen);
+  background-image: linear-gradient(var(--tint), var(--tint)),
+    linear-gradient(90deg, transparent 0.25rem, var(--rule) 0.25rem, var(--rule) calc(0.25rem + 1px), transparent calc(0.25rem + 1px), transparent calc(0.25rem + 3px), var(--rule) calc(0.25rem + 3px), var(--rule) calc(0.25rem + 4px), transparent calc(0.25rem + 4px)),
+    linear-gradient(to top, transparent 0.5rem, var(--rule) 0.5rem, var(--rule) calc(0.5rem + 1px), transparent calc(0.5rem + 1px)),
+    var(--noise);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+#ab-c:checked ~ .page .search-go {
+  padding-left: 2.75rem;
+  background-image: var(--loupe), linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  background-repeat: no-repeat, repeat, repeat, repeat; background-position: 0.875rem center, 0 0, 0 0, 0 0; background-size: 22px 22px, auto, auto, auto;
+}
+#ab-a:focus-visible ~ .page label[for="ab-a"], #ab-b:focus-visible ~ .page label[for="ab-b"], #ab-c:focus-visible ~ .page label[for="ab-c"] { outline: 3px solid var(--shu); outline-offset: 2px; }
 
 /* セッションの一覧（FR-100） */
 .sessions { list-style: none; padding: 0; margin: 0.75rem 0; }
@@ -431,7 +500,8 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 #z-1:checked ~ .zoom-bar label[for="z-1"], #z-2:checked ~ .zoom-bar label[for="z-2"], #z-3:checked ~ .zoom-bar label[for="z-3"], #z-4:checked ~ .zoom-bar label[for="z-4"],
 #mc-mono:checked ~ .paper-bar label[for="mc-mono"], #mc-sepia:checked ~ .paper-bar label[for="mc-sepia"],
 #t-morning:checked ~ .page label[for="t-morning"], #t-day:checked ~ .page label[for="t-day"], #t-evening:checked ~ .page label[for="t-evening"], #t-night:checked ~ .page label[for="t-night"], #t-cycle:checked ~ .page label[for="t-cycle"],
-#sel-a:checked ~ .page label[for="sel-a"], #sel-b:checked ~ .page label[for="sel-b"], #sel-c:checked ~ .page label[for="sel-c"] {
+#sel-a:checked ~ .page label[for="sel-a"], #sel-b:checked ~ .page label[for="sel-b"], #sel-c:checked ~ .page label[for="sel-c"],
+#ab-a:checked ~ .page label[for="ab-a"], #ab-b:checked ~ .page label[for="ab-b"], #ab-c:checked ~ .page label[for="ab-c"] {
   box-shadow: var(--sel-shadow); color: var(--sel-color);
 }
 .ruled-nav a[aria-current="page"]::before,
@@ -439,6 +509,7 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 #mc-mono:checked ~ .paper-bar label[for="mc-mono"]::before, #mc-sepia:checked ~ .paper-bar label[for="mc-sepia"]::before,
 #t-morning:checked ~ .page label[for="t-morning"]::before, #t-day:checked ~ .page label[for="t-day"]::before, #t-evening:checked ~ .page label[for="t-evening"]::before, #t-night:checked ~ .page label[for="t-night"]::before, #t-cycle:checked ~ .page label[for="t-cycle"]::before,
 #sel-a:checked ~ .page label[for="sel-a"]::before, #sel-b:checked ~ .page label[for="sel-b"]::before, #sel-c:checked ~ .page label[for="sel-c"]::before,
+#ab-a:checked ~ .page label[for="ab-a"]::before, #ab-b:checked ~ .page label[for="ab-b"]::before, #ab-c:checked ~ .page label[for="ab-c"]::before,
 .session-current::before {
   content: ""; display: var(--sel-dot); flex: none; width: 8px; height: 8px; margin-right: 0.3em; border-radius: 50%; background: var(--shu);
 }
