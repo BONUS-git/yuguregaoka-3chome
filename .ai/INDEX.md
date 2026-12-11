@@ -65,6 +65,13 @@
 - `.ai/design/mock/c-chanoma-newspaper/register.html` — 案 C: 住所を選んで登録する（M1）
 - `.ai/design/mock/c-chanoma-newspaper/map.html` — 案 C: 地図（M1。昭和の下町の地図の土台に印を重ねる・紙の色の見本・地図の記号の凡例）
 - `.ai/design/mock/c-chanoma-newspaper/town-map.svg` — 案 C: 地図の土台の絵（家を 1 軒ずつ・道と路地・商店街・川と橋・鉄道と駅・銭湯などの施設と記号。地図と登録で使う）
+- `.ai/design/mock/c-chanoma-newspaper/town-street.svg` — 案 C: 街並みの背景の絵（一点透視の昭和の商店街。全画面で使う）
+- `.ai/design/mock/c-chanoma-newspaper/town-street-east.svg` — 案 C: 街並みの朝の層（左からの朝日が当たる面）
+- `.ai/design/mock/c-chanoma-newspaper/town-street-west.svg` — 案 C: 街並みの夕の層（右からの夕陽が当たる面）
+- `.ai/design/mock/c-chanoma-newspaper/town-street-shadow-m.svg` — 案 C: 街並みの朝の影（右へ伸びる）
+- `.ai/design/mock/c-chanoma-newspaper/town-street-shadow-e.svg` — 案 C: 街並みの夕の影（左へ伸びる）
+- `.ai/design/mock/c-chanoma-newspaper/town-street-windows.svg` — 案 C: 街並みの夜の層（窓と店先の灯り・路面にこぼれる光）
+- `.ai/design/mock/c-chanoma-newspaper/town-street-lamps.svg` — 案 C: 街並みの夜の層（街灯・提灯・電球の飾りの光の輪）
 - `.ai/design/mock/c-chanoma-newspaper/profile.html` — 案 C: プロフィール（M1）
 - `.ai/design/mock/c-chanoma-newspaper/mailbox.html` — 案 C: 郵便受け
 - `.ai/design/mock/c-chanoma-newspaper/letter.html` — 案 C: 手紙を読む

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<!-- 夕: 右からの夕陽が、左の角の店と左の並みの右を向いた面、奥の家並みの右の縁、丸ポスト・電柱・街灯の右の側に当たる（town-street.svg と同じ形） -->
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3c" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></linearGradient>
+  <linearGradient id="h" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ff7a3c" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></linearGradient>
+</defs>
+<g fill="url(#g)">
+  <path d="M330 230L485 369V717L330 830z"/>
+  <path d="M497 417L596 487V636L497 709z" opacity=".88"/>
+  <path d="M596 454L656 514V592L596 636z" opacity=".75"/>
+  <path d="M656 524L685 548V571L656 592z" opacity=".62"/>
+  <path d="M714 534H724V572H714zM750 548H760V575H750z" opacity=".55"/>
+</g>
+<g fill="url(#h)">
+  <path d="M600 764H622V852H600z"/>
+  <path d="M1042 92H1053V866H1042zM909 274H915.5V747H909zM814 404H817.5V662H814zM492 293H495V781H492zM745 300H752V556H745z"/>
+</g>
+</svg>

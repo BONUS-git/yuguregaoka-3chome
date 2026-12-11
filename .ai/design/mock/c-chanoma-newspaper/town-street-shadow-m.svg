@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<!-- 朝の影: 朝日は左から。左の並みの影が通りへ、電柱・街灯・丸ポストの影が路面の右へ長く伸びる（town-street.svg と同じ形。縁をぼかす） -->
+<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<g fill="#191428" fill-opacity=".32" filter="url(#b)">
+  <path d="M234 900L700 560H712L560 900z"/>
+  <path d="M1031 866H1053L1320 900H1290z"/>
+  <path d="M902.5 747H915.5L1160 802L1142 804z"/>
+  <path d="M810.5 662H817.5L966 690L956 692z"/>
+  <path d="M489 781H495L648 815L638 817z"/>
+  <path d="M578 858H622L780 884L716 896z"/>
+</g>
+</svg>

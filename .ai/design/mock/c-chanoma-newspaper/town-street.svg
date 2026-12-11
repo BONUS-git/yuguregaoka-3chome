@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<!-- 案 C の背景: 目の高さから見た一点透視の昭和の商店街（消失点 700,560）。空は描かず、下の CSS の空の層が透ける。
+     看板の字はすべて架空。人・動物・車は描かない。面ごとのグラデーション・ぼかした軒の影・下見板と瓦と格子の pattern・
+     面の中だけの汚れ（feTurbulence）・奥ほど薄くする空気遠近。 -->
+<defs>
+  <linearGradient id="gFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f2819"/><stop offset=".3" stop-color="#5f4029"/><stop offset="1" stop-color="#7a573a"/></linearGradient>
+  <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c4a31"/><stop offset="1" stop-color="#4d3424"/></linearGradient>
+  <linearGradient id="gWoodR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a3222"/><stop offset="1" stop-color="#6a4a30"/></linearGradient>
+  <linearGradient id="gPlasterR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a69878"/><stop offset="1" stop-color="#d4c6a6"/></linearGradient>
+  <linearGradient id="gRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9182"/><stop offset=".4" stop-color="#857d70"/><stop offset="1" stop-color="#6c665b"/></linearGradient>
+  <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262c34"/><stop offset=".6" stop-color="#3b444e"/><stop offset="1" stop-color="#4c5660"/></linearGradient>
+  <linearGradient id="gPost" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e170e"/><stop offset=".35" stop-color="#c33a24"/><stop offset=".55" stop-color="#de5a3e"/><stop offset="1" stop-color="#861f12"/></linearGradient>
+  <linearGradient id="gPole" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f4337"/><stop offset=".5" stop-color="#7d6d5c"/><stop offset="1" stop-color="#41372d"/></linearGradient>
+  <linearGradient id="gChimney" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f8578"/><stop offset="1" stop-color="#6a6259"/></linearGradient>
+  <pattern id="shitami" width="40" height="11" patternUnits="userSpaceOnUse"><rect y="8.5" width="40" height="2.5" fill="#1e120a" fill-opacity=".5"/><rect width="40" height="1" fill="#fff" fill-opacity=".07"/></pattern>
+  <pattern id="kawara" width="14" height="9" patternUnits="userSpaceOnUse"><rect width="14" height="9" fill="#3d4352"/><path d="M0 9q7-7 14 0" fill="none" stroke="#262b35" stroke-width="1.6"/><rect width="1.4" height="9" fill="#262b35" fill-opacity=".6"/></pattern>
+  <pattern id="koshi" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="#343b44"/><rect width="2.6" height="10" fill="#5a3d26"/></pattern>
+  <pattern id="tent" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="10" fill="#a83c2a"/><rect x="8" width="8" height="10" fill="#e6d8bc"/></pattern>
+  <pattern id="tentG" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="#3f6a52"/><rect x="7" width="7" height="10" fill="#e6d8bc"/></pattern>
+  <filter id="b3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="b8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="b18" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="dirt" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".015 .08" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .04 0 0 0 1.6 -.6"/></filter>
+  <clipPath id="cLeft"><path d="M0 236H330V830H0zM330 230L485 369V717L330 830z"/></clipPath>
+  <clipPath id="cRight"><path d="M1200 150L1050 273V336L950 400V335L880 398V430L820 474V464L770 504V605L1200 880z"/></clipPath>
+</defs>
+
+<!-- 雲（白をぼかして薄く。空の色は下の層） -->
+<g fill="#fff" fill-opacity=".18" filter="url(#b18)">
+  <ellipse cx="210" cy="96" rx="150" ry="24"/><ellipse cx="560" cy="58" rx="110" ry="18"/><ellipse cx="760" cy="190" rx="90" ry="14"/><ellipse cx="1000" cy="44" rx="130" ry="20"/>
+</g>
+
+<!-- 地面: アスファルト・継ぎ目・側溝の蓋・マンホール -->
+<rect y="556" width="1200" height="344" fill="url(#gRoad)"/>
+<g stroke="#4f4a42" stroke-opacity=".45" stroke-width="1.5" fill="none">
+  <path d="M300 868L1090 872M420 800L1000 802M520 742L930 744M590 690L880 692M640 640L820 641M670 604L770 605"/>
+  <path d="M640 900L700 560M820 900L703 560" stroke-opacity=".25"/>
+</g>
+<path d="M234 900H300L700 560H696z" fill="#8f897d"/>
+<path d="M261 880H324M316 840H371M371 800H418M426 760H465M481 720H512M536 680H559M590 640H606M645 600H653" stroke="#5a554c" stroke-width="2"/>
+<path d="M1200 880V900H1130L704 560H700z" fill="#8f897d"/>
+<path d="M1169 860H1079M1075 800H1004M981 740H928M888 680H852M794 620H776" stroke="#5a554c" stroke-width="2"/>
+<ellipse cx="700" cy="784" rx="36" ry="9" fill="#5b554b"/><ellipse cx="700" cy="784" rx="28" ry="6.5" fill="none" stroke="#7d766a" stroke-width="1.5"/>
+
+<!-- 奥: 通りの突き当たりの家並みと銭湯（空気遠近で薄く） -->
+<g opacity=".55">
+  <path d="M738 300H752V556H738z" fill="url(#gChimney)"/>
+  <path d="M736 300H754V308H736z" fill="#4a443e"/>
+  <text font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="12" font-weight="700" fill="#f1ead8" text-anchor="middle"><tspan x="745" y="336">夕</tspan><tspan x="745" y="351">暮</tspan><tspan x="745" y="366">湯</tspan></text>
+  <path d="M680 534H724V572H680z" fill="#6b5a48"/>
+  <path d="M674 537H730L716 524H688z" fill="url(#kawara)"/>
+  <path d="M685 538H719V548H685z" fill="#f1ead8"/>
+  <text x="702" y="546.5" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" font-size="8" font-weight="700" text-anchor="middle" fill="#2b2118">夕暮湯</text>
+  <path d="M694 552H710V568H694z" fill="#23365e"/><path d="M702 552V568" stroke="#18264a"/>
+  <text x="702" y="564" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">ゆ</text>
+  <path d="M724 548H760V575H724zM650 540H680V572H650z" fill="#5d5045"/>
+  <path d="M720 550H764L752 540H732zM646 542H684L674 532H656z" fill="url(#kawara)"/>
+</g>
+<g fill="#f4efe6" fill-opacity=".22" filter="url(#b8)"><ellipse cx="752" cy="286" rx="14" ry="10"/><ellipse cx="770" cy="262" rx="22" ry="12"/><ellipse cx="800" cy="236" rx="30" ry="13"/></g>
+
+<!-- 右の並み（奥から手前へ。左を向いた面） -->
+<g opacity=".62">
+  <path d="M770 512L725 543V576L770 605z" fill="#5a4535"/>
+  <path d="M772 506L723 538V545L772 516z" fill="url(#kawara)"/>
+</g>
+<g opacity=".72">
+  <path d="M820 464L770 504V605L820 637z" fill="url(#gWoodR)"/>
+  <path d="M824 457L766 500V510L824 470z" fill="url(#kawara)"/>
+  <path d="M815 567L775 565V606L815 630z" fill="url(#gGlass)"/>
+  <path d="M818 556L773 556L770 566L820 568z" fill="url(#tentG)"/>
+</g>
+<g opacity=".8">
+  <path d="M880 430L820 474V637L880 675z" fill="url(#gPlasterR)"/>
+  <path d="M884 423L816 470V481L884 437z" fill="url(#kawara)"/>
+  <path d="M870 484L830 502V541L870 535z" fill="url(#koshi)"/>
+  <path d="M875 577L825 572V637L875 667z" fill="url(#gGlass)"/>
+  <path d="M878 562L823 560L818 573L882 578z" fill="url(#tent)"/>
+  <path d="M790 520H802V596H790z" fill="#2b2118"/><path d="M791.5 521.5H800.5V594.5H791.5z" fill="#b0301f"/>
+</g>
+<g opacity=".88">
+  <path d="M950 335L880 398V675L950 720z" fill="url(#gWoodR)"/>
+  <path d="M950 335L880 398V675L950 720z" fill="url(#shitami)"/>
+  <path d="M955 326L874 394V405L955 340z" fill="url(#kawara)"/>
+  <path d="M940 388L890 424V471L940 448zM940 470L890 489V535L940 529z" fill="url(#koshi)"/>
+  <path d="M945 566L885 564V673L945 709z" fill="url(#gGlass)"/>
+  <path d="M905 565V685M925 565V697" stroke="#5a3d26" stroke-width="2.5"/>
+  <path d="M950 548L880 552L874 566L956 568z" fill="url(#kawara)"/>
+</g>
+<path d="M1050 336L950 400V720L1050 784z" fill="url(#gPlasterR)"/>
+<path d="M1056 326L944 396V410L1056 342z" fill="url(#kawara)"/>
+<path d="M1035 423L965 452V526L1035 517z" fill="url(#koshi)"/>
+<path d="M1045 595L955 586V717L1045 772z" fill="url(#gGlass)"/>
+<path d="M985 589V735M1015 592V753" stroke="#5a3d26" stroke-width="3"/>
+<path d="M1050 568L950 572L942 592L1058 606z" fill="url(#tent)"/>
+<path d="M984 528H1026V578H984z" fill="#f1ead8"/><path d="M987 531H1023V575H987z" fill="#1f3a6b"/>
+<text font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-weight="700" text-anchor="middle" fill="#fff"><tspan x="1005" y="546" font-size="9">ユウグレ</tspan><tspan x="1005" y="567" font-size="15">牛乳</tspan></text>
+<path d="M1200 150L1050 273V784L1200 880z" fill="url(#gWoodR)"/>
+<path d="M1200 150L1050 273V784L1200 880z" fill="url(#shitami)"/>
+<path d="M1200 138L1044 266V280L1200 156z" fill="url(#kawara)"/>
+<path d="M1175 309L1075 362V483L1175 462z" fill="url(#koshi)"/>
+<path d="M1175 470L1075 488V500L1175 484z" fill="#3a2414"/>
+<path d="M1190 587L1060 580V780L1190 859z" fill="url(#gGlass)"/>
+<path d="M1100 582V805M1145 584V832" stroke="#5a3d26" stroke-width="4"/>
+<path d="M1200 512L1050 527L1036 572L1200 592z" fill="url(#tentG)"/>
+<!-- 軒と庇の下の影 -->
+<g fill="#120a05" fill-opacity=".4" filter="url(#b8)" clip-path="url(#cRight)">
+  <path d="M1200 150L1050 273V300L1200 190zM1056 336L950 400V422L1056 362zM955 340L880 404V424L955 362zM1200 592L1036 572V600L1200 625zM1050 606L942 592V610L1050 624z"/>
+</g>
+<rect x="760" y="140" width="440" height="760" filter="url(#dirt)" opacity=".14" clip-path="url(#cRight)"/>
+<!-- 縁台 -->
+<path d="M1000 742H1084V750H1000z" fill="#8a6a48"/><path d="M1006 750V770M1078 750V770" stroke="#4a3222" stroke-width="4"/>
+
+<!-- 左の並み（奥から手前へ。右を向いた面） -->
+<g opacity=".62">
+  <path d="M656 524L685 548V571L656 592z" fill="#5a4535"/>
+</g>
+<g opacity=".75">
+  <path d="M596 454L656 514V592L596 636z" fill="url(#gSide)"/>
+  <path d="M592 446L660 510V520L592 458z" fill="url(#kawara)"/>
+  <path d="M600 554L652 557V593L600 628z" fill="url(#gGlass)"/>
+  <path d="M598 545L654 550L658 560L594 558z" fill="url(#tent)"/>
+</g>
+<g opacity=".88">
+  <path d="M497 417L596 487V636L497 709z" fill="url(#gSide)"/>
+  <path d="M497 417L596 487V636L497 709z" fill="url(#shitami)"/>
+  <path d="M492 408L600 480V492L492 422z" fill="url(#kawara)"/>
+  <path d="M515 470L582 502V541L515 531z" fill="url(#koshi)"/>
+  <path d="M504 577L589 570V636L504 695z" fill="url(#gGlass)"/>
+  <path d="M532 575V676M560 572V656" stroke="#5a3d26" stroke-width="2.5"/>
+  <path d="M497 548L596 554L601 566L491 573z" fill="url(#kawara)"/>
+  <path d="M497 573L596 566V584L497 594z" fill="#120a05" fill-opacity=".35" filter="url(#b3)"/>
+</g>
+
+<!-- 左の角の店（手前。正面と右を向いた面） -->
+<path d="M0 236H330V830H0z" fill="url(#gFront)"/>
+<path d="M0 236H330V830H0z" fill="url(#shitami)"/>
+<path d="M330 230L485 369V717L330 830z" fill="url(#gSide)"/>
+<path d="M330 242L485 376M330 260L485 386M330 278L485 397M330 296L485 407M330 470L485 508M330 488L485 519M330 506L485 529" stroke="#1e120a" stroke-opacity=".45" stroke-width="2"/>
+<!-- 二階: 格子窓と手すり -->
+<path d="M36 286H152V462H36zM178 286H294V462H178z" fill="#2b1b10"/>
+<path d="M42 292H146V456H42zM184 292H288V456H184z" fill="url(#koshi)"/>
+<path d="M28 432H302V438H28z" fill="#3a2414"/><path d="M28 470H302V476H28z" fill="#3a2414"/>
+<path d="M40 438V470M60 438V470M80 438V470M100 438V470M120 438V470M140 438V470M160 438V470M180 438V470M200 438V470M220 438V470M240 438V470M260 438V470M280 438V470" stroke="#3a2414" stroke-width="3"/>
+<path d="M360 322L456 389V491L360 465z" fill="#2b1b10"/>
+<path d="M364 328L452 390V486L364 462z" fill="url(#koshi)"/>
+<path d="M386 341V474M411 358V480M434 374V487M360 394L456 440" stroke="#5a3d26" stroke-width="2.5"/>
+<!-- 瓦屋根と庇 -->
+<path d="M-10 236H345L320 186H0z" fill="url(#kawara)"/>
+<path d="M320 186L345 236L494 372L480 345z" fill="url(#kawara)"/>
+<path d="M-10 236H345V242H-10z" fill="#262b35"/>
+<path d="M-10 540H350L335 505H0z" fill="url(#kawara)"/>
+<path d="M335 505L350 540L497 548L488 528z" fill="url(#kawara)"/>
+<path d="M-10 540H350V545H-10zM350 540L497 548V552L350 545z" fill="#262b35"/>
+<!-- 一階: ガラス戸の店先 -->
+<path d="M12 572H318V830H12z" fill="#3a2414"/>
+<path d="M22 582H90V820H22zM98 582H166V820H98zM174 582H242V820H174zM250 582H310V820H250z" fill="url(#gGlass)"/>
+<path d="M22 700H310M22 712H310M56 582V780M132 582V780M208 582V780M280 582V780" stroke="#5a3d26" stroke-width="3"/>
+<path d="M22 780H310V820H22z" fill="#5a3d26"/><path d="M22 780H310" stroke="#2b1b10" stroke-width="2"/>
+<path d="M349 566L471 564V716L349 799z" fill="#3a2414"/>
+<path d="M353 570L467 568V712L353 793z" fill="url(#gGlass)"/>
+<path d="M374 571V791M404 565V762M434 564V741M353 680L467 650" stroke="#5a3d26" stroke-width="2.5"/>
+<!-- 軒と庇の下の影 -->
+<g fill="#120a05" filter="url(#b8)" clip-path="url(#cLeft)">
+  <path d="M0 236H330V272H0zM330 230L485 369V396L330 262z" fill-opacity=".45"/>
+  <path d="M0 545H330V585H0zM350 545L497 552V576L350 580z" fill-opacity=".42"/>
+</g>
+<rect x="0" y="230" width="490" height="600" filter="url(#dirt)" opacity=".15" clip-path="url(#cLeft)"/>
+
+<!-- 小物: 植木鉢・牛乳箱・自転車 -->
+<path d="M30 806H50V829H30z" fill="#8a4a2a"/><ellipse cx="40" cy="798" rx="15" ry="12" fill="#4f6b3a"/>
+<path d="M438 736H450V750H438z" fill="#8a4a2a"/><ellipse cx="444" cy="731" rx="10" ry="8" fill="#4f6b3a"/>
+<path d="M336 632H352V650H336z" fill="#e8e0cc"/><path d="M336 632H352V636H336z" fill="#1f3a6b"/>
+<g fill="none" stroke-linecap="round">
+  <circle cx="214" cy="808" r="20" stroke="#1d1a17" stroke-width="3"/><circle cx="284" cy="808" r="20" stroke="#1d1a17" stroke-width="3"/>
+  <path d="M214 808L244 780L284 808M244 780L256 808L214 808M256 808L274 776M238 774H254M268 776H288" stroke="#5b1c15" stroke-width="3.5"/>
+</g>
+
+<!-- 電柱（右の歩道。奥ほど細く）と電線（消失点へ集まる） -->
+<g fill="none" stroke="#221d19" stroke-width="1.6">
+  <path d="M1200 90Q1100 125 996 106Q930 210 880 285Q835 360 800 413Q760 480 700 548"/>
+  <path d="M1200 100Q1130 130 1088 106Q990 220 938 285Q865 365 828 413Q770 485 708 550"/>
+  <path d="M1200 190Q1110 230 1042 200Q970 290 909 330Q855 400 814 440Q770 500 712 552" stroke-width="2.2"/>
+  <path d="M1018 106Q700 220 345 240" stroke-width="1.3"/>
+</g>
+<path d="M810.5 404H817.5V662H810.5z" fill="url(#gPole)"/><path d="M798 414H830V417H798z" fill="#3a3029"/>
+<path d="M902.5 274H915.5V747H902.5z" fill="url(#gPole)"/><path d="M878 286H940V290H878z" fill="#3a3029"/>
+<path d="M903 560H915V604H903z" fill="#1f3a6b"/>
+<text font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#fff"><tspan x="909" y="573">三</tspan><tspan x="909" y="586">丁</tspan><tspan x="909" y="599">目</tspan></text>
+<path d="M1031 92H1053V866H1031z" fill="url(#gPole)"/>
+<path d="M990 110H1094V117H990z" fill="#3a3029"/>
+<g fill="#e4ddd0"><circle cx="996" cy="106" r="4"/><circle cx="1018" cy="106" r="4"/><circle cx="1066" cy="106" r="4"/><circle cx="1088" cy="106" r="4"/></g>
+<rect x="1056" y="150" width="28" height="46" rx="6" fill="#8b8f8c"/><path d="M1056 160H1084M1056 186H1084" stroke="#6b6f6c" stroke-width="2"/>
+<path d="M1035 300H1049M1035 330H1049M1035 360H1049" stroke="#2a241e" stroke-width="2.5"/>
+
+<!-- 街灯（左の歩道。裸電球と笠）と電柱の街灯 -->
+<path d="M489 293H495V781H489z" fill="url(#gPole)"/>
+<path d="M492 300Q508 294 522 304" fill="none" stroke="#2a241e" stroke-width="2.5"/>
+<path d="M512 304H534L529 312H517z" fill="#2f5a4a"/><circle cx="523" cy="315" r="4" fill="#e8e0c8"/>
+<path d="M814 424Q806 420 798 428" fill="none" stroke="#2a241e" stroke-width="1.5"/>
+<path d="M792 428H804L801 433H795z" fill="#2f5a4a"/><circle cx="798" cy="435" r="2.4" fill="#e8e0c8"/>
+
+<!-- 電球の飾りの線（2 本） -->
+<path d="M330 250Q686 330 1042 130" fill="none" stroke="#221d19" stroke-width="1.2"/>
+<g fill="#f3e4b4"><circle cx="401" cy="263" r="3.4"/><circle cx="472" cy="271" r="3.4"/><circle cx="544" cy="273" r="3.4"/><circle cx="615" cy="269" r="3.4"/><circle cx="686" cy="260" r="3.4"/><circle cx="757" cy="245" r="3.4"/><circle cx="828" cy="225" r="3.4"/><circle cx="900" cy="199" r="3.4"/><circle cx="971" cy="167" r="3.4"/></g>
+<path d="M485 372Q700 430 909 290" fill="none" stroke="#221d19" stroke-width="1"/>
+<g fill="#f3e4b4"><circle cx="539" cy="383" r="2.6"/><circle cx="592" cy="389" r="2.6"/><circle cx="645" cy="388" r="2.6"/><circle cx="699" cy="381" r="2.6"/><circle cx="751" cy="367" r="2.6"/><circle cx="804" cy="348" r="2.6"/><circle cx="857" cy="322" r="2.6"/></g>
+
+<!-- 看板（字はすべて架空） -->
+<path d="M296 248H336V448H296z" fill="#e9e2cf"/><path d="M299 251H333V445H299z" fill="#1f3a6b"/>
+<text font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#fff"><tspan x="316" y="280">三</tspan><tspan x="316" y="316">丁</tspan><tspan x="316" y="352">目</tspan><tspan x="316" y="388">商</tspan><tspan x="316" y="424">店</tspan></text>
+<path d="M453 584H479V660H453z" fill="#2b2118"/><path d="M455 586H477V658H455z" fill="#e2bd3e"/>
+<text font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#2b2118"><tspan x="466" y="605">た</tspan><tspan x="466" y="626">ば</tspan><tspan x="466" y="647">こ</tspan></text>
+<path d="M546 446H574V578H546z" fill="#2b2118"/><path d="M549 449H571V575H549z" fill="#1c1d2a"/>
+<path d="M550.5 450.5H569.5V573.5H550.5z" fill="none" stroke="#e7889c" stroke-width="1.2"/>
+<text font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4b4c2"><tspan x="560" y="467">喫</tspan><tspan x="560" y="485">茶</tspan><tspan x="560" y="510">ゆ</tspan><tspan x="560" y="529">ふ</tspan><tspan x="560" y="548">ぐ</tspan><tspan x="560" y="567">れ</tspan></text>
+<path d="M546 452H538M546 570H538" stroke="#2b2118" stroke-width="2.5"/>
+
+<!-- 提灯（店先に 6 つ） -->
+<g stroke="#2b2118" stroke-width="1.2">
+  <path d="M70 545V552M165 545V552M260 545V552M375 542V556M420 545V558M460 547V560"/>
+</g>
+<g fill="#c43a24">
+  <ellipse cx="70" cy="570" rx="13" ry="18"/><ellipse cx="165" cy="570" rx="13" ry="18"/><ellipse cx="260" cy="570" rx="13" ry="18"/>
+  <ellipse cx="375" cy="569" rx="9" ry="13"/><ellipse cx="420" cy="570" rx="8" ry="12"/><ellipse cx="460" cy="571" rx="7" ry="11"/>
+</g>
+<g fill="none" stroke="#7e1e12" stroke-width="1">
+  <path d="M58 563H82M57 570H83M58 577H82M153 563H177M152 570H178M153 577H177M248 563H272M247 570H273M248 577H272M367 565H383M367 573H383M413 566H427M413 574H427M454 567H466M454 575H466"/>
+</g>
+<g fill="#1e1712">
+  <path d="M62 550H78V554H62zM62 586H78V590H62zM157 550H173V554H157zM157 586H173V590H157zM252 550H268V554H252zM252 586H268V590H252zM369 554H381V557H369zM369 581H381V584H369zM415 556H425V559H415zM415 581H425V584H415zM456 558H464V561H456zM456 581H464V584H456z"/>
+</g>
+
+<!-- 赤い丸ポスト（手前） -->
+<path d="M574 850H626V862H574z" fill="#3a2a24"/>
+<path d="M578 770H622V852H578z" fill="url(#gPost)"/>
+<ellipse cx="600" cy="770" rx="22" ry="12" fill="url(#gPost)"/>
+<ellipse cx="600" cy="763" rx="16" ry="6" fill="#8e2416"/>
+<path d="M587 790H613V795H587z" fill="#3a1410"/>
+<path d="M590 806H610V820H590z" fill="#f1ead8"/>
+<path d="M578 770Q600 778 622 770" fill="none" stroke="#5e140c" stroke-width="1.5"/>
+</svg>

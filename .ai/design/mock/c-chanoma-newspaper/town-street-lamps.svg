@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<!-- 夜: 街灯の裸電球・提灯・電球の飾り・ネオン風の看板の光の輪とにじみ（town-street.svg と同じ位置。字は架空） -->
+<defs>
+  <radialGradient id="g"><stop offset="0" stop-color="#ffc46e" stop-opacity=".85"/><stop offset=".35" stop-color="#ffc46e" stop-opacity=".35"/><stop offset="1" stop-color="#ffc46e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="p"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".6" stop-color="#ff9a52"/><stop offset="1" stop-color="#d0452a"/></radialGradient>
+  <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="n" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<!-- 光の輪（街灯・電柱の灯・提灯）と路面の光だまり -->
+<g fill="url(#g)">
+  <circle cx="523" cy="315" r="150"/><ellipse cx="523" cy="792" rx="150" ry="34"/>
+  <circle cx="798" cy="435" r="70"/><ellipse cx="800" cy="668" rx="70" ry="14"/>
+  <circle cx="70" cy="570" r="60"/><circle cx="165" cy="570" r="60"/><circle cx="260" cy="570" r="60"/>
+  <circle cx="375" cy="569" r="44"/><circle cx="420" cy="570" r="38"/><circle cx="460" cy="571" r="34"/>
+</g>
+<!-- 灯った提灯 -->
+<g fill="url(#p)">
+  <ellipse cx="70" cy="570" rx="13" ry="18"/><ellipse cx="165" cy="570" rx="13" ry="18"/><ellipse cx="260" cy="570" rx="13" ry="18"/>
+  <ellipse cx="375" cy="569" rx="9" ry="13"/><ellipse cx="420" cy="570" rx="8" ry="12"/><ellipse cx="460" cy="571" rx="7" ry="11"/>
+</g>
+<g fill="none" stroke="#b5452a" stroke-width="1" stroke-opacity=".7">
+  <path d="M58 563H82M57 570H83M58 577H82M153 563H177M152 570H178M153 577H177M248 563H272M247 570H273M248 577H272M367 565H383M367 573H383M413 566H427M413 574H427M454 567H466M454 575H466"/>
+</g>
+<g fill="#1e1712">
+  <path d="M62 550H78V554H62zM62 586H78V590H62zM157 550H173V554H157zM157 586H173V590H157zM252 550H268V554H252zM252 586H268V590H252zM369 554H381V557H369zM369 581H381V584H369zM415 556H425V559H415zM415 581H425V584H415zM456 558H464V561H456zM456 581H464V584H456z"/>
+</g>
+<!-- 電球の飾り（にじみと芯） -->
+<g fill="#ffc46e" fill-opacity=".7" filter="url(#b)">
+  <circle cx="401" cy="263" r="7"/><circle cx="472" cy="271" r="7"/><circle cx="544" cy="273" r="7"/><circle cx="615" cy="269" r="7"/><circle cx="686" cy="260" r="7"/><circle cx="757" cy="245" r="7"/><circle cx="828" cy="225" r="7"/><circle cx="900" cy="199" r="7"/><circle cx="971" cy="167" r="7"/>
+  <circle cx="539" cy="383" r="5.5"/><circle cx="592" cy="389" r="5.5"/><circle cx="645" cy="388" r="5.5"/><circle cx="699" cy="381" r="5.5"/><circle cx="751" cy="367" r="5.5"/><circle cx="804" cy="348" r="5.5"/><circle cx="857" cy="322" r="5.5"/>
+</g>
+<g fill="#fff4d6">
+  <circle cx="401" cy="263" r="3"/><circle cx="472" cy="271" r="3"/><circle cx="544" cy="273" r="3"/><circle cx="615" cy="269" r="3"/><circle cx="686" cy="260" r="3"/><circle cx="757" cy="245" r="3"/><circle cx="828" cy="225" r="3"/><circle cx="900" cy="199" r="3"/><circle cx="971" cy="167" r="3"/>
+  <circle cx="539" cy="383" r="2.3"/><circle cx="592" cy="389" r="2.3"/><circle cx="645" cy="388" r="2.3"/><circle cx="699" cy="381" r="2.3"/><circle cx="751" cy="367" r="2.3"/><circle cx="804" cy="348" r="2.3"/><circle cx="857" cy="322" r="2.3"/>
+  <circle cx="523" cy="315" r="6"/><circle cx="798" cy="435" r="3.5"/>
+</g>
+<!-- ネオン風の看板（淡い光） -->
+<path d="M546 446H574V578H546z" fill="#e7889c" fill-opacity=".45" filter="url(#n)"/>
+<path d="M549 449H571V575H549z" fill="#1c1d2a"/>
+<path d="M550.5 450.5H569.5V573.5H550.5z" fill="none" stroke="#ffc6d2" stroke-width="1.4"/>
+<text font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd9e1"><tspan x="560" y="467">喫</tspan><tspan x="560" y="485">茶</tspan><tspan x="560" y="510">ゆ</tspan><tspan x="560" y="529">ふ</tspan><tspan x="560" y="548">ぐ</tspan><tspan x="560" y="567">れ</tspan></text>
+</svg>

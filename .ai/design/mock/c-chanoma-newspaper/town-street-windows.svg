@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<!-- 夜: 窓と店先のガラス戸の暖かい灯り、店から路面へこぼれる光（town-street.svg と同じ形） -->
+<defs>
+  <filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  <pattern id="bar" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="2.6" height="10" fill="#5a3d26"/></pattern>
+  <linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc46e" stop-opacity=".55"/><stop offset="1" stop-color="#ffc46e" stop-opacity="0"/></linearGradient>
+</defs>
+<!-- 路面にこぼれる光 -->
+<g fill="url(#spill)" filter="url(#s)">
+  <path d="M22 826H310L370 900H-30z"/>
+  <path d="M353 800L467 716L566 744L470 880z"/>
+  <path d="M504 698L589 640L646 662L566 734z"/>
+  <path d="M1060 782L1190 861L1110 900L960 836z"/>
+  <path d="M955 719L1045 774L966 822L884 752z"/>
+  <path d="M885 675L945 711L890 742L840 700z"/>
+</g>
+<!-- にじみ -->
+<g fill="#ffc463" fill-opacity=".6" filter="url(#b)">
+  <path d="M16 576H316V826H16zM353 570L467 568V712L353 793zM1190 587L1060 580V780L1190 859zM1045 595L955 586V717L1045 772z"/>
+</g>
+<!-- 店先のガラス戸 -->
+<g fill="#ffd78a">
+  <path d="M22 582H90V820H22zM98 582H166V820H98zM174 582H242V820H174zM250 582H310V820H250z"/>
+  <path d="M353 570L467 568V712L353 793z"/>
+  <path d="M504 577L589 570V636L504 695z" fill-opacity=".9"/>
+  <path d="M600 554L652 557V593L600 628z" fill-opacity=".75"/>
+  <path d="M1190 587L1060 580V780L1190 859z"/>
+  <path d="M1045 595L955 586V717L1045 772z"/>
+  <path d="M945 566L885 564V673L945 709z" fill-opacity=".88"/>
+  <path d="M875 577L825 572V637L875 667z" fill-opacity=".8"/>
+  <path d="M815 567L775 565V606L815 630z" fill-opacity=".72"/>
+  <path d="M694 552H710V568H694z" fill-opacity=".5"/>
+</g>
+<path d="M22 700H310M22 712H310M56 582V780M132 582V780M208 582V780M280 582V780M374 571V791M404 565V762M434 564V741M353 680L467 650M532 575V676M560 572V656M1100 582V805M1145 584V832M985 589V735M1015 592V753M905 565V685M925 565V697" stroke="#5a3d26" stroke-width="3"/>
+<path d="M22 780H310V820H22z" fill="#5a3d26"/>
+<!-- 二階の格子窓（格子の桟は残す） -->
+<g fill="#ffd78a" fill-opacity=".85">
+  <path d="M42 292H146V456H42zM184 292H288V456H184z"/>
+  <path d="M364 328L452 390V486L364 462z"/>
+  <path d="M515 470L582 502V541L515 531z" fill-opacity=".75"/>
+  <path d="M1175 309L1075 362V483L1175 462z"/>
+  <path d="M940 470L890 489V535L940 529z" fill-opacity=".7"/>
+  <path d="M870 484L830 502V541L870 535z" fill-opacity=".65"/>
+</g>
+<g fill="url(#bar)">
+  <path d="M42 292H146V456H42zM184 292H288V456H184zM364 328L452 390V486L364 462zM515 470L582 502V541L515 531zM1175 309L1075 362V483L1175 462zM940 470L890 489V535L940 529zM870 484L830 502V541L870 535z"/>
+</g>
+<path d="M386 341V474M411 358V480M434 374V487M360 394L456 440" stroke="#5a3d26" stroke-width="2.5"/>
+<path d="M28 432H302V438H28zM28 470H302V476H28z" fill="#3a2414"/>
+<path d="M40 438V470M60 438V470M80 438V470M100 438V470M120 438V470M140 438V470M160 438V470M180 438V470M200 438V470M220 438V470M240 438V470M260 438V470M280 438V470" stroke="#3a2414" stroke-width="3"/>
+<!-- 灯りの前にある小物（自転車・たばこの看板）は影絵で残す -->
+<g fill="none" stroke-linecap="round">
+  <circle cx="214" cy="808" r="20" stroke="#1d1a17" stroke-width="3"/><circle cx="284" cy="808" r="20" stroke="#1d1a17" stroke-width="3"/>
+  <path d="M214 808L244 780L284 808M244 780L256 808L214 808M256 808L274 776M238 774H254M268 776H288" stroke="#2b120d" stroke-width="3.5"/>
+</g>
+<path d="M453 584H479V660H453z" fill="#2b2118"/>
+</svg>

@@ -4,9 +4,10 @@
    枠（紙面・地図・拡大と紙の色と時間帯の切り替え・日めくりの台）は木で、中と字は紙。柱時計は板の右。
    トップは茶の間の木枠の窓越しの街並みと、ちゃぶ台の上の折った朝刊（紙面の画像の上半分）と手紙。
    新聞は縦書きの紙面の画像（newspaper-sheet.svg）を拡大して読む。文字の版は「紙面の文字を読む」の中に横書きで置く。
-   背景は昭和の路地（data: の SVG の層）に退色・粒・周辺減光を重ねる。時間帯（朝・昼・夕・夜）はラジオの兄弟セレクタで
-   層の opacity を切り替え、2.4 秒で溶け合わせる。街灯は裸電球（暖色）。質感の層はどれも文字の下に置く。
-   スクリプト・外のフォント・外の画像は使わない（画像は同じディレクトリの紙面の SVG だけ）。
+   背景は一点透視の昭和の商店街（同じディレクトリの town-street*.svg の 7 層）に退色・粒・周辺減光を重ねる。時間帯（朝・昼・夕・夜）は
+   ラジオの兄弟セレクタで層の opacity を切り替え、2.4 秒で溶け合わせる。街灯は裸電球（暖色）。質感の層はどれも文字の下に置く。
+   字が載るところ（入力欄と項目名の札を含む）は和紙か便箋・付箋の紙。
+   スクリプト・外のフォント・外の画像は使わない（画像は同じディレクトリの SVG だけ）。
    幅 360px から崩れない（ADR-0114）。押せるところは 44px 以上。 */
 @property --tint { syntax: "<color>"; inherits: true; initial-value: rgba(255, 206, 140, 0.12); }
 :root {
@@ -58,6 +59,8 @@
   --toji: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 28 48'%3E%3Cpath d='M16 0v48M0 12h16M0 36h16' stroke='%233a2414' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='16' cy='12' r='2.2' fill='%233a2414'/%3E%3Ccircle cx='16' cy='36' r='2.2' fill='%233a2414'/%3E%3C/svg%3E");
   /* 住所録の探す欄の見本 C の虫眼鏡（墨の輪と木の柄） */
   --loupe: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M13 13l6.5 6.5' stroke='%233a2414' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M13.5 13.5l5.5 5.5' stroke='%236b4528' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='8.5' cy='8.5' r='6.5' fill='%23faf6ea' fill-opacity='.7' stroke='%231b1a17' stroke-width='2'/%3E%3C/svg%3E");
+  /* ラジオとチェックボックスの朱のレ点 */
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.8 4L13.5 3' fill='none' stroke='%23a8321e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b23a2c' stroke-width='2'/%3E%3C/svg%3E");
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -94,21 +97,22 @@ svg { max-width: 100%; }
 .sky-m { background-image: radial-gradient(circle at 14% 60%, rgba(255, 244, 214, 0.95) 0, rgba(255, 226, 170, 0.7) 3%, rgba(255, 214, 150, 0) 24%), linear-gradient(to top, #f7cf98 0%, #f4e0bd 28%, #c3d6e6 62%, #93b5d6 100%); }
 .sky-e { background-image: radial-gradient(circle at 86% 62%, rgba(255, 226, 170, 0.95) 0, rgba(255, 170, 100, 0.7) 3%, rgba(255, 140, 80, 0) 26%), linear-gradient(to top, #f29a55 0%, #e06a4a 26%, #9a4a6b 58%, #3a3462 100%); }
 .sky-n { background-image: radial-gradient(circle at 18% 12%, #fff 0 1px, transparent 2px), radial-gradient(circle at 42% 22%, #fff 0 1px, transparent 2px), radial-gradient(circle at 67% 9%, #fff 0 1px, transparent 2px), radial-gradient(circle at 84% 26%, #fff 0 1px, transparent 2px), radial-gradient(circle at 8% 30%, #fff 0 1px, transparent 2px), linear-gradient(to top, #2a2e4a 0%, #161b36 45%, #070a1a 100%); }
-/* 家並み（木造二階建て・瓦屋根・電柱と電線・赤い丸ポスト・銭湯の煙突・琺瑯の看板。看板の文字は架空） */
-.houses { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3Cpattern id='sd' width='12' height='12' patternUnits='userSpaceOnUse'%3E%3Crect width='12' height='1.6' fill='%23000' fill-opacity='.2'/%3E%3C/pattern%3E%3Cpattern id='kw' width='10' height='8' patternUnits='userSpaceOnUse'%3E%3Crect width='10' height='8' fill='%233b4150'/%3E%3Crect width='2' height='8' fill='%232b303b'/%3E%3Crect y='6' width='10' height='2' fill='%2330353f'/%3E%3C/pattern%3E%3C/defs%3E%3Crect y='780' width='1200' height='120' fill='%237a7368'/%3E%3Crect y='780' width='1200' height='6' fill='%235e584e'/%3E%3Cellipse cx='700' cy='842' rx='22' ry='8' fill='%23625c52'/%3E%3Crect x='770' y='220' width='22' height='350' fill='%238d7461'/%3E%3Cpath d='M770 236h22v8h-22zM770 300h22v8h-22zM770 364h22v8h-22z' fill='%235a4a40'/%3E%3Crect x='10' y='540' width='180' height='240' fill='%236e4b31'/%3E%3Crect x='215' y='500' width='170' height='280' fill='%23b5a585'/%3E%3Crect x='400' y='530' width='170' height='250' fill='%237a5538'/%3E%3Crect x='630' y='560' width='170' height='220' fill='%23c4ad86'/%3E%3Crect x='820' y='530' width='166' height='250' fill='%236a4630'/%3E%3Crect x='1012' y='560' width='178' height='220' fill='%23a9997c'/%3E%3Cpath d='M10 540h180v240h-180zM400 530h170v250h-170zM820 530h166v250h-166z' fill='url(%23sd)'/%3E%3Cpath d='M0 540L200 540L178 492L22 492zM205 500L395 500L375 462L225 462zM390 530L580 530L558 484L412 484zM618 560L812 560L715 468zM810 530L996 530L974 488L832 488zM1004 560L1198 560L1180 520L1020 520z' fill='url(%23kw)'/%3E%3Cpath d='M4 650L196 650L188 632L12 632zM394 648L576 648L568 630L402 630zM814 648L992 648L984 630L822 630z' fill='%233b4150'/%3E%3Cpath d='M27 557h54v52h-54zM119 557h54v52h-54zM117 673h56v50h-56zM237 517h50v46h-50zM313 517h50v46h-50zM417 547h52v50h-52zM501 547h52v50h-52zM497 669h56v50h-56zM837 547h52v50h-52zM917 547h52v50h-52z' fill='%23d8cdb4'/%3E%3Cpath d='M30 560h48v46h-48zM122 560h48v46h-48zM120 676h50v44h-50zM240 520h44v40h-44zM316 520h44v40h-44zM420 550h46v44h-46zM504 550h46v44h-46zM500 672h50v44h-50zM840 550h46v44h-46zM920 550h46v44h-46z' fill='%233a424b'/%3E%3Cpath d='M54 560v46M30 583h48M146 560v46M122 583h48M145 676v44M120 698h50M262 520v40M240 540h44M338 520v40M316 540h44M443 550v44M420 572h46M527 550v44M504 572h46M525 672v44M500 694h50M863 550v44M840 572h46M943 550v44M920 572h46' stroke='%23d8cdb4' stroke-width='3'/%3E%3Cpath d='M25 665h66v115h-66zM417 661h64v119h-64zM837 661h62v119h-62z' fill='%234a3020'/%3E%3Cpath d='M28 668h60v112h-60zM420 664h58v116h-58zM840 664h56v116h-56z' fill='%233a424b'/%3E%3Cpath d='M38 668v112M48 668v112M58 668v112M68 668v112M78 668v112M28 730h60M430 664v116M439 664v116M449 664v116M459 664v116M468 664v116M420 728h58M849 664v116M859 664v116M868 664v116M877 664v116M887 664v116M840 728h56' stroke='%23c9b48e' stroke-width='2'/%3E%3Crect x='226' y='582' width='148' height='34' fill='%23f1ead8'/%3E%3Crect x='228' y='584' width='144' height='30' fill='%231f3a6b'/%3E%3Ctext x='300' y='606' font-size='20' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E三丁目商店%3C/text%3E%3Crect x='228' y='630' width='144' height='150' fill='%234f5c63'/%3E%3Cpath d='M264 630v150M300 630v150M336 630v150' stroke='%23c9b48e' stroke-width='3'/%3E%3Crect x='510' y='722' width='40' height='16' fill='%23efe3c8'/%3E%3Crect x='666' y='572' width='98' height='32' fill='%233b2414'/%3E%3Crect x='668' y='574' width='94' height='28' fill='%23f1ead8'/%3E%3Ctext x='715' y='596' font-size='20' font-family='serif' font-weight='700' text-anchor='middle' fill='%232b2118'%3E夕暮湯%3C/text%3E%3Crect x='680' y='690' width='70' height='90' fill='%2323365e'/%3E%3Cpath d='M715 690v90' stroke='%2318264a' stroke-width='2'/%3E%3Ctext x='715' y='744' font-size='30' font-family='serif' font-weight='700' text-anchor='middle' fill='%23fff'%3Eゆ%3C/text%3E%3Crect x='918' y='692' width='60' height='64' fill='%23f1ead8'/%3E%3Crect x='920' y='694' width='56' height='60' fill='%231f3a6b'/%3E%3Ctext x='948' y='717' font-size='11' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3Eユウグレ%3C/text%3E%3Ctext x='948' y='743' font-size='17' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E牛乳%3C/text%3E%3Crect x='1030' y='640' width='100' height='70' fill='%234f5c63'/%3E%3Crect x='1030' y='708' width='100' height='10' fill='%23b0301f'/%3E%3Crect x='1030' y='722' width='110' height='58' fill='%238c8a80'/%3E%3Cpath d='M1030 730h110M1030 738h110M1030 746h110M1030 754h110M1030 762h110M1030 770h110' stroke='%236e6c63' stroke-width='1.5'/%3E%3Crect x='1148' y='594' width='32' height='104' fill='%232b2118'/%3E%3Crect x='1150' y='596' width='28' height='100' fill='%23e2bd3e'/%3E%3Ctext font-size='19' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%232b2118'%3E%3Ctspan x='1164' y='622'%3Eた%3C/tspan%3E%3Ctspan x='1164' y='652'%3Eば%3C/tspan%3E%3Ctspan x='1164' y='682'%3Eこ%3C/tspan%3E%3C/text%3E%3Cpath d='M197 330h7v452h-7zM179 352h43v5h-43zM609 330h7v452h-7zM591 352h43v5h-43zM997 330h7v452h-7zM979 352h43v5h-43z' fill='%235b4a3b'/%3E%3Crect x='186' y='600' width='18' height='72' fill='%231f3a6b'/%3E%3Ctext font-size='13' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E%3Ctspan x='195' y='618'%3E三%3C/tspan%3E%3Ctspan x='195' y='638'%3E丁%3C/tspan%3E%3Ctspan x='195' y='658'%3E目%3C/tspan%3E%3C/text%3E%3Cpath d='M0 352Q100 364 200 348Q404 370 612 348Q804 370 1000 348Q1100 364 1200 352M0 366Q100 378 200 362Q404 384 612 362Q804 384 1000 362Q1100 378 1200 366' stroke='%232a2622' stroke-width='2' fill='none'/%3E%3Cpath d='M204 424h26v3h-26zM584 424h26v3h-26zM1004 424h26v3h-26z' fill='%233a3029'/%3E%3Cpath d='M215 434h26l-7-8h-12zM573 434h26l-7-8h-12zM1015 434h26l-7-8h-12z' fill='%232f5a4a'/%3E%3Cpath d='M224 438a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM582 438a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM1024 438a4 4 0 1 0 8 0a4 4 0 1 0-8 0z' fill='%23d9d2c0'/%3E%3Crect x='580' y='774' width='30' height='6' fill='%234a3a34'/%3E%3Crect x='582' y='716' width='26' height='58' fill='%23b8321f'/%3E%3Cellipse cx='595' cy='716' rx='13' ry='9' fill='%23b8321f'/%3E%3Cellipse cx='595' cy='709' rx='9' ry='4' fill='%238e2416'/%3E%3Crect x='587' y='728' width='16' height='3' fill='%233a1410'/%3E%3C/svg%3E"); }
-/* 朝日が東（左）の面に当たる */
-.light-east { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffc878' stop-opacity='.6'/%3E%3Cstop offset='.6' stop-color='%23ffc878' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M10 780V540H0L22 492H178L200 540H190V780z'/%3E%3Cpath d='M215 780V500H205L225 462H375L395 500H385V780z'/%3E%3Cpath d='M400 780V530H390L412 484H558L580 530H570V780z'/%3E%3Cpath d='M630 780V560H618L715 468L812 560H800V780z'/%3E%3Cpath d='M820 780V530H810L832 488H974L996 530H986V780z'/%3E%3Cpath d='M1012 780V560H1004L1020 520H1180L1198 560H1190V780z'/%3E%3Cpath d='M770 570V220h22v350z'/%3E%3Cpath d='M582 774V707h26v67z'/%3E%3C/g%3E%3C/svg%3E"); }
-/* 夕陽が西（右）の面に当たる */
-.light-west { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23ff7a3c' stop-opacity='.6'/%3E%3Cstop offset='.6' stop-color='%23ff7a3c' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M10 780V540H0L22 492H178L200 540H190V780z'/%3E%3Cpath d='M215 780V500H205L225 462H375L395 500H385V780z'/%3E%3Cpath d='M400 780V530H390L412 484H558L580 530H570V780z'/%3E%3Cpath d='M630 780V560H618L715 468L812 560H800V780z'/%3E%3Cpath d='M820 780V530H810L832 488H974L996 530H986V780z'/%3E%3Cpath d='M1012 780V560H1004L1020 520H1180L1198 560H1190V780z'/%3E%3Cpath d='M770 570V220h22v350z'/%3E%3Cpath d='M582 774V707h26v67z'/%3E%3C/g%3E%3C/svg%3E"); }
+/* 街並み（目の高さから見た一点透視の昭和の商店街。木造の店・瓦・格子・電柱と電線・電球の飾り・提灯・赤い丸ポスト・銭湯の煙突・
+   琺瑯とネオン風の看板。看板の字は架空。人・動物・車は描かない）。同じディレクトリの SVG を層ごとに重ねる */
+.houses { background-image: url("town-street.svg"); }
+/* 朝日が左から、右の並みの左を向いた面と、電柱・丸ポストの左の側に当たる */
+.light-east { background-image: url("town-street-east.svg"); }
+/* 夕陽が右から、左の並みの右を向いた面と、奥の家並みの右の縁に当たる */
+.light-west { background-image: url("town-street-west.svg"); }
 /* 影: 朝は右へ、夕は左へ長く伸びる */
-.shadow-m { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cpath d='M10 782H190L340 852H160zM215 782H385L535 852H365zM400 782H570L720 852H550zM630 782H800L950 852H780zM820 782H986L1136 852H970zM1012 782H1190L1340 852H1162zM10 650h180v16h-180zM400 648h170v16h-170zM820 648h166v16h-166zM197 780H204L504 872H497zM609 780H616L916 872H909zM997 780H1004L1304 872H1297zM582 780H608L688 810H662z' fill='%23191428' fill-opacity='.32'/%3E%3C/svg%3E"); }
-.shadow-e { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cpath d='M10 782H190L40 852H-140zM215 782H385L235 852H65zM400 782H570L420 852H250zM630 782H800L650 852H480zM820 782H986L836 852H670zM1012 782H1190L1040 852H862zM10 650h180v16h-180zM400 648h170v16h-170zM820 648h166v16h-166zM197 780H204L-96 872H-103zM609 780H616L316 872H309zM997 780H1004L704 872H697zM582 780H608L528 810H502z' fill='%23191428' fill-opacity='.32'/%3E%3C/svg%3E"); }
+.shadow-m { background-image: url("town-street-shadow-m.svg"); }
+.shadow-e { background-image: url("town-street-shadow-e.svg"); }
 /* 夜の暗がり（影の層の一つ） */
 .dark { background-color: rgba(10, 14, 34, 0.6); }
-/* 夜の窓の灯り */
-.windows { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M24 554h60v58h-60zM116 554h60v58h-60zM114 670h62v56h-62zM414 544h58v56h-58zM498 544h58v56h-58zM494 666h62v56h-62zM914 544h58v56h-58z' fill='%23ffc463' fill-opacity='.7' filter='url(%23b)'/%3E%3Cpath d='M30 560h48v46h-48zM122 560h48v46h-48zM120 676h50v44h-50zM420 550h46v44h-46zM504 550h46v44h-46zM500 672h50v44h-50zM920 550h46v44h-46z' fill='%23ffd78a'/%3E%3Cpath d='M54 560v46M30 583h48M146 560v46M122 583h48M145 676v44M120 698h50M443 550v44M420 572h46M527 550v44M504 572h46M525 672v44M500 694h50M943 550v44M920 572h46' stroke='%236b4a2a' stroke-width='3'/%3E%3Crect x='228' y='630' width='144' height='150' fill='%23ffd78a' fill-opacity='.75'/%3E%3Cpath d='M264 630v150M300 630v150M336 630v150' stroke='%236b4a2a' stroke-width='3'/%3E%3Crect x='1030' y='640' width='100' height='70' fill='%23ffd78a' fill-opacity='.8'/%3E%3C/svg%3E"); }
-/* 街灯の光の輪（裸電球の暖色） */
-.lamps { background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffc46e' stop-opacity='.85'/%3E%3Cstop offset='.35' stop-color='%23ffc46e' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23ffc46e' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='228' cy='436' r='150'/%3E%3Ccircle cx='586' cy='436' r='150'/%3E%3Ccircle cx='1028' cy='436' r='150'/%3E%3Cellipse cx='228' cy='810' rx='140' ry='30'/%3E%3Cellipse cx='586' cy='810' rx='140' ry='30'/%3E%3Cellipse cx='1028' cy='810' rx='140' ry='30'/%3E%3C/g%3E%3Cg fill='%23fff4d6'%3E%3Ccircle cx='228' cy='438' r='6'/%3E%3Ccircle cx='586' cy='438' r='6'/%3E%3Ccircle cx='1028' cy='438' r='6'/%3E%3C/g%3E%3C/svg%3E"); }
+/* 夜の窓と店先の灯り、路面にこぼれる光 */
+.windows { background-image: url("town-street-windows.svg"); }
+/* 街灯・提灯・電球の飾り・ネオン風の看板の光の輪（裸電球の暖色） */
+.lamps { background-image: url("town-street-lamps.svg"); }
 
 /* ---- 2. 時間帯の光（スクリプトなし。朝が最初） ---- */
 #t-day:checked ~ .town .l-m, #t-evening:checked ~ .town .l-m, #t-night:checked ~ .town .l-m { opacity: 0; }
@@ -200,22 +204,26 @@ h2 { font-size: 1.1875rem; margin: 1.5rem 0 0.75rem; }
 .field > span {
   display: block; width: fit-content; min-width: 7em; padding: 0.125rem 0.625rem;
   border: 1.5px solid var(--shu-rule); border-bottom: 0;
-  background-color: var(--form-head); background-image: linear-gradient(var(--tint), var(--tint));
+  background-color: var(--form-head); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  box-shadow: var(--burn);
   font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; color: var(--ink);
 }
 .field.inline { display: inline-block; margin-right: 1rem; }
 input[type="email"], input[type="password"], input[type="text"], input[type="number"], input[type="search"], select {
   font: inherit; width: 100%; min-height: 48px; padding: 0.5rem 0.75rem;
   border: 1.5px solid var(--shu-rule); border-radius: 0;
-  background-color: var(--form); background-image: linear-gradient(var(--tint), var(--tint));
-  box-shadow: inset 0 0 0 3px var(--form), inset 0 0 0 4px rgba(178, 58, 44, 0.45);
+  background-color: var(--form); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  box-shadow: inset 0 0 0 3px var(--form), inset 0 0 0 4px rgba(178, 58, 44, 0.45), inset 0 1px 3px rgba(120, 78, 30, 0.22);
   color: var(--ink);
 }
 select {
   -webkit-appearance: none; appearance: none; padding-right: 2.25rem;
-  background-image: var(--select-arrow), linear-gradient(var(--tint), var(--tint));
-  background-repeat: no-repeat; background-position: right 0.75rem center, 0 0; background-size: 12px 8px, auto;
+  background-image: var(--select-arrow), linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  background-repeat: no-repeat, repeat, repeat, repeat; background-position: right 0.75rem center, 0 0, 0 0, 0 0; background-size: 12px 8px, auto, auto, auto;
 }
+/* 数の入力: ブラウザのスピンボタンを消して紙の升だけにする（矢印のキーでの増減は残る） */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .field.inline select { width: auto; min-width: 5.5rem; }
 textarea {
   --lh: 2rem;
@@ -226,7 +234,21 @@ textarea {
 fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; }
-.choice input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--shu); }
+.choice input { width: 22px; height: 22px; margin: 0; flex: none; }
+/* ラジオとチェックボックス: 和紙の升に墨の境界、選ぶと朱の印（ラジオは丸、チェックボックスはレ点） */
+.choice input[type="radio"], .choice input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; border: 1.5px solid var(--ink); border-radius: 2px;
+  background-color: var(--form); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  box-shadow: inset 0 1px 2px rgba(120, 78, 30, 0.22); cursor: pointer;
+}
+.choice input[type="radio"] { border-radius: 50%; }
+.choice input[type="radio"]:checked {
+  background-image: radial-gradient(circle, var(--shu) 0 5px, transparent 5.5px), linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+}
+.choice input[type="checkbox"]:checked {
+  background-image: var(--check), linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  background-repeat: no-repeat, repeat, repeat, repeat; background-position: center, 0 0, 0 0, 0 0; background-size: 16px 16px, auto, auto, auto;
+}
 .choices .choice { border-bottom: 1px dashed var(--edge); }
 /* ボタン: ふつうは墨のゴム印、主の操作（1 画面に 1 つ）は朱の判子、「投函する」は丸ポストの朱、消す操作は朱のゴム印 */
 .button {
@@ -265,7 +287,7 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 /* 住所の確かめ: 葉書の郵便番号の赤い枠 */
 .zip-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1rem; padding: 0.75rem; border: 1px solid var(--edge); }
 .zip-boxes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.zip-boxes span { display: inline-flex; align-items: center; justify-content: center; width: 1.75em; height: 2.25em; border: 2px solid var(--zip-red); background: var(--form); font-family: var(--gothic); font-weight: 700; color: var(--ink); }
+.zip-boxes span { display: inline-flex; align-items: center; justify-content: center; width: 1.75em; height: 2.25em; border: 2px solid var(--zip-red); background-color: var(--form); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise); font-family: var(--gothic); font-weight: 700; color: var(--ink); }
 .zip-boxes .zip-dash { width: auto; border: 0; background: none; }
 
 /* 地図: 土台の絵 town-map.svg を <img> で敷き、同じ viewBox の印の層を重ねる（白黒の印は TownMap.tsx と同じ形。案の色は枠の外だけ） */
@@ -380,7 +402,7 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .entry-nick { margin: 0; }
 .mark-ok { display: inline-block; margin: 0.25rem 0; padding: 0 0.5em; border: 2px solid var(--shu-rule); color: var(--shu-text); font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; transform: rotate(-2deg); }
 .mark-wait { display: inline-block; margin: 0.25rem 0; font-size: 0.875rem; color: var(--muted); }
-.entry-memo { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background-color: var(--fusen); background-image: linear-gradient(var(--tint), var(--tint)); font-size: 0.9375rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.entry-memo { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background-color: var(--fusen); background-image: linear-gradient(var(--tint), var(--tint)), var(--noise); font-size: 0.9375rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .entry-memo span { display: block; font-size: 0.875rem; color: var(--muted); }
 .entry-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; }
 /* 住所録の「削除する」は罫線の下の別の行 */
@@ -392,7 +414,7 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 /* 住所録の探す欄の見本（notes.md §3.9。スクリプトなし）: 3 案を住所録の「探す欄の見本」で切り替える。変わるのは探す欄だけ。
    3 案に共通: 項目名は明朝の 700、朱の届出用紙の枠は外し、入力の境界は墨か焦げ茶（3:1 以上）。字はどれも紙の上 */
 .search { position: relative; }
-.search .field > span { border: 0; background: none; padding: 0; font-family: var(--mincho); font-size: 0.9375rem; font-weight: 700; }
+.search .field > span { border: 0; background: none; box-shadow: none; padding: 0; font-family: var(--mincho); font-size: 0.9375rem; font-weight: 700; }
 .search input[type="search"] { -webkit-appearance: none; appearance: none; border: 1.5px solid var(--ink); box-shadow: none; }
 .search-deco { display: none; }
 /* 案 A 和綴じの帳面: 左にクラフト紙の綴じしろと綴じ糸、項目名は題簽、入力は便箋の地に墨の下線だけ */
@@ -404,11 +426,11 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 }
 #ab-a:checked ~ .page .search .field > span {
   width: fit-content; margin: 0 0 0.375rem; padding: 0.125rem 0.625rem; border: 1px solid var(--wood-dark);
-  background-color: var(--binsen); background-image: linear-gradient(var(--tint), var(--tint));
+  background-color: var(--binsen); background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
 }
 #ab-a:checked ~ .page .search input[type="search"] {
   border: 0; border-bottom: 2px solid var(--ink);
-  background-color: var(--binsen); background-image: linear-gradient(var(--tint), var(--tint));
+  background-color: var(--binsen); background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
 }
 /* 案 B 桐の索引箱: 欄は引き出しの前板（§3.8 の枠の作り方。8px・下だけ 18px の木の枠と字のない取っ手）、項目名と入力は索引カード */
 #ab-b:checked ~ .page .search {
@@ -427,17 +449,17 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 }
 #ab-b:checked ~ .page .search .field > span {
   width: fit-content; padding: 0.125rem 0.625rem; border-top: 2px solid var(--shu-rule);
-  background-color: var(--note-bg); background-image: linear-gradient(var(--tint), var(--tint));
+  background-color: var(--note-bg); background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
 }
 #ab-b:checked ~ .page .search input[type="search"] {
   border: 1px solid var(--ink); border-top: 2px solid var(--shu-rule);
   background-color: var(--note-bg);
-  background-image: linear-gradient(var(--tint), var(--tint)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(0.75rem - 1px), rgba(207, 168, 154, 0.45) calc(0.75rem - 1px), rgba(207, 168, 154, 0.45) 0.75rem);
+  background-image: linear-gradient(var(--tint), var(--tint)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(0.75rem - 1px), rgba(207, 168, 154, 0.45) calc(0.75rem - 1px), rgba(207, 168, 154, 0.45) 0.75rem), var(--noise);
 }
 /* 案 C 付箋と虫眼鏡: 欄は和紙のまま、項目名は付箋、入力は便箋の切れ端（罫と左の二重の罫）、「探す」に木の柄の虫眼鏡 */
 #ab-c:checked ~ .page .search .field > span {
   width: fit-content; margin: 0 0 0.375rem; padding: 0.125rem 0.625rem; transform: rotate(-1.5deg);
-  background-color: var(--fusen); background-image: linear-gradient(var(--tint), var(--tint)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  background-color: var(--fusen); background-image: linear-gradient(var(--tint), var(--tint)), var(--noise); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 #ab-c:checked ~ .page .search input[type="search"] {
   padding-left: 1.125rem; border: 1px solid var(--wood-dark);
@@ -479,7 +501,7 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .clock-face::before { height: 8px; transform: rotate(-120deg); }
 .clock-face::after { height: 12px; }
 /* 時計の字は木の箱に貼った紙の札 */
-.clock-text { padding: 0 2px; border-radius: 2px; background-color: var(--paper); background-image: linear-gradient(var(--tint), var(--tint)); font-size: 0.875rem; font-weight: 700; line-height: 1.2; }
+.clock-text { padding: 0 2px; border-radius: 2px; background-color: var(--paper); background-image: linear-gradient(var(--tint), var(--tint)), var(--noise); font-size: 0.875rem; font-weight: 700; line-height: 1.2; }
 .clock-set {
   position: absolute; top: 100%; right: 0;
   display: grid; grid-template-columns: repeat(4, 48px); gap: 0.375rem; width: max-content; max-width: calc(100vw - 1.5rem);
