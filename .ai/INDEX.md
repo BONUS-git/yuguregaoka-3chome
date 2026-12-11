@@ -51,7 +51,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-101。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-103。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
@@ -59,7 +59,7 @@
 
 ## 画面のデザインのモック（`.ai/design/`）
 
-- `.ai/design/notes.md` — 選んだ案 C 茶の間の朝刊の意図・情報の優先順位・配色・文字と行間・ボタンの配置・レトロの質感・縦書きの紙面・地図の土台の絵・木と紙の素材・住所録の探す欄の見本・レスポンシブの方針・マスターに確かめてもらうこと・出典
+- `.ai/design/notes.md` — 選んだ案 C 茶の間の朝刊の意図・情報の優先順位・配色・文字と行間・ボタンの配置・レトロの質感・縦書きの紙面・地図の土台の絵・木と紙の素材・住所録の探す欄の見本・レスポンシブの方針・マスターに確かめてもらうこと・M1 の画面ごとのモックの扱い（§5「実装との食い違い」）・出典
 - `.ai/design/mock/c-chanoma-newspaper/index.html` — 案 C 茶の間の朝刊: トップ
 - `.ai/design/mock/c-chanoma-newspaper/welcome.html` — 案 C: 入口とログイン（M1）
 - `.ai/design/mock/c-chanoma-newspaper/register.html` — 案 C: 住所を選んで登録する（M1）
@@ -427,3 +427,5 @@
 - `.ai/tickets/YGO-174-r-108-retros-after-1208.md`
 - `.ai/tickets/YGO-175-g-112-ygo-150-m-line.md`
 - `.ai/tickets/YGO-176-g-118-mvp-status-line-no-date.md`
+- `.ai/tickets/YGO-177-g-115-register-screen-mock.md`
+- `.ai/tickets/YGO-178-g-115-map-screen-mock.md`
