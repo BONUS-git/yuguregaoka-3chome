@@ -12,6 +12,9 @@
 <input type="radio" name="time" id="t-evening" class="time-input" aria-label="時間帯: 夕">
 <input type="radio" name="time" id="t-night" class="time-input" aria-label="時間帯: 夜">
 <input type="radio" name="time" id="t-cycle" class="time-input" aria-label="時間帯: 一日を流す">
+<input type="radio" name="ab-search" id="ab-a" class="zoom-input" checked>
+<input type="radio" name="ab-search" id="ab-b" class="zoom-input">
+<input type="radio" name="ab-search" id="ab-c" class="zoom-input">
 <div class="town" aria-hidden="true"><div class="layer sky sky-d"></div><div class="layer sky sky-m l-m"></div><div class="layer sky sky-e l-e"></div><div class="layer sky sky-n l-n"></div><div class="layer houses"></div><div class="layer light-east l-m"></div><div class="layer light-west l-e"></div><div class="layer shadow-m l-m"></div><div class="layer shadow-e l-e"></div><div class="layer dark l-n"></div><div class="layer windows l-n"></div><div class="layer lamps l-n"></div></div>
 <div class="page">
 <p class="mock-note"><span class="tag">M2</span>茶の間の朝刊｜見本のデータ（架空）｜<a href="welcome.html">入口</a></p>
@@ -19,8 +22,10 @@
 <nav class="ruled-nav" aria-label="画面"><ul><li><a href="index.html">トップ</a></li><li><a href="mailbox.html">郵便受け</a></li><li><a href="newspaper.html">新聞</a></li><li><a href="write.html">手紙を書く</a></li><li><a href="board.html">掲示板</a></li><li><a href="address-book.html" aria-current="page">住所録</a></li><li><a href="map.html">地図</a></li><li><a href="profile.html">プロフィール</a></li></ul></nav>
 <main class="main">
 <h1 class="page-title">住所録</h1>
+<fieldset class="zoom-bar paper-bar sel-bar"><legend>探す欄の見本</legend><label for="ab-a">A 和綴じの帳面</label><label for="ab-b">B 桐の索引箱</label><label for="ab-c">C 付箋と虫眼鏡</label></fieldset>
 <form class="panel form search" action="address-book.html" method="get" role="search">
-<div class="search-row"><label class="field"><span>住所録を探す（住所・ニックネーム・メモ）</span><input type="search" name="q" value="さんぽ"></label><button type="submit" class="button">探す</button></div>
+<span class="search-deco" aria-hidden="true"></span>
+<div class="search-row"><label class="field"><span>住所録を探す（住所・ニックネーム・メモ）</span><input type="search" name="q" value="さんぽ"></label><button type="submit" class="button search-go">探す</button></div>
 </form>
 <section class="panel">
 <h2>住所録</h2>

@@ -59,7 +59,7 @@
 
 ## 画面のデザインのモック（`.ai/design/`）
 
-- `.ai/design/notes.md` — 選んだ案 C 茶の間の朝刊の意図・情報の優先順位・配色・文字と行間・ボタンの配置・レトロの質感・縦書きの紙面・地図の土台の絵・木と紙の素材・レスポンシブの方針・マスターに確かめてもらうこと・出典
+- `.ai/design/notes.md` — 選んだ案 C 茶の間の朝刊の意図・情報の優先順位・配色・文字と行間・ボタンの配置・レトロの質感・縦書きの紙面・地図の土台の絵・木と紙の素材・住所録の探す欄の見本・レスポンシブの方針・マスターに確かめてもらうこと・出典
 - `.ai/design/mock/c-chanoma-newspaper/index.html` — 案 C 茶の間の朝刊: トップ
 - `.ai/design/mock/c-chanoma-newspaper/welcome.html` — 案 C: 入口とログイン（M1）
 - `.ai/design/mock/c-chanoma-newspaper/register.html` — 案 C: 住所を選んで登録する（M1）
@@ -72,7 +72,7 @@
 - `.ai/design/mock/c-chanoma-newspaper/newspaper.html` — 案 C: 朝刊（縦書きの紙面の画像を 4 段の拡大で読む・紙面の文字の版・休刊の見本）
 - `.ai/design/mock/c-chanoma-newspaper/newspaper-sheet.svg` — 案 C: 朝刊の紙面の画像（縦書き・5 段組み・紙の質感。トップと郵便受けでも使う）
 - `.ai/design/mock/c-chanoma-newspaper/board.html` — 案 C: 町内掲示板
-- `.ai/design/mock/c-chanoma-newspaper/address-book.html` — 案 C: 住所録
+- `.ai/design/mock/c-chanoma-newspaper/address-book.html` — 案 C: 住所録（探す欄の見本 3 案: 和綴じの帳面・桐の索引箱・付箋と虫眼鏡）
 - `.ai/design/mock/c-chanoma-newspaper/style.css` — 案 C の CSS
 
 ## 文書（`.ai/` の直下）
