@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1550 1220" width="1550" height="1220">
+<title>夕暮ヶ丘三丁目の地図（架空）</title>
+<defs>
+<filter id="mottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="3" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.03 0 0 0 0"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.05 0 0 0 0"/></filter>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#b0b0b0" stroke-width="0.6"/></pattern>
+<pattern id="net" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#ffffff"/><path d="M0 0H4M0 0V4" stroke="#5a5a5a" stroke-width="0.9"/></pattern>
+<pattern id="water" width="12" height="4" patternUnits="userSpaceOnUse"><rect width="12" height="4" fill="#ffffff"/><path d="M0 2H7" stroke="#8a8a8a" stroke-width="0.6"/></pattern>
+<pattern id="graves" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3.5 9h5M6 9V4" fill="none" stroke="#2a2a2a" stroke-width="0.9"/></pattern>
+<pattern id="hk" width="48" height="40" patternUnits="userSpaceOnUse"><g fill="#e0e0e0" stroke="#3a3a3a" stroke-width="0.8"><rect x="2" y="3" width="11" height="12"/><rect x="17" y="2" width="13" height="11"/><rect x="33" y="4" width="12" height="13"/><rect x="4" y="22" width="12" height="13"/><rect x="21" y="23" width="10" height="11"/><rect x="35" y="21" width="11" height="14"/></g></pattern>
+<pattern id="hn" width="60" height="44" patternUnits="userSpaceOnUse"><g fill="#e0e0e0" stroke="#3a3a3a" stroke-width="0.8"><rect x="2" y="2" width="56" height="11"/><rect x="2" y="24" width="56" height="11"/></g><path d="M12 2v11M23 2v11M34 2v11M45 2v11M18 24v11M29 24v11M40 24v11M51 24v11" stroke="#3a3a3a" stroke-width="0.6"/></pattern>
+<pattern id="hs" width="40" height="46" patternUnits="userSpaceOnUse"><g fill="#e0e0e0" stroke="#3a3a3a" stroke-width="0.8"><rect x="1" y="1" width="7.4" height="17"/><rect x="9" y="1" width="7.4" height="17"/><rect x="17" y="1" width="7.4" height="17"/><rect x="25" y="1" width="7.4" height="17"/><rect x="33" y="1" width="7.4" height="17"/><rect x="3" y="24" width="15" height="10"/><rect x="22" y="22" width="15" height="13"/></g></pattern>
+<pattern id="hw" width="70" height="60" patternUnits="userSpaceOnUse"><g fill="#e0e0e0" stroke="#3a3a3a" stroke-width="0.8"><rect x="4" y="4" width="22" height="17"/><rect x="40" y="8" width="18" height="15"/><rect x="10" y="34" width="20" height="18"/></g><g fill="#6a6a6a"><circle cx="47" cy="40" r="2.2"/><circle cx="55" cy="45" r="1.8"/><circle cx="33" cy="26" r="1.6"/><circle cx="62" cy="30" r="1.8"/></g></pattern>
+<pattern id="hr" width="44" height="40" patternUnits="userSpaceOnUse"><g fill="#e0e0e0" stroke="#3a3a3a" stroke-width="0.8"><rect x="1" y="2" width="9" height="13"/><rect x="11" y="2" width="9" height="13"/><rect x="24" y="2" width="9" height="13"/><rect x="34" y="2" width="9" height="13"/><rect x="1" y="22" width="9" height="14"/><rect x="11" y="22" width="9" height="14"/><rect x="24" y="22" width="9" height="14"/><rect x="34" y="22" width="9" height="14"/></g></pattern>
+<pattern id="hkt" href="#hk" patternTransform="translate(16 12)"/>
+<pattern id="hka" href="#hk" patternTransform="rotate(-6)"/>
+<pattern id="hkb" href="#hk" patternTransform="rotate(22)"/>
+<pattern id="hna" href="#hn" patternTransform="rotate(-4)"/>
+<pattern id="hnb" href="#hn" patternTransform="rotate(86)"/>
+<pattern id="hnc" href="#hn" patternTransform="rotate(-30)"/>
+<pattern id="hsa" href="#hs" patternTransform="rotate(-4)"/>
+<pattern id="hsb" href="#hs" patternTransform="rotate(86)"/>
+<pattern id="hwa" href="#hw" patternTransform="rotate(-8)"/>
+<pattern id="hwb" href="#hw" patternTransform="rotate(15)"/>
+<pattern id="hra" href="#hr" patternTransform="rotate(-5)"/>
+<pattern id="hrb" href="#hr" patternTransform="rotate(28)"/>
+<clipPath id="frame"><rect x="22" y="22" width="1506" height="1176"/></clipPath>
+<clipPath id="k0"><path d="M0 0H1550V118L0 258Z"/></clipPath>
+<clipPath id="k1"><path d="M0 258L1550 118V233.75L0 350Z"/></clipPath>
+<clipPath id="k2"><path d="M0 350L1550 233.75V349.6L0 455Z"/></clipPath>
+<clipPath id="k3"><path d="M0 455L1550 349.6V478.9L0 575Z"/></clipPath>
+<clipPath id="k4"><path d="M0 575L1550 478.9V610.1L0 700Z"/></clipPath>
+<clipPath id="k5"><path d="M0 700L1550 610.1V743L0 805Z"/></clipPath>
+<clipPath id="k6"><path d="M0 805L1550 743V868.5L0 915Z"/></clipPath>
+<clipPath id="k7"><path d="M0 915L1550 868.5V999L0 1030Z"/></clipPath>
+<clipPath id="k8"><path d="M0 1030L1550 999V1119.5L0 1135Z"/></clipPath>
+<clipPath id="k9"><path d="M0 1135L1550 1119.5V1220H0Z"/></clipPath>
+<g id="tree"><circle r="2.6" fill="none" stroke="#2a2a2a" stroke-width="0.9"/><path d="M0 2.6v2.4" stroke="#2a2a2a" stroke-width="0.9"/></g>
+<path id="willow" d="M0 -3v6M0 -2l-3 4M0 -2l3 4" fill="none" stroke="#3a3a3a" stroke-width="0.8"/>
+</defs>
+
+<!-- 1. 紙の地（粒とむらは最後に全体へ重ねる） -->
+<rect width="1550" height="1220" fill="#f7f7f7"/>
+
+<g clip-path="url(#frame)">
+<!-- 2. 街区の斜線 -->
+<rect width="1550" height="1220" fill="url(#hatch)"/>
+
+<!-- 3. 家の並び（街区ごとに型と向きを変える。道の帯で切る） -->
+<g clip-path="url(#k0)">
+<rect width="150" height="1220" fill="url(#hwa)"/><rect x="150" width="150" height="1220" fill="url(#hk)"/><rect x="300" width="170" height="1220" fill="url(#hna)"/><rect x="470" width="170" height="1220" fill="url(#hra)"/><rect x="640" width="260" height="1220" fill="url(#hsa)"/><rect x="900" width="140" height="1220" fill="url(#hkb)"/><rect x="1040" width="130" height="1220" fill="url(#hnb)"/><rect x="1170" width="160" height="1220" fill="url(#hk)"/><rect x="1330" width="130" height="1220" fill="url(#hwb)"/><rect x="1460" width="90" height="1220" fill="url(#hra)"/>
+</g>
+<g clip-path="url(#k1)">
+<rect width="57.5" height="1220" fill="url(#hna)"/><rect x="57.5" width="122.5" height="1220" fill="url(#hk)"/><rect x="180" width="120" height="1220" fill="url(#hkt)"/><rect x="300" width="242.5" height="1220" fill="url(#hk)"/><rect x="542.5" width="235.5" height="1220" fill="url(#hsa)"/><rect x="778" width="97" height="1220" fill="url(#hsb)"/><rect x="875" width="130" height="1220" fill="url(#hk)"/><rect x="1005" width="165" height="1220" fill="url(#hkt)"/><rect x="1170" width="380" height="1220" fill="url(#hk)"/>
+</g>
+<g clip-path="url(#k2)">
+<rect width="115" height="1220" fill="url(#hra)"/><rect x="115" width="125" height="1220" fill="url(#hkt)"/><rect x="240" width="375" height="1220" fill="url(#hk)"/><rect x="615" width="157" height="1220" fill="url(#hkt)"/><rect x="772" width="133" height="1220" fill="url(#hsa)"/><rect x="905" width="290" height="1220" fill="url(#hk)"/><rect x="1195" width="150" height="1220" fill="#f7f7f7"/><rect x="1345" width="130" height="1220" fill="url(#hnc)"/><rect x="1475" width="75" height="1220" fill="url(#hwa)"/>
+</g>
+<g clip-path="url(#k3)">
+<rect width="75" height="1220" fill="url(#hnb)"/><rect x="75" width="112.5" height="1220" fill="url(#hk)"/><rect x="187.5" width="255" height="1220" fill="#f7f7f7"/><rect x="442.5" width="552.5" height="1220" fill="url(#hk)"/><rect x="995" width="130" height="1220" fill="url(#hra)"/><rect x="1125" width="120" height="1220" fill="url(#hwb)"/><rect x="1245" width="150" height="1220" fill="url(#hna)"/><rect x="1395" width="107.5" height="1220" fill="url(#hkb)"/><rect x="1502.5" width="47.5" height="1220" fill="url(#hrb)"/>
+</g>
+<g clip-path="url(#k4)">
+<rect width="397.5" height="1220" fill="url(#hk)"/><rect x="397.5" width="137.5" height="1220" fill="url(#hkt)"/><rect x="535" width="117.5" height="1220" fill="url(#hk)"/><rect x="652.5" width="135.5" height="1220" fill="url(#hsa)"/><rect x="788" width="664.5" height="1220" fill="url(#hk)"/><rect x="1452.5" width="97.5" height="1220" fill="url(#hsb)"/>
+</g>
+<g clip-path="url(#k5)">
+<rect width="57.5" height="1220" fill="url(#hsb)"/><rect x="57.5" width="137.5" height="1220" fill="url(#hk)"/><rect x="195" width="137.5" height="1220" fill="url(#hnc)"/><rect x="332.5" width="142.5" height="1220" fill="url(#hsa)"/><rect x="475" width="130" height="1220" fill="url(#hna)"/><rect x="605" width="190" height="1220" fill="url(#hsa)"/><rect x="795" width="160" height="1220" fill="url(#hk)"/><rect x="955" width="150" height="1220" fill="url(#hra)"/><rect x="1105" width="132.5" height="1220" fill="url(#hkt)"/><rect x="1237.5" width="265" height="1220" fill="url(#hk)"/><rect x="1502.5" width="47.5" height="1220" fill="url(#hsa)"/>
+</g>
+<g clip-path="url(#k6)">
+<rect width="115" height="1220" fill="url(#hwa)"/><rect x="115" width="150" height="1220" fill="url(#hkt)"/><rect x="265" width="280" height="1220" fill="#f7f7f7"/><rect x="545" width="270" height="1220" fill="url(#hk)"/><rect x="815" width="180" height="1220" fill="url(#hnb)"/><rect x="995" width="160" height="1220" fill="url(#hk)"/><rect x="1155" width="140" height="1220" fill="url(#hkt)"/><rect x="1295" width="140" height="1220" fill="url(#hk)"/><rect x="1435" width="115" height="1220" fill="url(#hra)"/>
+</g>
+<g clip-path="url(#k7)">
+<rect width="65" height="1220" fill="url(#hna)"/><rect x="65" width="400" height="1220" fill="url(#hk)"/><rect x="465" width="160" height="1220" fill="url(#hrb)"/><rect x="625" width="140" height="1220" fill="url(#hwa)"/><rect x="765" width="140" height="1220" fill="url(#hna)"/><rect x="905" width="150" height="1220" fill="url(#hkt)"/><rect x="1055" width="130" height="1220" fill="url(#hk)"/><rect x="1185" width="150" height="1220" fill="#f7f7f7"/><rect x="1335" width="140" height="1220" fill="url(#hk)"/><rect x="1475" width="75" height="1220" fill="url(#hkb)"/>
+</g>
+<g clip-path="url(#k8)">
+<rect width="125" height="1220" fill="url(#hnb)"/><rect x="125" width="150" height="1220" fill="url(#hra)"/><rect x="275" width="150" height="1220" fill="url(#hwb)"/><rect x="425" width="140" height="1220" fill="url(#hna)"/><rect x="565" width="130" height="1220" fill="url(#hkt)"/><rect x="695" width="300" height="1220" fill="url(#hk)"/><rect x="995" width="150" height="1220" fill="url(#hkt)"/><rect x="1145" width="130" height="1220" fill="url(#hk)"/><rect x="1275" width="140" height="1220" fill="url(#hnc)"/><rect x="1415" width="135" height="1220" fill="url(#hwa)"/>
+</g>
+<g clip-path="url(#k9)">
+<rect width="70" height="1220" fill="url(#hra)"/><rect x="70" width="137.5" height="1220" fill="url(#hna)"/><rect x="207.5" width="145" height="1220" fill="url(#hwa)"/><rect x="352.5" width="145" height="1220" fill="url(#hra)"/><rect x="497.5" width="145" height="1220" fill="url(#hnb)"/><rect x="642.5" width="145" height="1220" fill="url(#hka)"/><rect x="787.5" width="145" height="1220" fill="url(#hk)"/><rect x="932.5" width="145" height="1220" fill="url(#hwb)"/><rect x="1077.5" width="145" height="1220" fill="url(#hna)"/><rect x="1222.5" width="135" height="1220" fill="url(#hra)"/><rect x="1357.5" width="135" height="1220" fill="url(#hkb)"/><rect x="1492.5" width="57.5" height="1220" fill="url(#hsa)"/>
+</g>
+
+<!-- 学校の校庭・稲荷の杜・寺の墓地・公園 -->
+<rect x="250" y="472" width="170" height="63" fill="#f7f7f7" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="3 2" transform="rotate(-3.9 335 503)"/>
+<g>
+<use href="#tree" x="1210" y="305"/><use href="#tree" x="1222" y="318"/><use href="#tree" x="1245" y="305"/><use href="#tree" x="1260" y="322"/><use href="#tree" x="1275" y="300"/><use href="#tree" x="1290" y="282"/><use href="#tree" x="1310" y="278"/><use href="#tree" x="1326" y="290"/><use href="#tree" x="1325" y="312"/><use href="#tree" x="1320" y="335"/><use href="#tree" x="1300" y="345"/><use href="#tree" x="1280" y="340"/><use href="#tree" x="1262" y="352"/><use href="#tree" x="1248" y="338"/><use href="#tree" x="1212" y="352"/><use href="#tree" x="1235" y="296"/><use href="#tree" x="1283" y="326"/><use href="#tree" x="1208" y="330"/><use href="#tree" x="1330" y="350"/>
+</g>
+<rect x="1291" y="306" width="18" height="12" fill="#e0e0e0" stroke="#3a3a3a" stroke-width="0.8" transform="rotate(-4 1300 312)"/>
+<rect x="385" y="805" width="147" height="80" fill="url(#graves)" stroke="#4a4a4a" stroke-width="0.8" stroke-dasharray="2 2" transform="rotate(-2.3 458 845)"/>
+<g><use href="#tree" x="280" y="808"/><use href="#tree" x="330" y="806"/><use href="#tree" x="362" y="812"/><use href="#tree" x="365" y="870"/><use href="#tree" x="372" y="885"/></g>
+<path d="M1210 935C1230 912 1300 908 1318 935S1300 990 1255 985S1200 962 1210 935" fill="none" stroke="#4a4a4a" stroke-width="1" stroke-dasharray="4 2"/>
+<ellipse cx="1270" cy="955" rx="26" ry="13" fill="url(#water)" stroke="#2a2a2a" stroke-width="1"/>
+<g><use href="#tree" x="1199" y="925"/><use href="#tree" x="1200" y="950"/><use href="#tree" x="1212" y="975"/><use href="#tree" x="1300" y="915"/><use href="#tree" x="1320" y="945"/><use href="#tree" x="1318" y="975"/><use href="#tree" x="1295" y="990"/><use href="#tree" x="1245" y="925"/><use href="#tree" x="1280" y="925"/><use href="#tree" x="1312" y="958"/></g>
+
+<!-- 路地（幅 4・5。行き止まりを含む） -->
+<g fill="none">
+<path stroke="#5a5a5a" stroke-width="5.6" d="M385 223L385 135M640 142L780 132M970 22L970 150M0 400L80 398M1405 251L1408 330M995 440L1070 436M1452 550L1550 545M900 769L905 828M1435 800L1550 796M1475 935L1550 932M125 1075L200 1072M280 1132L282 1198M1000 1125L1003 1180M1360 248L1362 160M905 305L960 302M585 450L700 445M545 870L640 866M920 1012L925 1080M1150 1123L1152 1198"/>
+<path stroke="#5a5a5a" stroke-width="6.6" d="M560 92L560 22M1330 82L1460 76M200 563L203 688M540 899L545 960M497 1170L640 1166M570 540L572 630M400 903L402 1022M760 1015L762 1126M1420 618L1425 748"/>
+<path stroke="#ffffff" stroke-width="4" d="M385 223L385 135M640 142L780 132M970 22L970 150M0 400L80 398M1405 251L1408 330M995 440L1070 436M1452 550L1550 545M900 769L905 828M1435 800L1550 796M1475 935L1550 932M125 1075L200 1072M280 1132L282 1198M1000 1125L1003 1180M1360 248L1362 160M905 305L960 302M585 450L700 445M545 870L640 866M920 1012L925 1080M1150 1123L1152 1198"/>
+<path stroke="#ffffff" stroke-width="5" d="M560 92L560 22M1330 82L1460 76M200 563L203 688M540 899L545 960M497 1170L640 1166M570 540L572 630M400 903L402 1022M760 1015L762 1126M1420 618L1425 748"/>
+</g>
+
+<!-- 4. 道（縁の線の上に白。格子にせず、帯ごとに縦の道をずらす） -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="url(#net)" stroke-width="34" d="M775 238C779 262 786 275 782 292S760 330 762 350S772 385 776 403S796 445 796 465S780 505 781 528S795 570 794 590S789 630 790 656"/>
+<g stroke="#4a4a4a">
+<path stroke-width="18.4" d="M0 350Q775 297.9 1550 233.75M0 455Q775 396.3 1550 349.6M0 575L1550 478.9M0 805Q775 768 1550 743M0 915Q775 897.75 1550 868.5M0 1030L1550 999M0 1135Q775 1131.25 1550 1119.5"/>
+<use href="#ns" stroke-width="15.4"/>
+<path stroke-width="20.4" d="M775 238C779 262 786 275 782 292S760 330 762 350S772 385 776 403S796 445 796 465S780 505 781 528S795 570 794 590S789 630 790 656"/>
+<path stroke="#2a2a2a" stroke-width="37" stroke-linecap="butt" d="M0 700L1550 610.1"/>
+</g>
+<g stroke="#ffffff">
+<path stroke-width="16" d="M0 350Q775 297.9 1550 233.75M0 455Q775 396.3 1550 349.6M0 575L1550 478.9M0 805Q775 768 1550 743M0 915Q775 897.75 1550 868.5M0 1030L1550 999M0 1135Q775 1131.25 1550 1119.5"/>
+<use href="#ns" stroke-width="13"/>
+<path stroke-width="18" d="M775 238C779 262 786 275 782 292S760 330 762 350S772 385 776 403S796 445 796 465S780 505 781 528S795 570 794 590S789 630 790 656"/>
+</g>
+</g>
+<defs><path id="ns" d="M0 120L1170 61.5M150 10L150 244.5M300 10L300 231M470 10L470 215.6M640 10L640 200.2M900 10L900 176.7M1040 10L1040 164.1M1170 10L1170 152.3M1330 10L1330 137.9M1460 10L1460 126.2M60 252.6L55 345.9M175 242.2L185 336.1M300 231L300 327.5M420 220.1L430 317.8M545 208.8L540 309.5M880 178.5L870 284.8M1010 166.8L1000 275M1170 152.3L1170 262.3M1420 129.8L1430 242.8M110 341.75L120 446.8M235 332.4L245 438.3M365 322.6L360 430.5M490 313.25L500 421M620 303.5L610 413.5M900 282.5L910 393.1M1060 270.5L1070 382.2M1200 260L1190 374.1M1340 249.5L1350 363.2M1470 239.75L1480 354.4M70 450.2L80 570M190 442.1L185 563.5M445 424.7L440 547.7M580 415.6L590 538.4M870 395.8L880 520.4M990 387.7L1000 513M1120 378.8L1130 504.9M1250 370L1240 498.1M1390 360.5L1400 488.2M1500 353L1505 481.7M130 566.9L135 692.2M400 550.2L395 677.1M530 542.1L540 668.7M650 534.7L655 662M920 518L910 647.2M1180 501.8L1185 631.3M1310 493.8L1320 623.4M1450 485.1L1455 615.6M55 696.8L60 802.6M200 688.4L190 797.4M330 680.9L335 791.6M470 672.7L480 785.8M610 664.6L600 781M790 654.2L800 773M950 644.9L960 766.6M1100 636.2L1110 760.6M1240 628.1L1235 755.6M1500 613L1505 744.8M120 800.2L110 911.7M260 794.6L270 906.9M540 783.4L550 898.5M680 777.8L670 894.9M820 772.2L810 890.7M1000 765L990 885.3M1150 759L1160 880.2M1290 753.4L1300 876M1430 747.8L1440 871.8M60 913.2L70 1028.6M190 909.3L200 1026M470 900.9L460 1020.8M620 896.4L630 1017.4M760 892.2L770 1014.6M900 888L910 1011.8M1050 883.5L1060 1008.8M1190 879.3L1180 1006.4M1330 875.1L1340 1003.2M1470 870.9L1480 1000.4M130 1027.4L120 1133.8M280 1024.4L270 1132.3M420 1021.6L430 1130.7M560 1018.8L570 1129.3M700 1016L690 1128.1M1000 1010L990 1125.1M1140 1007.2L1150 1123.5M1280 1004.4L1270 1122.3M1410 1001.8L1420 1120.8M70 1134.3L70 1210M210 1132.9L205 1210M350 1131.5L355 1210M500 1130L495 1210M640 1128.6L645 1210M790 1127.1L785 1210M930 1125.7L935 1210M1080 1124.2L1075 1210M1220 1122.8L1225 1210M1360 1121.4L1355 1210M1490 1120.1L1495 1210M-10 893L120 845L215 800L300 745L345 690M990 1215L1130 1140L1260 1085L1380 1040L1480 1010L1560 995"/><path id="river" d="M1570 326C1550 333.7 1488.3 350.5 1450 372C1411.7 393.5 1379.2 443.7 1340 455C1300.8 466.3 1255.8 431.3 1215 440C1174.2 448.7 1124.8 473.7 1095 507C1065.2 540.3 1041.5 600.8 1036 640C1030.5 679.2 1069.7 709 1062 742C1054.3 775 1022 816.3 990 838C958 859.7 906.7 853.3 870 872C833.3 890.7 806.7 939 770 950C733.3 961 690.7 926.3 650 938C609.3 949.7 561 996.3 526 1020C491 1043.7 476 1072.3 440 1080C404 1087.7 351.7 1059.3 310 1066C268.3 1072.7 230 1106 190 1120C150 1134 106.7 1142 70 1150C33.3 1158 -13.3 1165 -30 1168"/></defs>
+<!-- 大通り（幅 34、両側の線、真ん中に路面電車の軌道） -->
+<g fill="none">
+<path d="M0 700L1550 610.1" stroke="#ffffff" stroke-width="34"/>
+<path d="M0 700L1550 610.1" stroke="#3a3a3a" stroke-width="1.2"/>
+<path d="M0 700L1550 610.1" stroke="#3a3a3a" stroke-width="7" stroke-dasharray="1 5"/>
+</g>
+
+<!-- 6. 夕暮川（道の上に描き、橋のほかの道を隠す） -->
+<g fill="none">
+<use href="#river" stroke="#2a2a2a" stroke-width="33"/>
+<use href="#river" stroke="url(#water)" stroke-width="30"/>
+</g>
+<!-- 橋 3 つ（大通りの夕暮橋・ほか 2 つ） -->
+<g fill="none">
+<path d="M1010 641.5L1062 638.5" stroke="#2a2a2a" stroke-width="37"/>
+<path d="M1010 641.5L1062 638.5" stroke="#ffffff" stroke-width="34"/>
+<path d="M1010 641.5L1062 638.5" stroke="#3a3a3a" stroke-width="1.2"/>
+<path d="M1010 641.5L1062 638.5" stroke="#3a3a3a" stroke-width="7" stroke-dasharray="1 5"/>
+<path d="M1063.06 508.98L1126.94 505.02M486.01 1020.3L565.99 1018.7" stroke="#4a4a4a" stroke-width="18.4"/>
+<path d="M1063.06 508.98L1126.94 505.02M486.01 1020.3L565.99 1018.7" stroke="#ffffff" stroke-width="16"/>
+<path d="M1015.2 661.24L1059.12 658.7M1012.88 621.3L1056.8 618.76M1067.73 519.71L1123.63 516.25M1066.37 497.75L1122.27 494.29M490.23 1031.22L562.21 1029.78M489.79 1009.22L561.77 1007.78" stroke="#1a1a1a" stroke-width="1.6"/>
+</g>
+<!-- 岸の柳 -->
+<g>
+<use href="#willow" x="1395" y="390"/><use href="#willow" x="1280" y="424"/><use href="#willow" x="1150" y="455"/><use href="#willow" x="1078" y="600"/><use href="#willow" x="1024" y="700"/><use href="#willow" x="1005" y="860"/><use href="#willow" x="930" y="845"/><use href="#willow" x="790" y="912"/><use href="#willow" x="700" y="968"/><use href="#willow" x="470" y="1036"/><use href="#willow" x="380" y="1050"/><use href="#willow" x="130" y="1112"/>
+</g>
+
+<!-- 5. 鉄道（黒の線に白の破線）・ホーム・駅前の広場・踏切 -->
+<g fill="none">
+<path d="M0 258Q775 182 1550 118" stroke="#ffffff" stroke-width="18"/>
+<path d="M0 258Q775 182 1550 118" stroke="#1a1a1a" stroke-width="7"/>
+<path d="M0 258Q775 182 1550 118" stroke="#ffffff" stroke-width="4" stroke-dasharray="16 12"/>
+</g>
+<rect x="680" y="195" width="160" height="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2" transform="rotate(-5.2 760 198)"/>
+<ellipse cx="776" cy="222" rx="40" ry="17" fill="#ffffff" stroke="#4a4a4a" stroke-width="1.2" transform="rotate(-5.2 776 222)"/>
+<path d="M287.96 220.05L290.14 243.95M309.86 218.05L312.04 241.95M1157.96 141.35L1160.14 165.25M1179.86 139.35L1182.04 163.25" stroke="#1a1a1a" stroke-width="1.6"/>
+
+<!-- 7. 施設（黒く塗るのは堅い建物だけ: 駅・学校・郵便局・銭湯・寺の本堂） -->
+<g fill="#1a1a1a">
+<rect x="680" y="205.5" width="50" height="15" transform="rotate(-5.2 705 213)"/>
+<rect x="235" y="449" width="150" height="14" transform="rotate(-3.9 310 456)"/>
+<rect x="215" y="467" width="14" height="55" transform="rotate(-3.9 222 494.5)"/>
+<rect x="732" y="616.5" width="20" height="15" transform="rotate(-3.3 742 624)"/>
+<rect x="828" y="335" width="24" height="20" transform="rotate(-4 840 345)"/>
+<rect x="295" y="825" width="34" height="22" transform="rotate(-2.3 312 836)"/>
+</g>
+<!-- 地図の記号（白い丸の中に線で描く） -->
+<g fill="#ffffff" stroke="#1a1a1a" stroke-width="1">
+<circle cx="716" cy="604" r="9"/><circle cx="834" cy="214" r="7"/><circle cx="412" cy="452" r="10"/><circle cx="1230" cy="335" r="10"/><circle cx="352" cy="838" r="10"/><circle cx="866" cy="324" r="9"/>
+</g>
+<g fill="none" stroke="#1a1a1a" stroke-width="1.4">
+<path transform="translate(716 604)" d="M-4.5 -4h9M-4.5 -0.5h9M0 -0.5v6"/>
+<path transform="translate(834 214)" d="M-3.5 -3.5l7 7M3.5 -3.5l-7 7"/>
+<path transform="translate(412 452)" d="M0 -7v2.5M-6 -4h12M-4 -3c2 4 5 7 8 9M4 -3c-2 4 -5 7 -8 9"/>
+<path transform="translate(1230 335)" d="M-7 -5h14M-5 -2h10M-3.5 -5v11M3.5 -5v11"/>
+<path transform="translate(352 838)" d="M0 -6v12M-6 0h12M0 -6h6M0 6h-6M-6 0v-6M6 0v6"/>
+<path transform="translate(866 324)" d="M-1.5 6V-4M1.5 6V-4M-2.5 -4h5M2 -5.5c1.5 -1.5 3 -1.5 4.5 -0.5"/>
+</g>
+<!-- 商店街の入口のアーチ（駅の側と大通りの側） -->
+<path d="M764 250Q777 258 790 250M777 630Q790 622 803 630" fill="none" stroke="#1a1a1a" stroke-width="2.4"/>
+<!-- 標高の点 -->
+<circle cx="380" cy="526" r="2" fill="#1a1a1a"/><circle cx="1222" cy="985" r="2" fill="#1a1a1a"/>
+</g>
+
+<!-- 8. 字（施設の名は左から右の横書き。線の名は線に沿って 1 字ずつ置く） -->
+<g font-family="Hiragino Mincho ProN, Yu Mincho, BIZ UDPMincho, Noto Serif JP, serif" fill="#1a1a1a" stroke="#f7f7f7" stroke-width="4" stroke-linejoin="round" paint-order="stroke">
+<text x="372" y="750" font-size="40" font-weight="bold" letter-spacing="28" stroke-width="7">夕暮ヶ丘三丁目</text>
+<text x="676" y="232" font-size="15" text-anchor="end">夕暮ヶ丘駅</text>
+<text x="270" y="512" font-size="14">夕暮ヶ丘小学校</text>
+<text x="1212" y="290" font-size="14">三丁目稲荷</text>
+<text x="290" y="878" font-size="14">夕暮寺</text>
+<text x="1203" y="910" font-size="14">三丁目公園</text>
+<text x="688" y="590" font-size="13">郵便局</text>
+<text x="814" y="384" font-size="14">夕暮湯</text>
+<text x="1020" y="682" font-size="13" text-anchor="end">夕暮橋</text>
+<text x="385" y="531" font-size="13">31.7</text>
+<text x="1227" y="990" font-size="13">26.8</text>
+<g font-size="20" text-anchor="middle"><text x="273" y="1085">夕</text><text x="226" y="1110">暮</text><text x="180" y="1130">川</text></g>
+<g font-size="18" text-anchor="middle"><text x="420" y="202.6">夕</text><text x="458" y="199">暮</text><text x="496" y="195.7">電</text><text x="534" y="192.3">鉄</text></g>
+<g font-size="17" text-anchor="middle"><text x="1150" y="639.3">夕</text><text x="1190" y="637">暮</text><text x="1230" y="634.7">大</text><text x="1270" y="632.3">通</text><text x="1310" y="630">り</text></g>
+<g font-size="15" text-anchor="middle"><text x="733" y="317">夕</text><text x="733" y="338">暮</text><text x="733" y="359">通</text><text x="733" y="380">り</text><text x="733" y="401">商</text><text x="733" y="422">店</text><text x="733" y="443">街</text></g>
+</g>
+
+<!-- 紙の刷りの質感: 灰色のむらと粒（合わせて最大 8%）を全体に重ねる -->
+<rect width="1550" height="1220" filter="url(#mottle)"/>
+<rect width="1550" height="1220" filter="url(#grain)"/>
+
+<!-- 9. 図郭（二重線） -->
+<rect x="22" y="22" width="1506" height="1176" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>
+<rect x="11" y="11" width="1528" height="1198" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+</svg>
