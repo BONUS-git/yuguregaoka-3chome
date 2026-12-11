@@ -12,10 +12,13 @@
 <input type="radio" name="time" id="t-evening" class="time-input" aria-label="時間帯: 夕">
 <input type="radio" name="time" id="t-night" class="time-input" aria-label="時間帯: 夜">
 <input type="radio" name="time" id="t-cycle" class="time-input" aria-label="時間帯: 一日を流す">
+<input type="radio" name="sel-mark" id="sel-a" class="zoom-input" checked>
+<input type="radio" name="sel-mark" id="sel-b" class="zoom-input">
+<input type="radio" name="sel-mark" id="sel-c" class="zoom-input">
 <div class="town" aria-hidden="true"><div class="layer sky sky-d"></div><div class="layer sky sky-m l-m"></div><div class="layer sky sky-e l-e"></div><div class="layer sky sky-n l-n"></div><div class="layer houses"></div><div class="layer light-east l-m"></div><div class="layer light-west l-e"></div><div class="layer shadow-m l-m"></div><div class="layer shadow-e l-e"></div><div class="layer dark l-n"></div><div class="layer windows l-n"></div><div class="layer lamps l-n"></div></div>
 <div class="page">
 <p class="mock-note"><span class="tag">中心の体験</span>茶の間の朝刊｜見本のデータ（架空）｜<a href="welcome.html">入口</a></p>
-<header class="masthead"><p class="masthead-date">2026年12月10日（木）　朝便</p><a class="brand" href="index.html">夕暮ヶ丘三丁目</a><p class="whoami">夕暮ヶ丘三丁目 2-5</p><details class="clock"><summary><span class="clock-face" aria-hidden="true"></span><span class="clock-text">時間帯</span></summary><fieldset class="clock-set"><legend>時間帯（見本）</legend><label for="t-morning">朝</label><label for="t-day">昼</label><label for="t-evening">夕</label><label for="t-night">夜</label><label for="t-cycle">一日を流す</label><p class="reduce-note">動きを減らす設定のため、一日を流す見本は止めて朝のままにしています。</p><p class="clock-hint">ほかの画面へ移ると朝に戻ります（モックの限界）。</p></fieldset></details></header>
+<header class="masthead"><div class="nameplate"><p class="masthead-date">2026年12月10日（木）　朝便</p><a class="brand" href="index.html">夕暮ヶ丘三丁目</a><p class="whoami">夕暮ヶ丘三丁目 2-5</p></div><details class="clock"><summary><span class="clock-face" aria-hidden="true"></span><span class="clock-text">時間帯</span></summary><fieldset class="clock-set"><legend>時間帯（見本）</legend><label for="t-morning">朝</label><label for="t-day">昼</label><label for="t-evening">夕</label><label for="t-night">夜</label><label for="t-cycle">一日を流す</label><p class="reduce-note">動きを減らす設定のため、一日を流す見本は止めて朝のままにしています。</p><p class="clock-hint">ほかの画面へ移ると朝に戻ります（モックの限界）。</p></fieldset></details></header>
 <nav class="ruled-nav" aria-label="画面"><ul><li><a href="index.html" aria-current="page">トップ</a></li><li><a href="mailbox.html">郵便受け</a></li><li><a href="newspaper.html">新聞</a></li><li><a href="write.html">手紙を書く</a></li><li><a href="board.html">掲示板</a></li><li><a href="address-book.html">住所録</a></li><li><a href="map.html">地図</a></li><li><a href="profile.html">プロフィール</a></li></ul></nav>
 <main class="main">
 <h1 class="page-title himekuri">12月10日（木）の朝</h1>
@@ -41,6 +44,7 @@
 </section>
 </aside>
 </div>
+<fieldset class="zoom-bar paper-bar sel-bar"><legend>選んでいる印の見本</legend><label for="sel-a">A 二重の枠と朱の丸</label><label for="sel-b">B 朱の判子の枠</label><label for="sel-c">C 墨の傍線</label></fieldset>
 </main>
 <footer class="foot"><p>夕暮ヶ丘三丁目のモック（茶の間の朝刊）。届くのは朝便と夕便だけです。</p></footer>
 </div>
