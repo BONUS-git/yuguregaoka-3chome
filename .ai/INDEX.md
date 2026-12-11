@@ -59,7 +59,7 @@
 
 ## 画面のデザインのモック（`.ai/design/`）
 
-- `.ai/design/notes.md` — 選んだ案 C 茶の間の朝刊の意図・情報の優先順位・配色・文字と行間・ボタンの配置・レトロの質感・縦書きの紙面・地図の土台の絵・レスポンシブの方針・マスターに確かめてもらうこと・出典
+- `.ai/design/notes.md` — 選んだ案 C 茶の間の朝刊の意図・情報の優先順位・配色・文字と行間・ボタンの配置・レトロの質感・縦書きの紙面・地図の土台の絵・木と紙の素材・レスポンシブの方針・マスターに確かめてもらうこと・出典
 - `.ai/design/mock/c-chanoma-newspaper/index.html` — 案 C 茶の間の朝刊: トップ
 - `.ai/design/mock/c-chanoma-newspaper/welcome.html` — 案 C: 入口とログイン（M1）
 - `.ai/design/mock/c-chanoma-newspaper/register.html` — 案 C: 住所を選んで登録する（M1）

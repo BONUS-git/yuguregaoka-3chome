@@ -1,6 +1,7 @@
 @charset "utf-8";
-/* 茶の間の朝刊（モック）。新聞紙の灰白・墨・畳と襖の色。明朝（ラベルはゴシック）、本文 17px・行の高さ 1.85、いちばん小さい字は 14px。
-   題字の下に罫線で区切ったナビ（768px 未満は 4 列 × 2 段の格子）。柱時計は題字の右上。
+/* 茶の間の朝刊（モック）。新聞紙の灰白・墨・畳と襖の色・木の色。明朝（ラベルはゴシック）、本文 17px・行の高さ 1.85、いちばん小さい字は 14px。
+   骨組みは木、字は和紙の上: 題字は木の鴨居の板に掛けた紙の札、ナビは木の桟と紙の升の障子（768px 未満は 4 列 × 2 段）。
+   枠（紙面・地図・拡大と紙の色と時間帯の切り替え・日めくりの台）は木で、中と字は紙。柱時計は板の右。
    トップは茶の間の木枠の窓越しの街並みと、ちゃぶ台の上の折った朝刊（紙面の画像の上半分）と手紙。
    新聞は縦書きの紙面の画像（newspaper-sheet.svg）を拡大して読む。文字の版は「紙面の文字を読む」の中に横書きで置く。
    背景は昭和の路地（data: の SVG の層）に退色・粒・周辺減光を重ねる。時間帯（朝・昼・夕・夜）はラジオの兄弟セレクタで
@@ -29,6 +30,7 @@
   --edge: #bfb6a0;
   --wood: #6b4528;
   --chabudai: #5b3a24;
+  --wood-dark: #3a2414;
   --tatami: #a3a56b;
   --tint-m: rgba(255, 206, 140, 0.12);
   --tint-d: rgba(255, 255, 255, 0);
@@ -48,7 +50,11 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
   /* 判子とゴム印の枠の擦れ（紙の色の細かい欠け。枠の輪の中だけに出す） */
   --scuff: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .94 0 0 0 0 .91 0 0 0 0 .85 0 0 0 9 -5.2'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23s)'/%3E%3C/svg%3E");
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b23a2c' stroke-width='2'/%3E%3C/svg%3E");
+  /* 木目（横に長い feTurbulence を焦げ茶の筋にした層。地の色は background-color の木の色で敷く） */
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='480' height='240'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .09 0 0 0 0 .04 1.3 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='480' height='240' filter='url(%23w)'/%3E%3C/svg%3E");
+  /* 和紙の繊維（白い短い筋を縦横に重ねる。紙を明るくするだけで、字と地の比を下げない） */
+  --washi: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .4' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.6'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.4 .03' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23a)'/%3E%3Crect width='260' height='260' filter='url(%23b)'/%3E%3C/svg%3E");
+  --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b23a2c' stroke-width='2'/%3E%3C/svg%3E");
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -124,14 +130,16 @@ svg { max-width: 100%; }
 }
 
 /* ---- 3. 紙の素材（文字は不透明な紙の上にだけ置く） ---- */
-.panel, .card, .plate, .page-title, .lead, .main > .hint, .back, .foot, .clock-set, .status, .zip-check, .button {
+/* 和紙: 地の色・時間帯の光・白い繊維・ノイズ */
+.panel, .card, .plate, .page-title, .lead, .main > .hint, .back, .foot, .status, .zip-check, .button,
+.nameplate, .mock-note, .ruled-nav a, .zoom-bar label, .clock-set label {
   background-color: var(--paper);
-  background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
 }
 /* 紙の縁の焼け（文字の下。ぼかしは紙の中の余白より内側に届かない） */
-.panel, .card, .page-title, .lead, .main > .hint, .back, .foot, .status, .news, .envelope, .letter-paper, .news-tag { box-shadow: var(--burn), 0 2px 6px rgba(0, 0, 0, 0.3); }
+.panel, .card, .page-title, .lead, .main > .hint, .back, .foot, .status, .news, .envelope, .letter-paper, .news-tag, .nameplate { box-shadow: var(--burn), 0 2px 6px rgba(0, 0, 0, 0.3); }
 /* 新聞紙: 灰がかった地・網点・折り目 */
-.news, .item-news a, .masthead, .ruled-nav, .news-tag {
+.news, .item-news a, .news-tag {
   background-color: var(--news);
   background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(90deg, transparent calc(50% - 2px), rgba(0, 0, 0, 0.05) 50%, rgba(255, 255, 255, 0.35) calc(50% + 1px), transparent calc(50% + 3px)), radial-gradient(rgba(0, 0, 0, 0.06) 0.6px, transparent 1px), var(--noise);
   background-size: auto, auto, 4px 4px, auto;
@@ -146,11 +154,29 @@ svg { max-width: 100%; }
   background-color: var(--kraft);
   background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
 }
+/* 木の面: 字を載せない骨組み（題字の板・ナビの桟・紙面の枠・時計の箱）。木目の上にも時間帯の光を重ねる */
+.masthead, .ruled-nav, .sheet-viewer, .clock > summary {
+  background-color: var(--wood);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--wood-grain);
+}
+/* 木の枠に紙をはめたもの（拡大・紙の色・時間帯の切り替えと日めくり）: 枠の幅は半透明の焦げ茶で、下の木目が透ける。中は和紙 */
+.zoom-bar, .clock-set, .himekuri {
+  background:
+    linear-gradient(var(--tint), var(--tint)) padding-box, var(--washi) padding-box, var(--noise) padding-box,
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    linear-gradient(var(--tint), var(--tint)) border-box, var(--wood-grain) border-box,
+    linear-gradient(var(--wood), var(--wood)) border-box;
+}
+.zoom-bar legend, .clock-set legend {
+  padding: 0 0.5rem; border: 1px solid var(--wood-dark);
+  background-color: var(--paper); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+}
 
 /* ---- 4. 画面の骨組み ---- */
 .page { position: relative; min-height: 100vh; padding-bottom: 2rem; }
-.mock-note { margin: 0; padding: 0.5rem 1rem; font-family: var(--gothic); font-size: 0.875rem; line-height: 1.6; background: var(--note-bg); color: var(--ink); }
-.mock-note .tag { display: inline-block; margin-right: 0.5em; padding: 0 0.5em; background: var(--ink); color: #fff; }
+/* 上の帯は紙の帯で、下に木の線。札は墨の枠のゴム印（地は紙のまま） */
+.mock-note { margin: 0; padding: 0.5rem 1rem; font-family: var(--gothic); font-size: 0.875rem; line-height: 1.6; background-color: var(--note-bg); border-bottom: 4px solid var(--wood-dark); color: var(--ink); }
+.mock-note .tag { display: inline-block; margin-right: 0.5em; padding: 0 0.5em; border: 1.5px solid var(--ink); border-radius: 2px; color: var(--ink); font-weight: 700; }
 .main { display: block; padding: 1rem 0.75rem; }
 h1, h2, h3 { line-height: 1.45; }
 /* 見出しは活版の押し込み（字の下に紙の明るい縁。字の色と地の比は変わらない） */
@@ -239,15 +265,24 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .zip-boxes .zip-dash { width: auto; border: 0; background: none; }
 
 /* 地図: 土台の絵 town-map.svg を <img> で敷き、同じ viewBox の印の層を重ねる（白黒の印は TownMap.tsx と同じ形。案の色は枠の外だけ） */
-.map-frame { position: relative; background: #fff; border: 1px solid #808080; overflow: hidden; }
+/* 木の額縁は地図の外（枠の幅だけ）。中は白のまま */
+.map-frame {
+  position: relative; overflow: hidden;
+  border: 8px solid rgba(58, 36, 20, 0.35);
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(var(--tint), var(--tint)) border-box, var(--wood-grain) border-box, linear-gradient(var(--wood), var(--wood)) border-box;
+  box-shadow: inset 0 0 0 1px var(--wood-dark), 0 0 0 1px var(--wood-dark), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
 .map-base { display: block; width: 100%; height: auto; }
 .map-marks { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* 紙の色の見本: 古い地図の紙の色は土台にだけかける（印の層にはかけない） */
 .zoom-bar.paper-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .zoom-bar.paper-bar label { padding: 0.25rem 0.5rem; text-align: center; }
 #mc-sepia:checked ~ .map-frame .map-base { filter: sepia(0.55) saturate(0.9) brightness(0.97); }
-#mc-mono:checked ~ .paper-bar label[for="mc-mono"], #mc-sepia:checked ~ .paper-bar label[for="mc-sepia"] { background: var(--ink); color: var(--form); }
 #mc-mono:focus-visible ~ .paper-bar label[for="mc-mono"], #mc-sepia:focus-visible ~ .paper-bar label[for="mc-sepia"] { outline: 3px solid var(--shu); outline-offset: 2px; }
+/* 選んでいる印の見本（トップ。スクリプトなし）: 3 案を 3 列で切り替える */
+.zoom-bar.sel-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1rem; }
+.zoom-bar.sel-bar label { padding: 0.25rem 0.375rem; text-align: center; font-size: 0.875rem; line-height: 1.3; }
+#sel-a:focus-visible ~ .page label[for="sel-a"], #sel-b:focus-visible ~ .page label[for="sel-b"], #sel-c:focus-visible ~ .page label[for="sel-c"] { outline: 3px solid var(--shu); outline-offset: 2px; }
 .map-legend { list-style: none; padding: 0; margin: 0.75rem 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
 .map-legend li { display: flex; align-items: center; gap: 0.4rem; }
 .mark-swatch { width: 18px; height: 18px; flex: none; background: #fff; }
@@ -295,13 +330,13 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .news { margin: 0 0 1rem; padding: 1rem; }
 .sheet-reader { position: relative; margin: 0 0 1rem; }
 .zoom-input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.zoom-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem 0.75rem; border: 1px solid var(--ink); }
-.zoom-bar legend { padding: 0 0.25rem; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; }
-.zoom-bar label { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--ink); border-radius: 4px; background: var(--form); color: var(--ink); font-family: var(--gothic); font-weight: 700; cursor: pointer; }
-#z-1:checked ~ .zoom-bar label[for="z-1"], #z-2:checked ~ .zoom-bar label[for="z-2"], #z-3:checked ~ .zoom-bar label[for="z-3"], #z-4:checked ~ .zoom-bar label[for="z-4"] { background: var(--ink); color: var(--form); }
+.zoom-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem 0.75rem; border: 6px solid rgba(58, 36, 20, 0.35); box-shadow: inset 0 0 0 1px var(--wood-dark), 0 0 0 1px var(--wood-dark), 0 2px 6px rgba(0, 0, 0, 0.3); }
+.zoom-bar legend { font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; }
+.zoom-bar label { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--ink); border-radius: 4px; color: var(--ink); font-family: var(--gothic); font-weight: 700; cursor: pointer; }
 #z-1:focus-visible ~ .zoom-bar label[for="z-1"], #z-2:focus-visible ~ .zoom-bar label[for="z-2"], #z-3:focus-visible ~ .zoom-bar label[for="z-3"], #z-4:focus-visible ~ .zoom-bar label[for="z-4"] { outline: 3px solid var(--shu); outline-offset: 2px; }
 /* 枠の中だけを右上から送る（direction: rtl で最初の位置を右端にする。ページは横に送らない） */
-.sheet-viewer { direction: rtl; overflow: auto; max-height: 78vh; border: 1px solid var(--ink); background: #3a2a20; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); overscroll-behavior: contain; }
+/* 紙面の枠は木の板の地に木の枠（枠の幅は半透明の焦げ茶で、下の木目が透ける） */
+.sheet-viewer { direction: rtl; overflow: auto; max-height: 78vh; border: 6px solid rgba(26, 16, 8, 0.4); background-color: var(--chabudai); box-shadow: 0 0 0 1px var(--wood-dark), 0 3px 8px rgba(0, 0, 0, 0.45); overscroll-behavior: contain; }
 .sheet-wrap { position: relative; display: block; width: min(100%, calc(76vh * 1200 / 1700)); margin: 0 auto; direction: ltr; }
 #z-2:checked ~ .sheet-viewer .sheet-wrap { width: 200%; }
 #z-3:checked ~ .sheet-viewer .sheet-wrap { width: 300%; }
@@ -358,60 +393,99 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .session dt { color: var(--muted); font-size: 0.875rem; }
 .session dd { margin: 0; }
 .session form { margin: 0; }
-.session-current { display: inline-block; margin: 0.25rem 0 0; padding: 0 0.75em; background: var(--ink); color: var(--form); font-size: 0.875rem; font-weight: 700; }
+.session-current { display: inline-flex; align-items: center; margin: 0.25rem 0 0; padding: 0 0.75em; border: 3px double var(--ink); color: var(--ink); font-size: 0.875rem; font-weight: 700; }
 
 /* 柱時計の形の時間帯の切り替え（見本。題字の右上。開くと下に並ぶ） */
 .clock { position: absolute; top: 0.375rem; right: 0.5rem; z-index: 30; font-family: var(--gothic); text-align: left; }
 .clock > summary {
   list-style: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; min-height: 76px; margin-left: auto; padding: 5px 3px 6px;
-  border: 2px solid #3a2414; border-radius: 32px 32px 6px 6px;
-  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 5px, rgba(0, 0, 0, 0.12) 5px 6px) #6b4528;
-  color: #fbf1de; cursor: pointer; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  border: 2px solid var(--wood-dark); border-radius: 32px 32px 6px 6px;
+  color: var(--ink); cursor: pointer; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
 }
+/* 木の上のフォーカスは、紙の色の輪の上に朱の輪を出す */
+.clock > summary:focus-visible, .time-input:focus-visible ~ .page .clock > summary { box-shadow: 0 0 0 7px var(--paper), 0 3px 8px rgba(0, 0, 0, 0.4); }
 .clock > summary::-webkit-details-marker { display: none; }
 .clock-face { position: relative; width: 34px; height: 34px; border: 3px solid #c9a24a; border-radius: 50%; background: #f8f1df; }
 .clock-face::before, .clock-face::after { content: ""; position: absolute; left: 50%; bottom: 50%; width: 2px; margin-left: -1px; background: #2a2018; transform-origin: 50% 100%; }
 .clock-face::before { height: 8px; transform: rotate(-120deg); }
 .clock-face::after { height: 12px; }
-.clock-text { font-size: 0.875rem; font-weight: 700; line-height: 1.2; }
+/* 時計の字は木の箱に貼った紙の札 */
+.clock-text { padding: 0 2px; border-radius: 2px; background-color: var(--paper); background-image: linear-gradient(var(--tint), var(--tint)); font-size: 0.875rem; font-weight: 700; line-height: 1.2; }
 .clock-set {
   position: absolute; top: 100%; right: 0;
   display: grid; grid-template-columns: repeat(4, 48px); gap: 0.375rem; width: max-content; max-width: calc(100vw - 1.5rem);
-  margin: 0.375rem 0 0; padding: 0.5rem 0.75rem 0.75rem; border: 2px solid #3a2414; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  margin: 0.375rem 0 0; padding: 0.5rem 0.75rem 0.75rem; border: 6px solid rgba(58, 36, 20, 0.35);
+  box-shadow: inset 0 0 0 1px var(--wood-dark), 0 0 0 1px var(--wood-dark), 0 3px 8px rgba(0, 0, 0, 0.4);
 }
-.clock-set legend { padding: 0 0.25rem; font-size: 0.875rem; font-weight: 700; }
-.clock-set label { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 2px solid var(--ink); border-radius: 50%; background: var(--form); color: var(--ink); font-weight: 700; cursor: pointer; }
+.clock-set legend { font-size: 0.875rem; font-weight: 700; }
+.clock-set label { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 2px solid var(--ink); border-radius: 50%; color: var(--ink); font-weight: 700; cursor: pointer; }
 .clock-set label[for="t-cycle"] { grid-column: 1 / -1; border-radius: 6px; }
 .reduce-note, .clock-hint { grid-column: 1 / -1; max-width: 13.5rem; margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--muted); }
-#t-morning:checked ~ .page label[for="t-morning"], #t-day:checked ~ .page label[for="t-day"], #t-evening:checked ~ .page label[for="t-evening"], #t-night:checked ~ .page label[for="t-night"], #t-cycle:checked ~ .page label[for="t-cycle"] { background: var(--ink); color: var(--form); }
+/* 選んでいる状態（今の画面のナビ・拡大の段・紙の色・時間帯・今のセッション）: 地は紙のまま字は紙の上。印の形はマスターに確かめるので、
+   3 案をトップの「選んでいる印の見本」で切り替える（ほかの画面は案 A）。
+   案 A 墨の二重の枠と朱の丸・案 B 朱の判子の枠と朱の字・案 C 字の下の墨の太い傍線 */
+.page { --sel-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); --sel-color: var(--ink); --sel-dot: block; }
+#sel-b:checked ~ .page { --sel-shadow: inset 0 0 0 3px var(--shu-text), inset 0 0 0 5px var(--paper); --sel-color: var(--shu-text); --sel-dot: none; }
+#sel-c:checked ~ .page { --sel-shadow: inset 0 -6px 0 0 var(--paper), inset 0 -10px 0 0 var(--ink); --sel-color: var(--ink); --sel-dot: none; }
+.ruled-nav a[aria-current="page"],
+#z-1:checked ~ .zoom-bar label[for="z-1"], #z-2:checked ~ .zoom-bar label[for="z-2"], #z-3:checked ~ .zoom-bar label[for="z-3"], #z-4:checked ~ .zoom-bar label[for="z-4"],
+#mc-mono:checked ~ .paper-bar label[for="mc-mono"], #mc-sepia:checked ~ .paper-bar label[for="mc-sepia"],
+#t-morning:checked ~ .page label[for="t-morning"], #t-day:checked ~ .page label[for="t-day"], #t-evening:checked ~ .page label[for="t-evening"], #t-night:checked ~ .page label[for="t-night"], #t-cycle:checked ~ .page label[for="t-cycle"],
+#sel-a:checked ~ .page label[for="sel-a"], #sel-b:checked ~ .page label[for="sel-b"], #sel-c:checked ~ .page label[for="sel-c"] {
+  box-shadow: var(--sel-shadow); color: var(--sel-color);
+}
+.ruled-nav a[aria-current="page"]::before,
+#z-1:checked ~ .zoom-bar label[for="z-1"]::before, #z-2:checked ~ .zoom-bar label[for="z-2"]::before, #z-3:checked ~ .zoom-bar label[for="z-3"]::before, #z-4:checked ~ .zoom-bar label[for="z-4"]::before,
+#mc-mono:checked ~ .paper-bar label[for="mc-mono"]::before, #mc-sepia:checked ~ .paper-bar label[for="mc-sepia"]::before,
+#t-morning:checked ~ .page label[for="t-morning"]::before, #t-day:checked ~ .page label[for="t-day"]::before, #t-evening:checked ~ .page label[for="t-evening"]::before, #t-night:checked ~ .page label[for="t-night"]::before, #t-cycle:checked ~ .page label[for="t-cycle"]::before,
+#sel-a:checked ~ .page label[for="sel-a"]::before, #sel-b:checked ~ .page label[for="sel-b"]::before, #sel-c:checked ~ .page label[for="sel-c"]::before,
+.session-current::before {
+  content: ""; display: var(--sel-dot); flex: none; width: 8px; height: 8px; margin-right: 0.3em; border-radius: 50%; background: var(--shu);
+}
 #t-morning:focus-visible ~ .page label[for="t-morning"], #t-day:focus-visible ~ .page label[for="t-day"], #t-evening:focus-visible ~ .page label[for="t-evening"], #t-night:focus-visible ~ .page label[for="t-night"], #t-cycle:focus-visible ~ .page label[for="t-cycle"], .time-input:focus-visible ~ .page .clock > summary { outline: 3px solid var(--shu); outline-offset: 2px; }
 
-/* ---- 5. 茶の間の朝刊の形: 題字と罫線のナビ、茶の間の窓とちゃぶ台、折った朝刊 ---- */
+/* ---- 5. 茶の間の朝刊の形: 木の板の題字と障子のナビ、茶の間の窓とちゃぶ台、折った朝刊 ---- */
 .masthead, .ruled-nav { max-width: 64rem; margin: 0 auto; }
-/* 左右に柱時計の幅（3.75rem）を空け、題字と時計が重ならないようにする */
-.masthead { position: relative; padding: 0.5rem 3.75rem 0.25rem; text-align: center; }
+/* 題字は木の鴨居の板に掛けた紙の札。左右に柱時計の幅（3.75rem）を空け、札と時計が重ならないようにする */
+.masthead { position: relative; padding: 0.5rem 3.75rem; text-align: center; border-top: 4px solid var(--wood-dark); border-bottom: 3px solid var(--wood-dark); }
+.nameplate { max-width: 32rem; margin: 0 auto; padding: 0.25rem 0.5rem; border: 1px solid var(--wood-dark); }
 .masthead-date, .whoami { margin: 0; font-family: var(--gothic); font-size: 0.875rem; color: var(--muted); }
 .brand { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(1.625rem, 7vw, 2.75rem); font-weight: 800; letter-spacing: 0.15em; line-height: 1.2; color: var(--ink); text-decoration: none; }
-.logged-out .masthead { border-bottom: 4px double var(--ink); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
-.ruled-nav { border-top: 4px double var(--ink); border-bottom: 1px solid var(--ink); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
-/* スマホの幅: 4 列 × 2 段の罫線の格子（上の段は トップ・郵便受け・新聞・手紙を書く） */
-.ruled-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ruled-nav li { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.ruled-nav li:nth-child(4n) { border-right: 0; }
-.ruled-nav li:nth-child(n+5) { border-bottom: 0; }
-.ruled-nav a { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 0.25rem; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ink); text-decoration: none; }
-.ruled-nav a[aria-current="page"] { background: var(--ink); color: var(--news); }
-/* トップ: 日めくり・茶の間の木枠の窓（中は透かして街並みを見せる）・ちゃぶ台 */
-.himekuri { padding: 0.5rem 1rem; border-top: 10px solid #3a2a20; text-align: center; }
+/* ナビのない画面は、板の下に木の敷居 */
+.logged-out .masthead { border-bottom: 8px solid var(--wood-dark); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
+/* ナビは障子: 地は木で、格子の隙間（4px）が桟、升は紙 */
+.ruled-nav { padding: 4px; border-bottom: 4px solid var(--wood-dark); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
+/* スマホの幅: 4 列 × 2 段の格子（上の段は トップ・郵便受け・新聞・手紙を書く） */
+.ruled-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.ruled-nav a { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 48px; padding: 0 0.25rem; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ink); text-decoration: none; box-shadow: inset 0 0 6px rgba(120, 78, 30, 0.22); }
+/* 木の桟の中のフォーカスの輪は、紙の升の内側に出す */
+.ruled-nav a:focus-visible { outline-offset: -4px; }
+/* トップ: 日めくり（木目の台に紙）・茶の間の木枠の窓（中は透かして街並みを見せる）・ちゃぶ台 */
+.himekuri { padding: 0.5rem 1rem; border-top: 12px solid rgba(26, 16, 8, 0.35); text-align: center; }
+/* 窓の枠と桟は木目の板。枠は輪の形の mask、桟は 2 本の帯の mask で切り抜き、中は透かす */
 .chanoma-window {
-  height: 18vh; min-height: 6rem; border: 14px solid var(--wood); border-bottom-width: 18px;
-  background-image: linear-gradient(90deg, transparent calc(50% - 4px), var(--wood) calc(50% - 4px), var(--wood) calc(50% + 4px), transparent calc(50% + 4px)), linear-gradient(transparent calc(38% - 3px), var(--wood) calc(38% - 3px), var(--wood) calc(38% + 3px), transparent calc(38% + 3px));
-  box-shadow: inset 0 0 0 2px #3a2414, 0 3px 8px rgba(0, 0, 0, 0.45);
+  position: relative; height: 18vh; min-height: 6rem; border: 14px solid transparent; border-bottom-width: 18px;
+  box-shadow: inset 0 0 0 2px var(--wood-dark), 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.chanoma-window::before, .chanoma-window::after {
+  content: ""; position: absolute; pointer-events: none;
+  background-color: var(--wood); background-image: linear-gradient(var(--tint), var(--tint)), var(--wood-grain);
+}
+.chanoma-window::before {
+  inset: -14px -14px -18px; padding: 14px 14px 18px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.chanoma-window::after {
+  inset: 0;
+  -webkit-mask: linear-gradient(90deg, transparent calc(50% - 4px), #000 calc(50% - 4px), #000 calc(50% + 4px), transparent calc(50% + 4px)), linear-gradient(transparent calc(38% - 3px), #000 calc(38% - 3px), #000 calc(38% + 3px), transparent calc(38% + 3px));
+  mask: linear-gradient(90deg, transparent calc(50% - 4px), #000 calc(50% - 4px), #000 calc(50% + 4px), transparent calc(50% + 4px)), linear-gradient(transparent calc(38% - 3px), #000 calc(38% - 3px), #000 calc(38% + 3px), transparent calc(38% + 3px));
 }
 .chabudai {
   margin: 1rem 0 0; padding: 1.25rem 0.75rem 1.5rem; border-radius: 18px 18px 28px 28px;
-  background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0) 60%), repeating-linear-gradient(170deg, rgba(0, 0, 0, 0) 0 14px, rgba(0, 0, 0, 0.14) 14px 16px) var(--chabudai);
-  box-shadow: inset 0 0 0 3px #3a2414, 0 6px 12px rgba(0, 0, 0, 0.45);
+  background-color: var(--chabudai);
+  background-image: linear-gradient(var(--tint), var(--tint)), radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0) 60%), var(--wood-grain);
+  box-shadow: inset 0 0 0 3px var(--wood-dark), 0 6px 12px rgba(0, 0, 0, 0.45);
 }
 /* 折った朝刊: 紙面の画像の上半分を見せ、下に見出しの札と「朝刊を開く」 */
 .front-page { margin: 0 0 1rem; }
@@ -435,8 +509,6 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
   .main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
   .screen-letter .main, .screen-write .main { max-width: 40rem; }
   .ruled-nav ul { display: flex; flex-wrap: wrap; justify-content: center; }
-  .ruled-nav li, .ruled-nav li:nth-child(n+5) { border-bottom: 0; border-right: 1px solid var(--ink); }
-  .ruled-nav li:last-child { border-right: 0; }
   .ruled-nav a { padding: 0 0.75rem; }
   .chabudai { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 1rem; align-items: start; padding: 1.5rem; }
   .chabudai > * { margin: 0; }
