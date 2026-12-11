@@ -4,25 +4,24 @@
 
 - 段階: 実装
 - 今の M: M1
-- デザイン: 確認待ち
-- 点検 1 件
+- 点検 2 件
 - チケット 150/150
 - TC 87/87
 - FR の TC 22/22
-- gaps のチケットなし 0
+- gaps のチケットなし 1
 - CI はコンソールで
 - 今決める 0
 
 ## 達成の事実
 - [x] MVP（`.ai/mvp.md`）をマスターが確かめている
-- [ ] デザインのモック（`.ai/design/mock/`）をマスターが確かめている
+- [x] デザインのモック（`.ai/design/mock/`）をマスターが確かめている
 - [x] `.ai/roadmap.md` に今の M（M1）の FR の一覧があり、読めない範囲がない
 - [x] M1 のチケット（`M: M1`）があり、すべて done
 - [x] M1 の done のチケットの受け入れ確認に持ち越しの項目がない（持ち越すなら `.ai/gaps.md` の行にして、その G-NNN を書く）
 - [x] M1 の FR にすべてテスト項目（`.ai/tests/test-plan.md` の TC）がある
 - [x] M1 の TC のテストがすべて通っている（skip と結果のないものは通っていない）
 - [?] CI（GitHub Actions）が緑（マージの時点では未確定。コンソールで見る）
-- [x] M1 に向かう gaps の行（`[外待ち]` の行を除く）にすべてチケットがある
+- [ ] M1 に向かう gaps の行（`[外待ち]` の行を除く）にすべてチケットがある
 - [x] M1 に向かう `[外待ち]` の gaps の行がない（外の作業が済んだら、印を外してチケットを切るか、行を閉じる）
 - [x] 地図（`.ai/INDEX.md`）に切れも漏れもない
 - [x] M1 の FR にかかわる図があり、その「確かめた M」が M1
@@ -275,3 +274,5 @@
 - G-109（M1）YGO-169 で、`index.html` が `<script type="module">` で読む画面を描くスクリプトの入口 `src/client/main.tsx`（`#root` に描く）と、`#/register`（既定）と `#/map` で登録の画面と地図の画面を開き分ける `src/client/ClientRoot.tsx`、`package.json` の `dev:client`（Vite、`127.0.0.1:5173`）と `build` を作った。設定は最上位の `vite.config.ts` で、web のサーバーの入口（G-088、M2）がなくても開発のサーバーだけが候補・入居の一覧・`/me`・登録・土台の SVG に架空の値の偽の応答を返し、`CLIENT_DEV_API_TARGET` に値があればループバックの web へ中継する（`environment.md` §3.2・§8.1）。M1 の TC は入口のスクリプトを使わず部品を jsdom で描き、MC-001〜MC-003 の結果はマスターが確かめる。YGO-169 の受け入れ確認 4 のうち、組み立てが通るか（`vite build`）と `dev:client` で 2 つの画面が開けるかの確かめは、YGO-169 の中で vite を動かせなかったので G-110 に移した。この行で作るものは YGO-169 で作り終え、確かめの残りは G-110 が受け持つので、この行の残りはない
 - G-110（M1）YGO-170 で、`scripts/check.sh` の 1 の段の続きに vite build の段を作った（`environment.md` §4.1 の 1）。`index.html` か `vite.config.ts` があるとき、`CLIENT_DEV_API_TARGET` を空にして `npx --no-install vite build` をネットワークなしで動かし、出力はレポジトリの外の一時ディレクトリに書いて消すので `git status` に出ない `[assumed]`。`scripts.build` がない・`node_modules/vite` がない・組み立てが失敗したときは「vite build の段:」で始まる理由を出して失敗し、どちらのファイルもないときは止めない。この振る舞いは TC-101 のシェルのテスト `test/sh/test_TC_101_check_vite_build.sh`（8 件）で確かめる。本物の入口 `src/client/main.tsx` と `vite.config.ts` は直さずに組み立てが通り、`check.sh` は `check: ok` で終わった。ジョブの側の残りはない。`npm run dev:client` が web なしで `#/register` と `#/map` の 2 つの画面を開けるかは、開発のサーバーを起こして終わる確かめにならないので `check.sh` に入れず、マスターが MC-001〜MC-003 の手順の最初で `dev:client` を起こして確かめる（A-21）
 - G-111（M6）YGO-149 の受け入れ確認 9。トークンのセッション（FR-130、ADR-0116）が退去で無効になることは、M6 の退去の TC が確かめる（ADR-0113 の D2。`tests/test-plan.md` の「M1 の外の TC」の M6 の行）。M1 の TC-094・TC-095 は期限・取り消し・再認証・流量の制限・CSRF を確かめ、退去は確かめない。トークンのセッションは Cookie のセッションと同じ `sessions` の行なので、退去の受付が同じく無効にし（ADR-0091 の D7）、J7 の手順 0 が消す（ADR-0091 の D8）。閉じる条件: M6 の退去の TC で、退去のあと Cookie とトークンの両方のセッションが 401 になることを確かめる
+- G-112（M1）`check:consolidation` の M1 の範囲の点検で、open のチケット YGO-150（iOS の WebView のアプリ、MVP の後）の 3 行目が `M: MVP の後` で、`M: M<n>` の形でない。YGO-150 の 3 行目を `M: M7` に直し、本文に「M7 は MVP の後の最初の段階で、`roadmap.md` に M7 の行を置くのは MVP の後の段階を計画する変更」と書く `[assumed]`。M6 にしないのは、M6 の達成が MVP の後の作業を待つことになるから。`roadmap.md`・`mvp.md` は変えない（`mvp.md` の中身も参照も変えない）。この回は `.ai/triage.md` と `.ai/gaps.md` だけを変えるので、次のジョブの変更で、題に G-112 を付けた M1 のチケット（`roadmap.md` §4 に行を置く。受け持つ TC はない）を切り、同じ変更で YGO-150 の 3 行目を直して done にする。閉じる条件: YGO-150 の 2〜4 行目が `状態:`・`M: M<n>`・`種類:` の順で、`check:consolidation` の点検が 0 件
+- G-113（M2）R-103（見直し 0014）。指摘は秘書の固定コードの「M1 に向かう gaps の行にすべてチケットがある」の点検の数え方で、どの FR も M も指さないので M2 に向ける。2026-12-11 の秘書の指示で、閉じていない行は題にその G-NNN を持つ open のチケットがなければ数え、done のチケットでは満たさない形になり、直し方の案のとおりになった。指摘の場所の G-103 も閉じている。ジョブが作るものはないので、残りはない
