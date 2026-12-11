@@ -1,8 +1,11 @@
 @charset "utf-8";
-/* 案 C 茶の間の朝刊（モック）。新聞紙の灰白・墨・畳と襖の色。明朝（ラベルはゴシック）、本文 16px、余白は詰める。
-   題字の下に罫線で区切ったナビ。トップは茶の間の木枠の窓越しの街並みと、ちゃぶ台の上の朝刊と手紙。新聞の見出しは縦書き。
-   背景は昭和の路地（data: の SVG の層）。時間帯（朝・昼・夕・夜）はラジオの兄弟セレクタで層の opacity を切り替え、
-   2.4 秒で溶け合わせる。街灯は裸電球（暖色）。スクリプト・外のフォント・外の画像・画像ファイルは使わない。
+/* 茶の間の朝刊（モック）。新聞紙の灰白・墨・畳と襖の色。明朝（ラベルはゴシック）、本文 17px・行の高さ 1.85、いちばん小さい字は 14px。
+   題字の下に罫線で区切ったナビ（768px 未満は 4 列 × 2 段の格子）。柱時計は題字の右上。
+   トップは茶の間の木枠の窓越しの街並みと、ちゃぶ台の上の折った朝刊（紙面の画像の上半分）と手紙。
+   新聞は縦書きの紙面の画像（newspaper-sheet.svg）を拡大して読む。文字の版は「紙面の文字を読む」の中に横書きで置く。
+   背景は昭和の路地（data: の SVG の層）に退色・粒・周辺減光を重ねる。時間帯（朝・昼・夕・夜）はラジオの兄弟セレクタで
+   層の opacity を切り替え、2.4 秒で溶け合わせる。街灯は裸電球（暖色）。質感の層はどれも文字の下に置く。
+   スクリプト・外のフォント・外の画像は使わない（画像は同じディレクトリの紙面の SVG だけ）。
    幅 360px から崩れない（ADR-0114）。押せるところは 44px 以上。 */
 @property --tint { syntax: "<color>"; inherits: true; initial-value: rgba(255, 206, 140, 0.12); }
 :root {
@@ -31,7 +34,8 @@
   --tint-d: rgba(255, 255, 255, 0);
   --tint-e: rgba(255, 150, 90, 0.16);
   --tint-n: rgba(255, 170, 80, 0.22);
-  --clock-bottom: 0.75rem;
+  /* 紙の縁の焼け（ぼかしは 8px まで。紙の中の余白は 0.5rem 以上なので文字に届かない） */
+  --burn: inset 0 0 8px rgba(120, 78, 30, 0.26);
   --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDPMincho", "Noto Serif JP", serif;
   --gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "BIZ UDPGothic", "Noto Sans JP", "Meiryo", sans-serif;
   /* 紙の地のノイズ（feTurbulence。最も濃いところで 12%） */
@@ -40,6 +44,10 @@
   --stamp-mini: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Crect width='30' height='36' fill='%23fbf6ea'/%3E%3Crect x='.75' y='.75' width='28.5' height='34.5' fill='none' stroke='%23b9ab8c' stroke-width='1.5' stroke-dasharray='2 2'/%3E%3Crect x='4' y='4' width='22' height='28' fill='%23d9e4d0'/%3E%3Ccircle cx='15' cy='20' r='7' fill='%23e07a32'/%3E%3Cpath d='M15 13q3-4 6-3q-2 3-6 3z' fill='%234f6b3a'/%3E%3C/svg%3E");
   /* 「投函する」の丸ポストの形 */
   --post-icon: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Cpath d='M3 9a7 7 0 0 1 14 0v15H3z' fill='%23fff'/%3E%3Crect x='1' y='24' width='18' height='3' fill='%23fff'/%3E%3Crect x='6' y='11' width='8' height='2' fill='%23a8321e'/%3E%3C/svg%3E");
+  /* 背景の写真の粒（街並みの上・紙の下） */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* 判子とゴム印の枠の擦れ（紙の色の細かい欠け。枠の輪の中だけに出す） */
+  --scuff: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .94 0 0 0 0 .91 0 0 0 0 .85 0 0 0 9 -5.2'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23s)'/%3E%3C/svg%3E");
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b23a2c' stroke-width='2'/%3E%3C/svg%3E");
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -49,8 +57,8 @@ body {
   background: #141a33;
   color: var(--ink);
   font-family: var(--mincho);
-  font-size: 16px;
-  line-height: 1.75;
+  font-size: 17px;
+  line-height: 1.85;
   overflow-wrap: anywhere;
 }
 a { color: var(--link); text-underline-offset: 0.2em; }
@@ -60,7 +68,11 @@ svg { max-width: 100%; }
 
 /* ---- 1. 街並みの背景（飾り。文字は載せない） ---- */
 .time-input { position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.town { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.town { position: fixed; inset: 0; z-index: -1; overflow: hidden; filter: sepia(0.35) saturate(0.85); }
+/* 写真の粒と周辺減光（街並みの層の上に重ねる飾り。文字は載せない） */
+.town::before, .town::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.town::before { z-index: 1; background-image: var(--grain); }
+.town::after { z-index: 2; background-image: radial-gradient(ellipse at 50% 45%, rgba(30, 20, 10, 0) 55%, rgba(30, 20, 10, 0.5) 100%); }
 .layer {
   position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease;
   background-repeat: no-repeat; background-position: center bottom; background-size: cover;
@@ -116,8 +128,10 @@ svg { max-width: 100%; }
   background-color: var(--paper);
   background-image: linear-gradient(var(--tint), var(--tint)), var(--noise);
 }
+/* 紙の縁の焼け（文字の下。ぼかしは紙の中の余白より内側に届かない） */
+.panel, .card, .page-title, .lead, .main > .hint, .back, .foot, .status, .news, .envelope, .letter-paper, .news-tag { box-shadow: var(--burn), 0 2px 6px rgba(0, 0, 0, 0.3); }
 /* 新聞紙: 灰がかった地・網点・折り目 */
-.news, .item-news a, .masthead, .ruled-nav {
+.news, .item-news a, .masthead, .ruled-nav, .news-tag {
   background-color: var(--news);
   background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(90deg, transparent calc(50% - 2px), rgba(0, 0, 0, 0.05) 50%, rgba(255, 255, 255, 0.35) calc(50% + 1px), transparent calc(50% + 3px)), radial-gradient(rgba(0, 0, 0, 0.06) 0.6px, transparent 1px), var(--noise);
   background-size: auto, auto, 4px 4px, auto;
@@ -134,18 +148,20 @@ svg { max-width: 100%; }
 }
 
 /* ---- 4. 画面の骨組み ---- */
-.page { min-height: 100vh; padding-bottom: 8rem; }
-.mock-note { margin: 0; padding: 0.5rem 1rem; font-family: var(--gothic); font-size: 0.8125rem; line-height: 1.6; background: var(--note-bg); color: var(--ink); }
+.page { position: relative; min-height: 100vh; padding-bottom: 2rem; }
+.mock-note { margin: 0; padding: 0.5rem 1rem; font-family: var(--gothic); font-size: 0.875rem; line-height: 1.6; background: var(--note-bg); color: var(--ink); }
 .mock-note .tag { display: inline-block; margin-right: 0.5em; padding: 0 0.5em; background: var(--ink); color: #fff; }
 .main { display: block; padding: 1rem 0.75rem; }
 h1, h2, h3 { line-height: 1.45; }
-h2 { font-size: 1.0625rem; margin: 1.5rem 0 0.75rem; }
-.page-title { display: table; margin: 0.5rem 0 1rem; padding: 0.25rem 0.875rem; font-size: 1.375rem; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
-.lead, .main > .hint, .back { display: table; margin: 0 0 1rem; padding: 0.375rem 0.875rem; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
-.foot { margin: 0 0.75rem 1rem; padding: 0.375rem 0.875rem; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
-.foot p { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+/* 見出しは活版の押し込み（字の下に紙の明るい縁。字の色と地の比は変わらない） */
+h1, h2, h3, .brand { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+h2 { font-size: 1.1875rem; margin: 1.5rem 0 0.75rem; }
+.page-title { display: table; margin: 0.5rem 0 1rem; padding: 0.5rem 0.875rem; font-size: 1.5rem; }
+.lead, .main > .hint, .back { display: table; margin: 0 0 1rem; padding: 0.5rem 0.875rem; }
+.foot { margin: 0 0.75rem 1rem; padding: 0.5rem 0.875rem; }
+.foot p { margin: 0; font-size: 0.875rem; color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.875rem; }
-.panel, .card { margin: 0 0 1rem; padding: 1rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.panel, .card { margin: 0 0 1rem; padding: 1rem; }
 .panel > h2:first-child, .card > h2:first-child { margin-top: 0; }
 .intro { padding: 0.5rem 0; }
 
@@ -182,9 +198,9 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; }
 .choice input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--shu); }
 .choices .choice { border-bottom: 1px dashed var(--edge); }
-/* ボタン: ふつうは墨のゴム印、強いものは朱の判子、「投函する」は丸ポストの朱 */
+/* ボタン: ふつうは墨のゴム印、主の操作（1 画面に 1 つ）は朱の判子、「投函する」は丸ポストの朱、消す操作は朱のゴム印 */
 .button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.375rem 1.125rem;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.375rem 1.125rem;
   border: 2px solid var(--stamp); border-radius: 4px;
   box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--stamp), 0 1px 2px rgba(0, 0, 0, 0.25);
   color: var(--stamp); font: inherit; font-family: var(--gothic); font-weight: 700; letter-spacing: 0.08em; text-decoration: none; cursor: pointer;
@@ -197,8 +213,22 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
   border-radius: 1.5rem 1.5rem 6px 6px; padding-left: 2.75rem;
   background-image: var(--post-icon); background-repeat: no-repeat; background-position: 1rem center; background-size: 16px 22px;
 }
+.button.danger {
+  border-color: var(--shu-rule); color: var(--shu-text);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--shu-rule), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+/* 枠の擦れ: 枠の外側の輪（4px）だけに紙の色の欠けを重ねる。字は輪の内側の余白の中なので、比は変わらない */
+.button::after {
+  content: ""; position: absolute; inset: -2px; padding: 4px; border-radius: inherit; pointer-events: none;
+  background-image: var(--scuff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* 消す操作は罫線で区切った別の欄に置く */
+.danger-zone { margin: 1.5rem 0 0; padding: 1rem 0 0; border-top: 1px dashed var(--ink); }
+.danger-zone form, .danger-zone p { margin: 0; }
 .notice { padding: 0.5rem 0.75rem; border: 2px solid var(--shu-rule); font-weight: 700; }
-.status { padding: 0.75rem 1rem; border: 1px solid var(--edge); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+.status { padding: 0.75rem 1rem; border: 1px solid var(--edge); }
 .status.alert { border: 2px solid var(--shu-rule); }
 .samples h2 { font-size: 0.9375rem; margin-top: 1rem; }
 .back a, .card-link a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; }
@@ -221,12 +251,16 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .round { margin: 0 0 1rem; }
 .round-name { font-size: 0.9375rem; margin: 0 0 0.5rem; color: var(--link); }
 .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-.item a { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; min-height: 52px; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); color: var(--ink); text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.items { gap: 0.625rem; }
+.item a { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; min-height: 60px; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 6px rgba(120, 78, 30, 0.2), 0 1px 3px rgba(0, 0, 0, 0.25); }
 .item-letter a { padding-right: 3.25rem; }
 .item-letter a::after { content: ""; position: absolute; top: 0.5rem; right: 0.625rem; width: 26px; height: 32px; background: var(--stamp-mini) no-repeat center / contain; }
-.item .kind { font-family: var(--gothic); font-size: 0.75rem; font-weight: 700; line-height: 1.7; padding: 0 0.5em; border: 1.5px solid currentColor; }
+.item .kind { font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; line-height: 1.6; padding: 0 0.5em; border: 1.5px solid currentColor; }
 .item-news .what { font-weight: 700; letter-spacing: 0.05em; }
 .item-letter .what { flex-basis: 100%; color: var(--muted); font-size: 0.9375rem; }
+/* 新聞の行の紙面の切り抜き（右上の題字のあたり） */
+.clip { position: relative; flex: none; width: 44px; height: 44px; overflow: hidden; border: 1px solid var(--edge); background: #e9e2cf; }
+.clip img { position: absolute; top: -6px; right: -4px; width: 200px; max-width: none; height: auto; }
 
 /* 手紙: 封筒と便箋 */
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0; }
@@ -236,46 +270,79 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .actions { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .actions form { margin: 0; }
 .letter { margin: 0 0 1rem; }
-.envelope { padding: 1rem; border: 1px solid #b9a67f; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.envelope { padding: 1rem; border: 1px solid #b9a67f; }
 .envelope::after { content: ""; display: block; clear: both; }
 .envelope-marks { float: right; width: 8.5rem; margin: 0 0 0.5rem 0.75rem; }
 .envelope-marks svg { display: block; width: 100%; height: auto; }
 .env-zip { display: flex; gap: 3px; margin: 0 0 0.75rem; }
 .env-zip span { width: 14px; height: 20px; border: 1.5px solid var(--zip-red); }
 .envelope .page-title { display: block; margin: 0 0 0.5rem; padding: 0; background: none; box-shadow: none; }
-.letter-paper { --lh: 2.125rem; position: relative; margin: -0.25rem 0.5rem 0; padding: var(--lh) 1.25rem; line-height: var(--lh); border-left: 3px double var(--rule); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); }
+.letter-paper { --lh: 2.125rem; position: relative; margin: -0.25rem 0.5rem 0; padding: var(--lh) 1.25rem; line-height: var(--lh); border-left: 3px double var(--rule); }
 .letter-paper p { margin: 0 0 var(--lh); }
 .letter-paper p:last-child { margin-bottom: 0; text-align: right; }
 .sent { list-style: none; padding: 0; margin: 0; }
 .sent li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.6rem 0; border-bottom: 1px dashed var(--edge); }
 .sent .state { color: var(--muted); font-size: 0.875rem; }
 
-/* 新聞: 題字の下の二重線・段の罫線 */
-.news { margin: 0 0 1rem; padding: 1rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+/* 新聞: 縦書きの紙面の画像を拡大して読む（スクリプトなし。拡大の段はラジオの兄弟セレクタ） */
+.news { margin: 0 0 1rem; padding: 1rem; }
+.sheet-reader { position: relative; margin: 0 0 1rem; }
+.zoom-input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.zoom-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem 0.75rem; border: 1px solid var(--ink); }
+.zoom-bar legend { padding: 0 0.25rem; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; }
+.zoom-bar label { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--ink); border-radius: 4px; background: var(--form); color: var(--ink); font-family: var(--gothic); font-weight: 700; cursor: pointer; }
+#z-1:checked ~ .zoom-bar label[for="z-1"], #z-2:checked ~ .zoom-bar label[for="z-2"], #z-3:checked ~ .zoom-bar label[for="z-3"], #z-4:checked ~ .zoom-bar label[for="z-4"] { background: var(--ink); color: var(--form); }
+#z-1:focus-visible ~ .zoom-bar label[for="z-1"], #z-2:focus-visible ~ .zoom-bar label[for="z-2"], #z-3:focus-visible ~ .zoom-bar label[for="z-3"], #z-4:focus-visible ~ .zoom-bar label[for="z-4"] { outline: 3px solid var(--shu); outline-offset: 2px; }
+/* 枠の中だけを右上から送る（direction: rtl で最初の位置を右端にする。ページは横に送らない） */
+.sheet-viewer { direction: rtl; overflow: auto; max-height: 78vh; border: 1px solid var(--ink); background: #3a2a20; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); overscroll-behavior: contain; }
+.sheet-wrap { position: relative; display: block; width: min(100%, calc(76vh * 1200 / 1700)); margin: 0 auto; direction: ltr; }
+#z-2:checked ~ .sheet-viewer .sheet-wrap { width: 200%; }
+#z-3:checked ~ .sheet-viewer .sheet-wrap { width: 300%; }
+#z-4:checked ~ .sheet-viewer .sheet-wrap { width: 400%; }
+.sheet { display: block; width: 100%; height: auto; }
+/* 紙面にも時間帯の光を当てる */
+.sheet-wrap::after, .folded::after { content: ""; position: absolute; inset: 0; background: var(--tint); pointer-events: none; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 0.75rem 0 0; }
+.sheet-actions a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; }
+/* 紙面の文字の版（横書き） */
+.sheet-text { margin: 0 0 1rem; }
+.sheet-text > summary { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; font-family: var(--gothic); font-weight: 700; cursor: pointer; }
+.sheet-text .news { max-width: 38rem; margin: 0.5rem 0 0; }
 .paper-title { text-align: center; margin: 0 0 1rem; padding: 0 0 0.5rem; border-bottom: 4px double var(--ink); }
 .paper-title > :first-child { margin: 0; font-family: var(--mincho); font-size: clamp(1.75rem, 8vw, 2.5rem); font-weight: 800; letter-spacing: 0.2em; }
-.paper-title p { margin: 0; font-family: var(--gothic); font-size: 0.8125rem; color: var(--muted); }
+.paper-title p { margin: 0; font-family: var(--gothic); font-size: 0.875rem; color: var(--muted); }
 .story { margin: 0 0 1rem; padding: 0 0 1rem; border-bottom: 1px solid var(--ink); }
-.headline { font-family: var(--mincho); font-size: 1.1875rem; font-weight: 800; margin: 0 0 0.5rem; }
+.headline { font-family: var(--mincho); font-size: 1.25rem; font-weight: 800; margin: 0 0 0.5rem; }
 .post-frame { margin: 0; padding: 0.75rem 1rem; border: 1px solid var(--ink); }
 .post-frame p { margin: 0 0 0.5rem; }
-.post-frame footer { font-family: var(--gothic); font-size: 0.8125rem; color: var(--muted); }
+.post-frame footer { font-family: var(--gothic); font-size: 0.875rem; color: var(--muted); }
 .outside p { margin: 0; }
-.kyukan-mark { border: 4px double var(--shu-rule); padding: 1rem; text-align: center; }
-.kyukan-title { font-size: 1.75rem; font-weight: 800; letter-spacing: 0.5em; color: var(--shu-text); margin: 0; }
+/* 休刊の見本（縦書き） */
+.kyukan-wrap { display: flex; justify-content: center; }
+.kyukan-mark { writing-mode: vertical-rl; height: 15em; max-width: 100%; border: 4px double var(--shu-rule); padding: 1rem; }
+.kyukan-mark p { margin: 0 0 0 0.75rem; }
+.kyukan-title { font-size: 1.75rem; font-weight: 800; letter-spacing: 0.5em; color: var(--shu-text); }
+.tcy { text-combine-upright: all; -webkit-text-combine: horizontal; }
 
 /* 掲示板・住所録 */
 .posts, .entries { list-style: none; padding: 0; margin: 0; }
 .post, .entry { padding: 0.75rem 0; border-bottom: 1px dashed var(--edge); }
 .post-meta, .entry-addr { margin: 0; font-weight: 700; }
 .post-body { margin: 0.25rem 0; }
-.post-when { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.post-when { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.post .button { margin-top: 0.5rem; }
 .entry-nick { margin: 0; }
-.mark-ok { display: inline-block; margin: 0.25rem 0; padding: 0 0.5em; border: 2px solid var(--shu-rule); color: var(--shu-text); font-family: var(--gothic); font-size: 0.8125rem; font-weight: 700; transform: rotate(-2deg); }
-.mark-wait { display: inline-block; margin: 0.25rem 0; font-size: 0.8125rem; color: var(--muted); }
+.mark-ok { display: inline-block; margin: 0.25rem 0; padding: 0 0.5em; border: 2px solid var(--shu-rule); color: var(--shu-text); font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; transform: rotate(-2deg); }
+.mark-wait { display: inline-block; margin: 0.25rem 0; font-size: 0.875rem; color: var(--muted); }
 .entry-memo { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background-color: var(--fusen); background-image: linear-gradient(var(--tint), var(--tint)); font-size: 0.9375rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
-.entry-memo span { display: block; font-size: 0.75rem; color: var(--muted); }
+.entry-memo span { display: block; font-size: 0.875rem; color: var(--muted); }
 .entry-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; }
+/* 住所録の「削除する」は罫線の下の別の行 */
+.entry-danger { margin: 0.75rem 0 0; padding: 0.75rem 0 0; border-top: 1px dashed var(--ink); }
+/* 住所録を探す: 入力と「探す」を 1 行に */
+.search-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; }
+.search-row .field { flex: 1 1 12rem; margin: 0; }
+.search-row .button { flex: none; }
 
 /* セッションの一覧（FR-100） */
 .sessions { list-style: none; padding: 0; margin: 0.75rem 0; }
@@ -286,51 +353,51 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
 .session form { margin: 0; }
 .session-current { display: inline-block; margin: 0.25rem 0 0; padding: 0 0.75em; background: var(--ink); color: var(--form); font-size: 0.875rem; font-weight: 700; }
 
-/* 柱時計の形の時間帯の切り替え（見本。画面の右下） */
-.clock { position: fixed; right: 0.75rem; bottom: calc(var(--clock-bottom) + env(safe-area-inset-bottom, 0px)); z-index: 20; font-family: var(--gothic); }
+/* 柱時計の形の時間帯の切り替え（見本。題字の右上。開くと下に並ぶ） */
+.clock { position: absolute; top: 0.375rem; right: 0.5rem; z-index: 30; font-family: var(--gothic); text-align: left; }
 .clock > summary {
-  list-style: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; min-height: 92px; margin-left: auto; padding: 6px 4px 8px;
+  list-style: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; min-height: 76px; margin-left: auto; padding: 5px 3px 6px;
   border: 2px solid #3a2414; border-radius: 32px 32px 6px 6px;
   background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 5px, rgba(0, 0, 0, 0.12) 5px 6px) #6b4528;
   color: #fbf1de; cursor: pointer; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 .clock > summary::-webkit-details-marker { display: none; }
-.clock-face { position: relative; width: 40px; height: 40px; border: 3px solid #c9a24a; border-radius: 50%; background: #f8f1df; }
+.clock-face { position: relative; width: 34px; height: 34px; border: 3px solid #c9a24a; border-radius: 50%; background: #f8f1df; }
 .clock-face::before, .clock-face::after { content: ""; position: absolute; left: 50%; bottom: 50%; width: 2px; margin-left: -1px; background: #2a2018; transform-origin: 50% 100%; }
-.clock-face::before { height: 10px; transform: rotate(-120deg); }
-.clock-face::after { height: 15px; }
-.clock-text { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.clock-face::before { height: 8px; transform: rotate(-120deg); }
+.clock-face::after { height: 12px; }
+.clock-text { font-size: 0.875rem; font-weight: 700; line-height: 1.2; }
 .clock-set {
+  position: absolute; top: 100%; right: 0;
   display: grid; grid-template-columns: repeat(4, 48px); gap: 0.375rem; width: max-content; max-width: calc(100vw - 1.5rem);
-  margin: 0.5rem 0 0; padding: 0.5rem 0.75rem 0.75rem; border: 2px solid #3a2414; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  margin: 0.375rem 0 0; padding: 0.5rem 0.75rem 0.75rem; border: 2px solid #3a2414; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
 }
-.clock-set legend { padding: 0 0.25rem; font-size: 0.875rem; }
+.clock-set legend { padding: 0 0.25rem; font-size: 0.875rem; font-weight: 700; }
 .clock-set label { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 2px solid var(--ink); border-radius: 50%; background: var(--form); color: var(--ink); font-weight: 700; cursor: pointer; }
 .clock-set label[for="t-cycle"] { grid-column: 1 / -1; border-radius: 6px; }
-.reduce-note, .clock-hint { grid-column: 1 / -1; max-width: 13.5rem; margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+.reduce-note, .clock-hint { grid-column: 1 / -1; max-width: 13.5rem; margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--muted); }
 #t-morning:checked ~ .page label[for="t-morning"], #t-day:checked ~ .page label[for="t-day"], #t-evening:checked ~ .page label[for="t-evening"], #t-night:checked ~ .page label[for="t-night"], #t-cycle:checked ~ .page label[for="t-cycle"] { background: var(--ink); color: var(--form); }
 #t-morning:focus-visible ~ .page label[for="t-morning"], #t-day:focus-visible ~ .page label[for="t-day"], #t-evening:focus-visible ~ .page label[for="t-evening"], #t-night:focus-visible ~ .page label[for="t-night"], #t-cycle:focus-visible ~ .page label[for="t-cycle"], .time-input:focus-visible ~ .page .clock > summary { outline: 3px solid var(--shu); outline-offset: 2px; }
 
-/* ---- 5. 案 C の形: 題字と罫線のナビ、茶の間の窓とちゃぶ台、縦書きの見出し ---- */
+/* ---- 5. 茶の間の朝刊の形: 題字と罫線のナビ、茶の間の窓とちゃぶ台、折った朝刊 ---- */
 .masthead, .ruled-nav { max-width: 64rem; margin: 0 auto; }
-.masthead { padding: 0.5rem 1rem 0.25rem; text-align: center; }
-.masthead-date, .whoami { margin: 0; font-family: var(--gothic); font-size: 0.8125rem; color: var(--muted); }
-.brand { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; letter-spacing: 0.2em; line-height: 1.2; color: var(--ink); text-decoration: none; }
+/* 左右に柱時計の幅（3.75rem）を空け、題字と時計が重ならないようにする */
+.masthead { position: relative; padding: 0.5rem 3.75rem 0.25rem; text-align: center; }
+.masthead-date, .whoami { margin: 0; font-family: var(--gothic); font-size: 0.875rem; color: var(--muted); }
+.brand { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(1.625rem, 7vw, 2.75rem); font-weight: 800; letter-spacing: 0.15em; line-height: 1.2; color: var(--ink); text-decoration: none; }
 .logged-out .masthead { border-bottom: 4px double var(--ink); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
 .ruled-nav { border-top: 4px double var(--ink); border-bottom: 1px solid var(--ink); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); }
-.ruled-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; }
-.ruled-nav li { border-right: 1px solid var(--ink); }
-.ruled-nav li:last-child { border-right: 0; }
-.ruled-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 0.625rem; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+/* スマホの幅: 4 列 × 2 段の罫線の格子（上の段は トップ・郵便受け・新聞・手紙を書く） */
+.ruled-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ruled-nav li { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.ruled-nav li:nth-child(4n) { border-right: 0; }
+.ruled-nav li:nth-child(n+5) { border-bottom: 0; }
+.ruled-nav a { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 0.25rem; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ink); text-decoration: none; }
 .ruled-nav a[aria-current="page"] { background: var(--ink); color: var(--news); }
-/* 新聞の見出しだけ縦書き（右に見出し、左に本文） */
-.news .story { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 0.75rem; }
-.news .story > :not(.headline) { flex: 1 1 auto; min-width: 0; }
-.news .headline { flex: none; margin: 0; padding-left: 0.625rem; border-left: 1px solid var(--ink); writing-mode: vertical-rl; text-orientation: mixed; max-height: 10em; font-size: 1.25rem; line-height: 1.5; letter-spacing: 0.08em; }
 /* トップ: 日めくり・茶の間の木枠の窓（中は透かして街並みを見せる）・ちゃぶ台 */
-.himekuri { padding: 0.5rem 1rem 0.25rem; border-top: 10px solid #3a2a20; text-align: center; }
+.himekuri { padding: 0.5rem 1rem; border-top: 10px solid #3a2a20; text-align: center; }
 .chanoma-window {
-  height: 32vh; min-height: 10rem; border: 14px solid var(--wood); border-bottom-width: 18px;
+  height: 18vh; min-height: 6rem; border: 14px solid var(--wood); border-bottom-width: 18px;
   background-image: linear-gradient(90deg, transparent calc(50% - 4px), var(--wood) calc(50% - 4px), var(--wood) calc(50% + 4px), transparent calc(50% + 4px)), linear-gradient(transparent calc(38% - 3px), var(--wood) calc(38% - 3px), var(--wood) calc(38% + 3px), transparent calc(38% + 3px));
   box-shadow: inset 0 0 0 2px #3a2414, 0 3px 8px rgba(0, 0, 0, 0.45);
 }
@@ -339,20 +406,33 @@ legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
   background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0) 60%), repeating-linear-gradient(170deg, rgba(0, 0, 0, 0) 0 14px, rgba(0, 0, 0, 0.14) 14px 16px) var(--chabudai);
   box-shadow: inset 0 0 0 3px #3a2414, 0 6px 12px rgba(0, 0, 0, 0.45);
 }
-.front-page { transform: rotate(-0.6deg); }
+/* 折った朝刊: 紙面の画像の上半分を見せ、下に見出しの札と「朝刊を開く」 */
+.front-page { margin: 0 0 1rem; }
+.folded { position: relative; display: block; aspect-ratio: 1200 / 850; overflow: hidden; border: 1px solid var(--edge); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); transform: rotate(-0.6deg); }
+.folded img { display: block; width: 100%; height: auto; }
+.news-tag { margin: 0; padding: 0.75rem 1rem 1rem; border: 1px solid var(--edge); border-top: 0; }
+.news-tag .tag-label { margin: 0; font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; color: var(--muted); }
+.news-tag .tag-headline { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 800; line-height: 1.5; }
 .side > *:last-child { margin-bottom: 0; }
 /* セッションは罫線で詰めた行 */
 .session { padding: 0.375rem 0; gap: 0.25rem 0.75rem; border-bottom: 1px solid var(--ink); }
 .panel, .card { padding: 0.875rem; }
+/* 主の操作は中身の直後。スマホの幅では幅いっぱい */
+.primary-row { margin: 1rem 0 0; }
+/* 文を読む画面は本文の列を 38rem まで */
+.screen-letter .main > *, .screen-write .main > * { max-width: 38rem; }
+@media (max-width: 767px) {
+  .button.primary { display: flex; width: 100%; }
+}
 @media (min-width: 768px) {
   .main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
+  .screen-letter .main, .screen-write .main { max-width: 40rem; }
+  .ruled-nav ul { display: flex; flex-wrap: wrap; justify-content: center; }
+  .ruled-nav li, .ruled-nav li:nth-child(n+5) { border-bottom: 0; border-right: 1px solid var(--ink); }
+  .ruled-nav li:last-child { border-right: 0; }
+  .ruled-nav a { padding: 0 0.75rem; }
   .chabudai { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 1rem; align-items: start; padding: 1.5rem; }
   .chabudai > * { margin: 0; }
-  .newspaper .columns { column-count: 2; column-gap: 1.5rem; column-rule: 1px solid var(--ink); }
-  .columns .story { break-inside: avoid; }
   .posts, .entries { column-count: 2; column-gap: 1.5rem; }
   .post, .entry { break-inside: avoid; }
-}
-@media (min-width: 1100px) {
-  .newspaper .columns { column-count: 3; }
 }

@@ -59,31 +59,7 @@
 
 ## 画面のデザインのモック（`.ai/design/`）
 
-- `.ai/design/notes.md` — モックの意図・情報の優先順位・配色・文字・余白・レスポンシブの方針・案ごとの違い・出典（昭和の街並みと時間帯の光の 3 案。マスターが選ぶ）
-- `.ai/design/mock/a-genkan-mailbox/index.html` — 案 A 玄関先の郵便受け: トップ
-- `.ai/design/mock/a-genkan-mailbox/welcome.html` — 案 A: 入口とログイン（M1）
-- `.ai/design/mock/a-genkan-mailbox/register.html` — 案 A: 住所を選んで登録する（M1）
-- `.ai/design/mock/a-genkan-mailbox/map.html` — 案 A: 地図（M1）
-- `.ai/design/mock/a-genkan-mailbox/profile.html` — 案 A: プロフィール（M1）
-- `.ai/design/mock/a-genkan-mailbox/mailbox.html` — 案 A: 郵便受け
-- `.ai/design/mock/a-genkan-mailbox/letter.html` — 案 A: 手紙を読む
-- `.ai/design/mock/a-genkan-mailbox/write.html` — 案 A: 手紙を書く
-- `.ai/design/mock/a-genkan-mailbox/newspaper.html` — 案 A: 朝刊
-- `.ai/design/mock/a-genkan-mailbox/board.html` — 案 A: 町内掲示板
-- `.ai/design/mock/a-genkan-mailbox/address-book.html` — 案 A: 住所録
-- `.ai/design/mock/a-genkan-mailbox/style.css` — 案 A の CSS
-- `.ai/design/mock/b-sanchome-street/index.html` — 案 B 三丁目の通り: トップ
-- `.ai/design/mock/b-sanchome-street/welcome.html` — 案 B: 入口とログイン（M1）
-- `.ai/design/mock/b-sanchome-street/register.html` — 案 B: 住所を選んで登録する（M1）
-- `.ai/design/mock/b-sanchome-street/map.html` — 案 B: 地図（M1）
-- `.ai/design/mock/b-sanchome-street/profile.html` — 案 B: プロフィール（M1）
-- `.ai/design/mock/b-sanchome-street/mailbox.html` — 案 B: 郵便受け
-- `.ai/design/mock/b-sanchome-street/letter.html` — 案 B: 手紙を読む
-- `.ai/design/mock/b-sanchome-street/write.html` — 案 B: 手紙を書く
-- `.ai/design/mock/b-sanchome-street/newspaper.html` — 案 B: 朝刊
-- `.ai/design/mock/b-sanchome-street/board.html` — 案 B: 町内掲示板
-- `.ai/design/mock/b-sanchome-street/address-book.html` — 案 B: 住所録
-- `.ai/design/mock/b-sanchome-street/style.css` — 案 B の CSS
+- `.ai/design/notes.md` — 選んだ案 C 茶の間の朝刊の意図・情報の優先順位・配色・文字と行間・ボタンの配置・レトロの質感・縦書きの紙面・レスポンシブの方針・マスターに確かめてもらうこと・出典
 - `.ai/design/mock/c-chanoma-newspaper/index.html` — 案 C 茶の間の朝刊: トップ
 - `.ai/design/mock/c-chanoma-newspaper/welcome.html` — 案 C: 入口とログイン（M1）
 - `.ai/design/mock/c-chanoma-newspaper/register.html` — 案 C: 住所を選んで登録する（M1）
@@ -92,7 +68,8 @@
 - `.ai/design/mock/c-chanoma-newspaper/mailbox.html` — 案 C: 郵便受け
 - `.ai/design/mock/c-chanoma-newspaper/letter.html` — 案 C: 手紙を読む
 - `.ai/design/mock/c-chanoma-newspaper/write.html` — 案 C: 手紙を書く
-- `.ai/design/mock/c-chanoma-newspaper/newspaper.html` — 案 C: 朝刊
+- `.ai/design/mock/c-chanoma-newspaper/newspaper.html` — 案 C: 朝刊（縦書きの紙面の画像を 4 段の拡大で読む・紙面の文字の版・休刊の見本）
+- `.ai/design/mock/c-chanoma-newspaper/newspaper-sheet.svg` — 案 C: 朝刊の紙面の画像（縦書き・5 段組み・紙の質感。トップと郵便受けでも使う）
 - `.ai/design/mock/c-chanoma-newspaper/board.html` — 案 C: 町内掲示板
 - `.ai/design/mock/c-chanoma-newspaper/address-book.html` — 案 C: 住所録
 - `.ai/design/mock/c-chanoma-newspaper/style.css` — 案 C の CSS

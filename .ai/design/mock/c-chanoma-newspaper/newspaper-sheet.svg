@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1700" width="1200" height="1700" lang="ja" role="img" aria-labelledby="sheet-title">
+<title id="sheet-title">三丁目新聞 朝刊 第一面（見本・架空の紙面）</title>
+<!-- 茶の間の朝刊のモックの紙面。縦書き・5 段組み。中身はすべて架空。スクリプト・外のフォント・外の画像は使わない。
+     層は下から: 紙の地 → 繊維のむらと粒 → 縁の焼け → 折り目 → インク（文字・罫・網点。にじみの filter をかける）。
+     質感の層はどれも文字の下に置く。文字の比は notes.md §4 の表。 -->
+<defs>
+<style>
+text { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDPMincho", "Noto Serif JP", serif; fill: #1f1c17; }
+.v { writing-mode: vertical-rl; text-orientation: mixed; }
+.b { font-size: 24px; }
+.h { font-size: 34px; font-weight: 700; }
+.h2 { font-size: 30px; font-weight: 700; }
+.s { font-size: 19px; }
+.w { fill: #efe8d6; }
+.r { fill: none; stroke: #1f1c17; }
+</style>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .27 0 0 0 0 .22 0 0 0 0 .16 0 0 0 .06 0"/></filter>
+<filter id="fiber" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.32" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .27 0 0 0 0 .22 0 0 0 0 .16 0 0 0 .06 0"/></filter>
+<filter id="ink" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<radialGradient id="burn" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#d6c49b" stop-opacity="0"/><stop offset=".55" stop-color="#d6c49b" stop-opacity="0"/><stop offset=".8" stop-color="#d6c49b" stop-opacity=".35"/><stop offset="1" stop-color="#d6c49b" stop-opacity="1"/></radialGradient>
+<linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".46" stop-color="#000" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset=".56" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<pattern id="d1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r=".9" fill="#1f1c17"/></pattern>
+<pattern id="d2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.6" fill="#1f1c17"/></pattern>
+<pattern id="d3" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="2.3" fill="#1f1c17"/></pattern>
+<pattern id="d4" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="2.9" fill="#1f1c17"/></pattern>
+<clipPath id="pic"><rect width="344" height="278"/></clipPath>
+</defs>
+
+<!-- 紙の地・繊維のむら・粒・縁の焼け・横の折り目 -->
+<rect width="1200" height="1700" fill="#e9e2cf"/>
+<rect width="1200" height="1700" filter="url(#fiber)"/>
+<rect width="1200" height="1700" filter="url(#grain)"/>
+<rect width="1200" height="1700" fill="url(#burn)"/>
+<rect y="836" width="1200" height="28" fill="url(#fold)"/>
+
+<g filter="url(#ink)">
+<!-- 柱（上の余白だけ横書き） -->
+<text x="1146" y="44" font-size="18" text-anchor="end">三丁目新聞　　令和八年十二月十日　木曜日　　朝刊　　第一面</text>
+<text x="52" y="44" font-size="18">見本・架空の紙面</text>
+<path class="r" stroke-width="1" d="M52 56H1146"/>
+
+<!-- 段と記事のあいだの罫線 -->
+<path class="r" stroke-width="1.4" d="M52 386H910M52 702H1146M52 1018H1146M598 80V376M272 80V376M520 396V692M826 712V1008M582 712V1008M308 712V1008"/>
+
+<!-- 題字（右上・縦） -->
+<rect class="r" stroke-width="2.5" x="1000" y="76" width="146" height="618"/>
+<rect class="r" stroke-width="1" x="1006" y="82" width="134" height="606"/>
+<g class="v" writing-mode="tb-rl">
+<text x="1094" y="112" font-size="80" font-weight="700">三丁目新聞</text>
+<text x="1030" y="112" font-size="19">令和八年十二月十日　木曜日</text>
+<text x="1030" y="392" font-size="34" font-weight="700">朝刊</text>
+<text x="1030" y="500" font-size="17">見本・架空</text>
+<text x="1094" y="560" font-size="26">第一面</text>
+</g>
+
+<!-- 1・2 段: トップの記事（掲示板の投稿。見出しは枠の外、本文は枠の中。FR-111） -->
+<rect x="920" y="76" width="64" height="618" fill="#1f1c17"/>
+<g class="v" writing-mode="tb-rl">
+<text class="w" x="952" y="104" font-size="46" font-weight="700">土曜の朝、川沿いを歩く会</text>
+<text x="899" y="96" font-size="22" font-weight="700">町内掲示板より</text>
+</g>
+<rect class="r" stroke-width="1.6" x="616" y="84" width="262" height="290"/>
+<g class="v b" writing-mode="tb-rl">
+<text x="856" y="100">土曜の朝、川沿いを歩く</text>
+<text x="818" y="100">会を開きます。集まるの</text>
+<text x="780" y="100">は三番の角の掲示板の</text>
+<text x="742" y="100">前、七時半ごろ。歩くの</text>
+<text x="704" y="100">が遅い人も歓迎です。</text>
+</g>
+<g class="v s" writing-mode="tb-rl" text-anchor="end">
+<text x="664" y="364">夕暮ヶ丘三丁目</text>
+<text x="638" y="364">四一の八八　さんぽ係</text>
+</g>
+
+<!-- 1 段: 掲示板の投稿 -->
+<g class="v h" writing-mode="tb-rl">
+<text x="576" y="94">ラッパの音の</text>
+<text x="536" y="162">出どころは</text>
+</g>
+<rect class="r" stroke-width="1.6" x="296" y="84" width="218" height="290"/>
+<g class="v b" writing-mode="tb-rl">
+<text x="492" y="100">朝、ラッパの音で目が覚</text>
+<text x="454" y="100">める方はいますか。あの</text>
+<text x="416" y="100">音の出どころを探してい</text>
+<text x="378" y="100">ます。</text>
+</g>
+<g class="v s" writing-mode="tb-rl" text-anchor="end">
+<text x="336" y="364">夕暮ヶ丘三丁目</text>
+<text x="310" y="364">一九の五二　豆腐屋の隣</text>
+</g>
+
+<!-- 1 段: 配達回の囲み -->
+<rect class="r" stroke-width="1.4" x="70" y="84" width="186" height="290"/>
+<rect class="r" stroke-width=".8" x="75" y="89" width="176" height="280"/>
+<g class="v" writing-mode="tb-rl">
+<text x="230" y="102" font-size="24" font-weight="700">次の配達回</text>
+<text x="194" y="102" font-size="20">十二月十日（木）夕便。</text>
+<text x="162" y="102" font-size="20">夕刊は午後五時に、</text>
+<text x="130" y="102" font-size="20">手紙は午後のうちに</text>
+<text x="98" y="102" font-size="20">届きます。</text>
+</g>
+
+<!-- 2 段: トップの記事の網点の挿絵 -->
+<g transform="translate(562 398)">
+<g clip-path="url(#pic)">
+<rect width="344" height="278" fill="url(#d1)"/>
+<circle cx="270" cy="66" r="26" fill="#e9e2cf"/>
+<path d="M0 140Q60 100 130 128T260 118T344 126V278H0Z" fill="url(#d2)"/>
+<path d="M0 190Q120 175 344 200V278H0Z" fill="url(#d3)"/>
+<path d="M0 214Q160 196 344 220V232Q150 205 0 228Z" fill="#e9e2cf"/>
+<path d="M0 228Q150 205 344 232V278H0Z" fill="url(#d1)"/>
+<path class="r" stroke-width="1" d="M20 250h30M90 244h40M180 252h36M260 248h44M60 266h40M220 268h36"/>
+<circle cx="40" cy="170" r="22" fill="url(#d4)"/><circle cx="72" cy="160" r="18" fill="url(#d4)"/><circle cx="300" cy="172" r="20" fill="url(#d4)"/>
+<path d="M38 188h4v18h-4zM70 176h4v24h-4zM298 190h4v20h-4z" fill="#1f1c17"/>
+<path d="M200 60h5v150h-5zM186 74h33v4h-33z" fill="#1f1c17"/>
+<path class="r" stroke-width="1.2" d="M0 82Q100 94 202 78Q280 90 344 82"/>
+<circle cx="120" cy="186" r="5" fill="#1f1c17"/><path d="M114 192h12l3 16h-18zM115 208l-2 9M125 208l3 9" fill="#1f1c17" stroke="#1f1c17" stroke-width="2"/>
+<circle cx="144" cy="184" r="5" fill="#1f1c17"/><path d="M138 190h12l3 16h-18zM139 206l-3 9M149 206l2 9" fill="#1f1c17" stroke="#1f1c17" stroke-width="2"/>
+</g>
+<rect class="r" stroke-width="1.5" width="344" height="278"/>
+</g>
+<g class="v" writing-mode="tb-rl"><text x="541" y="410" font-size="17">川沿いの朝の道（挿絵・見本）</text></g>
+
+<!-- 2 段: 掲示板の投稿 -->
+<g class="v h" writing-mode="tb-rl">
+<text x="498" y="410">文庫本の交換を</text>
+<text x="458" y="478">呼びかけ</text>
+</g>
+<rect class="r" stroke-width="1.6" x="140" y="400" width="294" height="290"/>
+<g class="v b" writing-mode="tb-rl">
+<text x="412" y="416">読み終えた文庫本を交換</text>
+<text x="374" y="416">しませんか。古いもの、</text>
+<text x="336" y="416">表紙の取れたものでも</text>
+<text x="298" y="416">かまいません。手紙で</text>
+<text x="260" y="416">やりとりできたらうれし</text>
+<text x="222" y="416">いです。</text>
+</g>
+<g class="v s" writing-mode="tb-rl" text-anchor="end">
+<text x="180" y="680">夕暮ヶ丘三丁目</text>
+<text x="154" y="680">六六の一五　しおり</text>
+</g>
+
+<!-- 3 段: 外のニュース（見本） -->
+<g class="v h2" writing-mode="tb-rl">
+<text x="1124" y="726">（見本）冬の星座の</text>
+<text x="1086" y="726">観察に向く夜が続く</text>
+</g>
+<g class="v b" writing-mode="tb-rl">
+<text x="1040" y="730">（外のニュースの見本の</text>
+<text x="1002" y="730">文）冷え込みの強い晴れ</text>
+<text x="964" y="730">た夜が続く見込み。街の</text>
+<text x="926" y="730">明かりの少ない場所で</text>
+<text x="888" y="730">は、冬の星座がよく見え</text>
+<text x="850" y="730">るという。</text>
+</g>
+<g class="v h2" writing-mode="tb-rl">
+<text x="804" y="726">（見本）古い駅舎の</text>
+<text x="766" y="786">修理が終わる</text>
+</g>
+<g class="v b" writing-mode="tb-rl">
+<text x="720" y="730">（外のニュースの見本の</text>
+<text x="682" y="730">文）木造の駅舎の屋根と</text>
+<text x="644" y="730">窓枠の修理が終わり、見</text>
+<text x="606" y="730">学できるようになった。</text>
+</g>
+
+<!-- 3 段: 紙面についての囲み -->
+<rect class="r" stroke-width="1.4" x="330" y="716" width="232" height="288"/>
+<g class="v" writing-mode="tb-rl">
+<text x="538" y="730" font-size="24" font-weight="700">この紙面について</text>
+<text x="500" y="730" font-size="20">この新聞は見本です。</text>
+<text x="466" y="730" font-size="20">記事も広告も地名も、</text>
+<text x="432" y="730" font-size="20">すべて架空のものです。</text>
+<text x="398" y="730" font-size="20">拡大すると、右上から</text>
+<text x="364" y="730" font-size="20">順に読めます。</text>
+</g>
+
+<!-- 3 段: 小さな広告の囲み（架空） -->
+<rect class="r" stroke-width="2" x="66" y="716" width="220" height="288"/>
+<rect class="r" stroke-width=".8" x="72" y="722" width="208" height="276"/>
+<g class="v" writing-mode="tb-rl">
+<text x="256" y="738" font-size="30" font-weight="700">柱時計の修理</text>
+<text x="216" y="798" font-size="30" font-weight="700">承ります</text>
+<text x="174" y="738" font-size="20">ねじ巻き・振り子の</text>
+<text x="146" y="738" font-size="20">調子を見ます</text>
+<text x="104" y="760" font-size="26" font-weight="700">夕暮時計店</text>
+</g>
+
+<!-- 4・5 段: 広告（架空） -->
+<rect class="r" stroke-width="3" x="56" y="1032" width="1088" height="606"/>
+<rect class="r" stroke-width="1" x="64" y="1040" width="1072" height="590"/>
+<g class="v" writing-mode="tb-rl">
+<text x="1112" y="1060" font-size="18">広告（見本・架空）</text>
+<text x="1010" y="1076" font-size="150" font-weight="700">夕暮湯</text>
+<text x="860" y="1086" font-size="72" font-weight="700">本日も営業</text>
+<text x="760" y="1090" font-size="30">午後三時から夜十一時まで</text>
+<text x="714" y="1090" font-size="30">三丁目の煙突が目印です</text>
+<text x="112" y="1070" font-size="22">夕暮ヶ丘三丁目</text>
+</g>
+<!-- 銭湯の線画（煙突・唐破風の屋根・暖簾・格子戸） -->
+<path class="r" stroke-width="2.5" d="M528 1066q-22-8-6-22q14-10-4-20M552 1062q18-10 4-24q-12-12 6-24"/>
+<rect class="r" stroke-width="3" x="520" y="1076" width="44" height="330"/>
+<path class="r" stroke-width="2" d="M520 1100h44M520 1380h44"/>
+<g class="v" writing-mode="tb-rl"><text x="542" y="1130" font-size="30" font-weight="700">夕暮湯</text></g>
+<path class="r" stroke-width="3" d="M130 1410Q250 1380 300 1330Q380 1270 460 1330Q510 1380 630 1410Z"/>
+<path class="r" stroke-width="1.4" d="M170 1400L290 1346M230 1404L330 1322M300 1406L380 1300M380 1406L430 1308M460 1406L470 1334M540 1404L500 1352"/>
+<rect class="r" stroke-width="3" x="160" y="1410" width="440" height="190"/>
+<rect x="280" y="1420" width="200" height="90" fill="#1f1c17"/>
+<path d="M346 1420v90M414 1420v90" stroke="#efe8d6" stroke-width="3"/>
+<text class="w" x="380" y="1484" font-size="56" font-weight="700" text-anchor="middle">ゆ</text>
+<rect class="r" stroke-width="2.5" x="300" y="1520" width="160" height="80"/>
+<path class="r" stroke-width="1.4" d="M340 1520v80M380 1520v80M420 1520v80M300 1546h160M300 1572h160"/>
+<path class="r" stroke-width="2" d="M190 1440h60v50h-60zM510 1440h60v50h-60zM220 1440v50M540 1440v50M110 1600H650"/>
+</g>
+</svg>
