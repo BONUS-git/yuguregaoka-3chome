@@ -426,3 +426,4 @@
 - `.ai/tickets/YGO-173-r-105-mock-to-m1-screens.md`
 - `.ai/tickets/YGO-174-r-108-retros-after-1208.md`
 - `.ai/tickets/YGO-175-g-112-ygo-150-m-line.md`
+- `.ai/tickets/YGO-176-g-118-mvp-status-line-no-date.md`
