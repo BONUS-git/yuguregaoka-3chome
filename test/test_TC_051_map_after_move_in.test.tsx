@@ -129,6 +129,11 @@ function expectCenter(p: { x: number; y: number }, want: { x: number; y: number 
   expect(p.y).toBeCloseTo(want.y, 6);
 }
 
+// 状態の文（読み込み中・出せない）。地図の画面は枠の外に題字・題・案内・凡例を持つ（YGO-178）ので、比べるのは状態の文だけ。
+function statusText(container: HTMLElement): string | null {
+  return container.querySelector('[data-map-status]')?.textContent ?? null;
+}
+
 async function settle() {
   await new Promise((r) => setTimeout(r, 20));
 }
@@ -138,8 +143,9 @@ describe('TC-051 入居のあとの地図（自分の家が中心・窓は土台
     for (const home of ['夕暮ヶ丘三丁目 1-1', HOME, '夕暮ヶ丘三丁目 90-120']) {
       installFetch(defaultRoutes({ [ME]: () => json(200, { address: home, nickname: '偽の住民', bio: '' }) }));
       const r = render(<ResidentMapScreen />);
-      // 読み込みが終わるまでは決まった文だけ。
-      expect(r.container.textContent).toBe(MAP_LOADING_TEXT);
+      // 読み込みが終わるまでは決まった文だけ（地図の窓はまだない。題字・題は枠の外の文で TC-103 が確かめる）。
+      expect(statusText(r.container)).toBe(MAP_LOADING_TEXT);
+      expect(r.container.querySelector('[data-map-window]')).toBeNull();
       r.unmount();
       const { win, offset, unmount } = await renderReady();
       // 窓は土台の座標で土台の 2 倍。画面では幅に合わせて縮め（窓の幅は親の 100%）、土台は窓の幅の 50%（YGO-160）。
@@ -239,7 +245,7 @@ describe('TC-051 入居のあとの地図（自分の家が中心・窓は土台
     const calls = installFetch(
       defaultRoutes({ [OCCUPANCY]: () => json(429, { error: 'rate_limited' }) }),
     );
-    const { container, offset } = await renderReady();
+    const { container, offset, win } = await renderReady();
     await settle();
     expect(count(calls, OCCUPANCY)).toBe(1);
     expect(count(calls, ME)).toBe(1);
@@ -248,15 +254,18 @@ describe('TC-051 入居のあとの地図（自分の家が中心・窓は土台
     const homes = marks.filter((m) => m.getAttribute('data-kind') === 'home');
     expect(homes).toHaveLength(1);
     expectCenter(markCenterInWindow(homes[0], offset), { x: MAP_WIDTH, y: MAP_HEIGHT });
-    expect(container.textContent).toBe('');
+    // 誤りの文を出さない（窓に文字がなく、状態の文もない）。
+    expect(win.textContent).toBe('');
+    expect(statusText(container)).toBeNull();
   });
 
   it('TC-051 me が 401 なら決まった文だけを出し、地図を出さず、取り直さない', async () => {
     const calls = installFetch(defaultRoutes({ [ME]: () => json(401, { error: 'unauthorized' }) }));
     const r = render(<ResidentMapScreen />);
     await waitFor(() => {
-      if (r.container.textContent !== MAP_ERROR_TEXT) throw new Error('決まった文がまだない');
+      if (statusText(r.container) !== MAP_ERROR_TEXT) throw new Error('決まった文がまだない');
     });
+    expect(r.container.querySelectorAll('[data-map-status]')).toHaveLength(1);
     await settle();
     expect(r.container.querySelectorAll('img')).toHaveLength(0);
     expect(r.container.querySelector('[data-map-window]')).toBeNull();
@@ -268,12 +277,14 @@ describe('TC-051 入居のあとの地図（自分の家が中心・窓は土台
     const away = '夕暮ヶ丘三丁目 999-1';
     expect(mapPositionOf(away)).toBeNull();
     installFetch(defaultRoutes({ [ME]: () => json(200, { address: away, nickname: '偽の住民', bio: '' }) }));
-    const { container, offset } = await renderReady();
+    const { container, offset, win } = await renderReady();
     const marks = marksOf(container);
     expect(marks.filter((m) => m.getAttribute('data-kind') === 'home')).toHaveLength(0);
     expect(marks).toHaveLength(HOUSES.length);
     expect(offsetOf(offset).x).toBeCloseTo(MAP_WIDTH / 2, 6);
     expect(offsetOf(offset).y).toBeCloseTo(MAP_HEIGHT / 2, 6);
-    expect(container.textContent).toBe('');
+    // 誤りの文を出さない（窓に文字がなく、状態の文もない）。
+    expect(win.textContent).toBe('');
+    expect(statusText(container)).toBeNull();
   });
 });

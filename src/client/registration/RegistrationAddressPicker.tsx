@@ -21,7 +21,9 @@ import { useEffect, useId, useState } from 'react';
 import { API_PATHS, clientApi } from '../api/index.js';
 import type { AddressPickerState } from '../api/index.js';
 import { MARK_STYLE, SELECTED_CANDIDATE_STYLE, TownMap } from '../map/TownMap.js';
-import type { MapMark, MarkStyle } from '../map/TownMap.js';
+import type { MapMark } from '../map/TownMap.js';
+import { MapLegend } from '../map/MapLegend.js';
+import type { MapLegendItem } from '../map/MapLegend.js';
 import { occupancyMarks } from '../map/occupancy.js';
 
 /** 候補の経路（api.md §7 の F-01）。正本は src/client/api/paths.ts。 */
@@ -33,42 +35,13 @@ export const CANDIDATES_ERROR_TEXT = '住所の候補を読み込めませんで
 export const CANDIDATE_LIST_LEGEND = '住所の候補';
 export const SELECTED_ADDRESS_PREFIX = '選んだ住所: ';
 
-/** 地図の凡例の見出し（モックと同じ。YGO-177）と、見本の形（TownMap.tsx の印と同じ値）。 */
-export const MAP_LEGEND_ITEMS: readonly { readonly label: string; readonly style: MarkStyle }[] = [
+/** 地図の凡例の見出し（モックと同じ。YGO-177）と、見本の形（TownMap.tsx の印と同じ値）。描くのは ../map/MapLegend.tsx。 */
+export const MAP_LEGEND_ITEMS: readonly MapLegendItem[] = [
   { label: '住所の候補', style: MARK_STYLE.candidate },
   { label: '選んでいる候補', style: SELECTED_CANDIDATE_STYLE },
   { label: '住んでいる家', style: MARK_STYLE.occupied },
   { label: '空き家', style: MARK_STYLE.vacant },
 ];
-
-/** 凡例の見本の 1 辺（viewBox の大きさ。描く幅は CSS の .mark-swatch）。 */
-const SWATCH_BOX = 18;
-
-function MapLegend() {
-  return (
-    <ul className="map-legend" data-map-legend="">
-      {MAP_LEGEND_ITEMS.map(({ label, style }) => {
-        const at = (SWATCH_BOX - style.size) / 2;
-        return (
-          <li key={label}>
-            <svg className="mark-swatch" viewBox={`0 0 ${SWATCH_BOX} ${SWATCH_BOX}`} aria-hidden="true" data-legend-swatch="">
-              <rect
-                x={at}
-                y={at}
-                width={style.size}
-                height={style.size}
-                fill={style.fill}
-                stroke={style.stroke}
-                strokeWidth={style.strokeWidth}
-              />
-            </svg>
-            <span>{label}</span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 export interface RegistrationAddressPickerProps {
   /** 親が持つ選択（`onSelect` と組で渡す）。 */
@@ -117,7 +90,7 @@ export function RegistrationAddressPicker(props: RegistrationAddressPickerProps 
       <div className="map-frame" data-map-frame="">
         <TownMap marks={marks} selection={{ selected, onSelect: setSelected }} />
       </div>
-      <MapLegend />
+      <MapLegend items={MAP_LEGEND_ITEMS} />
       {state.candidates === null ? (
         <p className="status" data-picker-status="candidates-error">
           {CANDIDATES_ERROR_TEXT}
