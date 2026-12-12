@@ -1,0 +1,191 @@
+@charset "utf-8";
+/* 紙と木の共通の形（案 C 茶の間の朝刊。.ai/design/notes.md §3.3・§3.4・§3.5・§3.8・§4、G-115、YGO-177）。
+   確かめたモック .ai/design/mock/c-chanoma-newspaper/style.css から値を変えずに移した。
+   - Vite は CSS をまとめて全体に効かせるので、選択子はどれも画面の根 .paper-screen の下に限る（地図の画面などに効かせない）。
+     例外は、根を持つページの body の余白だけ（body:has(.paper-screen)）。
+   - 外の読み込みはしない: 画像は data: の SVG だけ、フォントはシステムのフォントの並びだけ。
+   - 時間帯の光は朝の色に止める [assumed]（切り替え・柱時計・街並みの層は置かない。G-114）。
+   - 木にするのは字を載せない骨組み（題字の板・地図の額縁）だけで、ページの地は板張りにしない [assumed]（G-119）。
+   - 幅 360px から崩れない（ADR-0114）。押せるところは 44px 以上。いちばん小さい字は 14px。 */
+body:has(.paper-screen) { margin: 0; }
+
+.paper-screen {
+  --ink: #1b1a17;
+  --muted: #47433b;
+  --stamp: #1b1a17;
+  --shu: #a8321e;
+  --shu-rule: #b23a2c;
+  --paper: #efe9da;
+  --binsen: #faf6ea;
+  --rule: #cfa89a;
+  --form: #fcf9f1;
+  --form-head: #f6e4dc;
+  --edge: #bfb6a0;
+  --wood: #6b4528;
+  --wood-dark: #3a2414;
+  /* 時間帯の光は朝の色に止める [assumed]（G-114） */
+  --tint: rgba(255, 206, 140, 0.12);
+  /* 紙の縁の焼け（ぼかしは 8px まで。紙の中の余白は 0.5rem 以上なので文字に届かない） */
+  --burn: inset 0 0 8px rgba(120, 78, 30, 0.26);
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDPMincho", "Noto Serif JP", serif;
+  --gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "BIZ UDPGothic", "Noto Sans JP", "Meiryo", sans-serif;
+  /* 紙の地のノイズ（feTurbulence。最も濃いところで 12%） */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .22 0 0 0 0 .16 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 判子とゴム印の枠の擦れ（紙の色の細かい欠け。枠の輪の中だけに出す） */
+  --scuff: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .94 0 0 0 0 .91 0 0 0 0 .85 0 0 0 9 -5.2'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23s)'/%3E%3C/svg%3E");
+  /* 木目（横に長い feTurbulence を焦げ茶の筋にした層。地の色は background-color の木の色で敷く） */
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='480' height='240'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .09 0 0 0 0 .04 1.3 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='480' height='240' filter='url(%23w)'/%3E%3C/svg%3E");
+  /* 和紙の繊維（白い短い筋を縦横に重ねる。紙を明るくするだけで、字と地の比を下げない） */
+  --washi: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .4' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.6'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.4 .03' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23a)'/%3E%3Crect width='260' height='260' filter='url(%23b)'/%3E%3C/svg%3E");
+  /* ラジオとチェックボックスの朱のレ点 */
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.8 4L13.5 3' fill='none' stroke='%23a8321e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b23a2c' stroke-width='2'/%3E%3C/svg%3E");
+
+  /* 根: 本文は明朝 17px・行の高さ 1.85。長い住所は折る */
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding-bottom: 2rem;
+  color: var(--ink);
+  font-family: var(--mincho);
+  font-size: 17px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* ページの地: モックの朝の空を CSS だけで敷く（街並みの層は置かない。G-114）。板張りにしない [assumed]（G-119） */
+  background-color: #c3d6e6;
+  background-image: radial-gradient(circle at 14% 60%, rgba(255, 244, 214, 0.95) 0, rgba(255, 226, 170, 0.7) 3%, rgba(255, 214, 150, 0) 24%), linear-gradient(to top, #f7cf98 0%, #f4e0bd 28%, #c3d6e6 62%, #93b5d6 100%);
+  background-attachment: fixed;
+}
+.paper-screen *, .paper-screen *::before, .paper-screen *::after { box-sizing: border-box; }
+.paper-screen svg { max-width: 100%; }
+.paper-screen :focus-visible { outline: 3px solid var(--shu); outline-offset: 2px; }
+
+/* ---- 紙の素材（文字は不透明な紙の上にだけ置く） ---- */
+/* 和紙: 地の色・時間帯の光・白い繊維・ノイズ */
+.paper-screen .panel, .paper-screen .page-title, .paper-screen .status, .paper-screen .button, .paper-screen .nameplate {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+}
+/* 紙の縁の焼け（文字の下。ぼかしは紙の中の余白より内側に届かない） */
+.paper-screen .panel, .paper-screen .page-title, .paper-screen .status, .paper-screen .nameplate { box-shadow: var(--burn), 0 2px 6px rgba(0, 0, 0, 0.3); }
+/* 便箋: 行の高さに合わせた罫 */
+.paper-screen textarea {
+  --lh: 2rem;
+  display: block; font: inherit; line-height: var(--lh); width: 100%; min-height: calc(var(--lh) * 3); padding: 0 0.75rem;
+  border: 1px solid var(--edge); border-left: 3px double var(--rule); border-radius: 0;
+  background-color: var(--binsen);
+  background-image: linear-gradient(var(--tint), var(--tint)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px), var(--rule) var(--lh)), var(--noise);
+  background-attachment: local; color: var(--ink); resize: vertical; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+/* 木の面: 字を載せない骨組み（題字の板）。木目の上にも時間帯の光を重ねる */
+.paper-screen .masthead {
+  background-color: var(--wood);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--wood-grain);
+}
+
+/* ---- 画面の骨組み ---- */
+/* 題字は木の鴨居の板に掛けた紙の札。ナビのない画面なので、板の下に 8px の木の敷居 */
+.paper-screen .masthead {
+  position: relative; max-width: 64rem; margin: 0 auto; padding: 0.5rem 0.75rem; text-align: center;
+  border-top: 4px solid var(--wood-dark); border-bottom: 8px solid var(--wood-dark); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+.paper-screen .nameplate { max-width: 32rem; margin: 0 auto; padding: 0.25rem 0.5rem; border: 1px solid var(--wood-dark); }
+.paper-screen .brand {
+  display: inline-flex; align-items: center; min-height: 48px; margin: 0;
+  font-size: clamp(1.625rem, 7vw, 2.75rem); font-weight: 800; letter-spacing: 0.15em; line-height: 1.2; color: var(--ink);
+}
+.paper-screen .main { display: block; padding: 1rem 0.75rem; }
+.paper-screen h1, .paper-screen h2, .paper-screen h3 { line-height: 1.45; }
+/* 見出しは活版の押し込み（字の下に紙の明るい縁。字の色と地の比は変わらない） */
+.paper-screen h1, .paper-screen h2, .paper-screen h3, .paper-screen .brand { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+.paper-screen h2 { font-size: 1.1875rem; margin: 1.5rem 0 0.75rem; }
+.paper-screen .page-title { display: table; margin: 0.5rem 0 1rem; padding: 0.5rem 0.875rem; font-size: 1.5rem; }
+.paper-screen .hint { color: var(--muted); font-size: 0.875rem; }
+.paper-screen .panel { margin: 0 0 1rem; padding: 0.875rem; }
+.paper-screen .panel > h2:first-child { margin-top: 0; }
+
+/* ---- 入力: 届出用紙の朱の罫の記入枠 ---- */
+.paper-screen .field { display: block; margin: 0 0 1rem; }
+.paper-screen .field > span, .paper-screen .field > label {
+  display: block; width: fit-content; min-width: 7em; padding: 0.125rem 0.625rem;
+  border: 1.5px solid var(--shu-rule); border-bottom: 0;
+  background-color: var(--form-head); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  box-shadow: var(--burn);
+  font-family: var(--gothic); font-size: 0.875rem; font-weight: 700; color: var(--ink);
+}
+.paper-screen .field.inline { display: inline-block; margin-right: 1rem; }
+.paper-screen input[type="email"], .paper-screen input[type="password"], .paper-screen input[type="text"], .paper-screen input[type="number"], .paper-screen select {
+  font: inherit; width: 100%; min-height: 48px; padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--shu-rule); border-radius: 0;
+  background-color: var(--form); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  box-shadow: inset 0 0 0 3px var(--form), inset 0 0 0 4px rgba(178, 58, 44, 0.45), inset 0 1px 3px rgba(120, 78, 30, 0.22);
+  color: var(--ink);
+}
+.paper-screen select {
+  -webkit-appearance: none; appearance: none; padding-right: 2.25rem;
+  background-image: var(--select-arrow), linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  background-repeat: no-repeat, repeat, repeat, repeat; background-position: right 0.75rem center, 0 0, 0 0, 0 0; background-size: 12px 8px, auto, auto, auto;
+}
+/* 数の入力: ブラウザのスピンボタンを消して紙の升だけにする（矢印のキーでの増減は残る） */
+.paper-screen input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.paper-screen input[type="number"]::-webkit-inner-spin-button, .paper-screen input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.paper-screen fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+.paper-screen legend { padding: 0; margin-bottom: 0.25rem; font-weight: 700; }
+/* 選択肢のラベル: 高さ 44px 以上 */
+.paper-screen .choice { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; }
+.paper-screen .choice input { width: 22px; height: 22px; margin: 0; flex: none; }
+/* ラジオとチェックボックス: 和紙の升に墨の境界、選ぶと朱の印（ラジオは丸、チェックボックスはレ点） */
+.paper-screen .choice input[type="radio"], .paper-screen .choice input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; border: 1.5px solid var(--ink); border-radius: 2px;
+  background-color: var(--form); background-image: linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  box-shadow: inset 0 1px 2px rgba(120, 78, 30, 0.22); cursor: pointer;
+}
+.paper-screen .choice input[type="radio"] { border-radius: 50%; }
+.paper-screen .choice input[type="radio"]:checked {
+  background-image: radial-gradient(circle, var(--shu) 0 5px, transparent 5.5px), linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+}
+.paper-screen .choice input[type="checkbox"]:checked {
+  background-image: var(--check), linear-gradient(var(--tint), var(--tint)), var(--washi), var(--noise);
+  background-repeat: no-repeat, repeat, repeat, repeat; background-position: center, 0 0, 0 0, 0 0; background-size: 16px 16px, auto, auto, auto;
+}
+
+/* ---- ボタン: ふつうは墨のゴム印、主の操作（1 画面に 1 つ）は朱の判子 ---- */
+.paper-screen .button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.375rem 1.125rem;
+  border: 2px solid var(--stamp); border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--stamp), 0 1px 2px rgba(0, 0, 0, 0.25);
+  color: var(--stamp); font: inherit; font-family: var(--gothic); font-weight: 700; letter-spacing: 0.08em; text-decoration: none; cursor: pointer;
+}
+.paper-screen .button.primary {
+  border-color: var(--shu); border-radius: 10px; background-color: var(--shu); background-image: none; color: #fff;
+  box-shadow: inset 0 0 0 2px var(--shu), inset 0 0 0 3.5px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.paper-screen .button:disabled { cursor: not-allowed; }
+/* 枠の擦れ: 枠の外側の輪（4px）だけに紙の色の欠けを重ねる。字は輪の内側の余白の中なので、比は変わらない */
+.paper-screen .button::after {
+  content: ""; position: absolute; inset: -2px; padding: 4px; border-radius: inherit; pointer-events: none;
+  background-image: var(--scuff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.paper-screen .notice { padding: 0.5rem 0.75rem; border: 2px solid var(--shu-rule); font-weight: 700; }
+.paper-screen .status { padding: 0.75rem 1rem; border: 1px solid var(--edge); }
+.paper-screen .status.alert { border: 2px solid var(--shu-rule); }
+/* 主の操作は中身の直後。スマホの幅では幅いっぱい */
+.paper-screen .primary-row { margin: 1rem 0 0; }
+
+/* ---- 地図の木の額縁: 枠の幅だけが木で、中は白のまま（地図の中の白黒は変えない。ADR-0061 の D2・ADR-0084 の D8） ---- */
+.paper-screen .map-frame {
+  position: relative; overflow: hidden;
+  border: 8px solid rgba(58, 36, 20, 0.35);
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(var(--tint), var(--tint)) border-box, var(--wood-grain) border-box, linear-gradient(var(--wood), var(--wood)) border-box;
+  box-shadow: inset 0 0 0 1px var(--wood-dark), 0 0 0 1px var(--wood-dark), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 767px) {
+  .paper-screen .button.primary { display: flex; width: 100%; }
+}
+@media (min-width: 768px) {
+  .paper-screen .main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
+}
