@@ -67,7 +67,8 @@ export const CANDIDATE_MARK_SIZE = 10;
 /** 選んだ候補の印の 1 辺の大きさ [assumed]。 */
 export const SELECTED_CANDIDATE_MARK_SIZE = 12;
 
-interface MarkStyle {
+/** 印の形（登録の画面の凡例の見本も同じ値で描く。YGO-177）。 */
+export interface MarkStyle {
   readonly fill: string;
   readonly stroke: string;
   readonly size: number;
@@ -75,7 +76,7 @@ interface MarkStyle {
 }
 
 // 白黒で、形（塗りか輪郭か・大きさ・線の太さ）で見分ける [assumed]。自分の家は輪郭だけなので、下の入居の印が透けて見える。
-const MARK_STYLE: Record<MapMarkKind, MarkStyle> = {
+export const MARK_STYLE: Record<MapMarkKind, MarkStyle> = {
   occupied: { fill: '#000000', stroke: '#000000', size: MARK_SIZE, strokeWidth: 1 },
   vacant: { fill: '#ffffff', stroke: '#000000', size: MARK_SIZE, strokeWidth: 1 },
   home: { fill: 'none', stroke: '#000000', size: HOME_MARK_SIZE, strokeWidth: 2 },
@@ -83,7 +84,7 @@ const MARK_STYLE: Record<MapMarkKind, MarkStyle> = {
 };
 
 // 選んでいる印の形 [assumed]（選んでいない同じ種類の印とも、ほかの種類の印とも重ならない）。
-const SELECTED_CANDIDATE_STYLE: MarkStyle = {
+export const SELECTED_CANDIDATE_STYLE: MarkStyle = {
   fill: '#000000',
   stroke: '#000000',
   size: SELECTED_CANDIDATE_MARK_SIZE,
