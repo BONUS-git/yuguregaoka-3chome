@@ -13,11 +13,18 @@
 // - 印は押しても何も起きない（ログインしたあとの選べない形、ADR-0083 の D1 (a)）。窓に住所や数のラベルを足さない（D9）。
 // - API の呼び出し・応答の読み分け・画面の状態（loading・error・ready）は UI から分けたモジュール（src/client/api/ の
 //   loadMapScreen、FR-129）が決める。この部品は fetch を直接呼ばず、状態を置いて描くだけ。
+// - 見た目は確かめたモック（.ai/design/mock/c-chanoma-newspaper/map.html、YGO-178、TC-103）に枠の外だけ合わせる: 題字の板 →
+//   題「地図」→ 節（案内 → 木の額縁 .map-frame の中に窓 → 印の凡例 3 つ）。読み込み中と出せないときの文は節の中に出す。
+//   CSS は ../paper.css（画面の根 .paper-screen の下だけに効く）。地図の中（窓・土台・印の層・MARK_STYLE）は変えず、
+//   押せる要素・ナビ・柱時計は置かない。モックと違える箇所と理由は .ai/design/notes.md §5「実装との食い違い」。
 import { useEffect, useState } from 'react';
 import { API_PATHS, clientApi } from '../api/index.js';
 import type { MapScreenState } from '../api/index.js';
-import { TownMap } from './TownMap.js';
+import { MapLegend } from './MapLegend.js';
+import type { MapLegendItem } from './MapLegend.js';
+import { MARK_STYLE, TownMap } from './TownMap.js';
 import type { MapMark } from './TownMap.js';
+import '../paper.css';
 import { MAP_HEIGHT, MAP_WIDTH, mapPositionOf } from './layout.js';
 import type { MapPosition } from './layout.js';
 import { occupancyMarks } from './occupancy.js';
@@ -37,6 +44,18 @@ export const MAP_LOADING_TEXT = '地図を読み込んでいます';
 /** 自分の住所を読めなかったときの決まった文 [assumed]。 */
 export const MAP_ERROR_TEXT = '地図を出せませんでした。開き直してください';
 
+/** 画面の文（確かめたモック map.html と同じ。YGO-178）。案内はモックの文の後ろの 1 文だけ（.ai/design/notes.md §5）[assumed]。 */
+export const MAP_MASTHEAD_TEXT = '夕暮ヶ丘三丁目';
+export const MAP_TITLE_TEXT = '地図';
+export const MAP_HINT_TEXT = '自分の家は太い枠の四角です。';
+
+/** 地図の画面に出る印の凡例（モックと同じ順と見出し。形は MARK_STYLE のまま）。自分の家は入居の印の上の輪郭で描く。 */
+export const RESIDENT_MAP_LEGEND_ITEMS: readonly MapLegendItem[] = [
+  { label: '自分の家', style: MARK_STYLE.home, under: MARK_STYLE.occupied },
+  { label: '住んでいる家', style: MARK_STYLE.occupied },
+  { label: '空き家', style: MARK_STYLE.vacant },
+];
+
 export function ResidentMapScreen() {
   const [state, setState] = useState<MapScreenState>({ kind: 'loading' });
 
@@ -50,9 +69,45 @@ export function ResidentMapScreen() {
     return () => controller.abort();
   }, []);
 
-  if (state.kind === 'loading') return <p data-map-status="loading">{MAP_LOADING_TEXT}</p>;
-  if (state.kind === 'error') return <p data-map-status="error">{MAP_ERROR_TEXT}</p>;
+  return (
+    <div className="paper-screen" data-paper-screen="">
+      <header className="masthead">
+        <div className="nameplate">
+          <p className="brand" data-masthead="">
+            {MAP_MASTHEAD_TEXT}
+          </p>
+        </div>
+      </header>
+      <main className="main">
+        <h1 className="page-title">{MAP_TITLE_TEXT}</h1>
+        <section className="panel" data-map-section="">
+          {state.kind === 'loading' ? (
+            <p className="status" data-map-status="loading">
+              {MAP_LOADING_TEXT}
+            </p>
+          ) : state.kind === 'error' ? (
+            <p className="status" data-map-status="error">
+              {MAP_ERROR_TEXT}
+            </p>
+          ) : (
+            <>
+              <p className="hint" data-map-hint="">
+                {MAP_HINT_TEXT}
+              </p>
+              <div className="map-frame" data-map-frame="">
+                <MapWindow state={state} />
+              </div>
+              <MapLegend items={RESIDENT_MAP_LEGEND_ITEMS} />
+            </>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}
 
+/** 窓（見える範囲）。中身と振る舞いは YGO-133・YGO-160 のまま。 */
+function MapWindow({ state }: { readonly state: Extract<MapScreenState, { kind: 'ready' }> }) {
   const homePos = mapPositionOf(state.home);
   const center: MapPosition = homePos ?? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 };
   const houses = occupancyMarks(state.houses);

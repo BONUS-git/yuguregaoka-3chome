@@ -2,11 +2,6 @@
 /* 登録の画面だけの形（.ai/design/mock/c-chanoma-newspaper/register.html・style.css、G-115、YGO-177）。共通の紙と木は ../paper.css。
    選択子はどれも画面の根 .paper-screen の下に限る。360px を超える固定の幅は置かない（ADR-0114）。 */
 
-/* 地図の凡例（見本は TownMap.tsx の MARK_STYLE と同じ白黒の形。地は白） */
-.paper-screen .map-legend { list-style: none; padding: 0; margin: 0.75rem 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
-.paper-screen .map-legend li { display: flex; align-items: center; gap: 0.4rem; }
-.paper-screen .mark-swatch { width: 18px; height: 18px; flex: none; background: #fff; }
-
 /* 候補の一覧: 項目は点線で区切る */
 .paper-screen .choices .choice { border-bottom: 1px dashed var(--edge); }
 /* 選んでいる候補の一覧の項目: 案 A 墨の二重の枠 [assumed]（notes.md §5 の 9 の答えで変わるのはこの規則だけ。G-119） */
