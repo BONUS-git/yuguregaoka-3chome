@@ -432,3 +432,4 @@
 - `.ai/tickets/YGO-177-g-115-register-screen-mock.md`
 - `.ai/tickets/YGO-178-g-115-map-screen-mock.md`
 - `.ai/tickets/YGO-179-r-110-retros-after-1212.md`
+- `.ai/tickets/YGO-180-g-122-check-yml-wait-to-m2.md`
