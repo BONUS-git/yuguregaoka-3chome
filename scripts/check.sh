@@ -436,6 +436,38 @@ for f in .ai/*.md .ai/adr/*.md .ai/reviews/*.md; do
     test -s "$f" || { echo "空の文書: $f" >&2; exit 1; }
 done
 
+# M の行の段（YGO-179、R-110、retros.md 2026-12-12、TC-104）。.ai/tickets/YGO-NNN-*.md のうち 3 行目が「M:」で
+# 始まるチケット（状態に依らない）の 3 行目が「M: M<n>」の形で、その M<n> が roadmap.md の「今の M の範囲」の
+# 「- M<n>: 」の行にあること。roadmap にない M（M7 など）・形の違う行（「M: MVP の後」など）は、ID を出して失敗にする。
+# 3 行目が「M:」で始まらない古いチケットは読まない [assumed]。飛ばすことになる組み合わせ（読むチケットがあるのに
+# roadmap.md がない・「- M<n>: 」の行がない）も失敗にする。
+m_tickets=""
+for p in .ai/tickets/YGO-[0-9][0-9][0-9]-*.md; do
+    [ -e "$p" ] || continue
+    case "$(sed -n '3p' "$p")" in
+        M:*) m_tickets="$m_tickets $p" ;;
+    esac
+done
+if [ -n "$m_tickets" ]; then
+    roadmap_ms=""
+    [ -e .ai/roadmap.md ] && roadmap_ms=$(sed -n 's/^- \(M[0-9][0-9]*\): .*/\1/p' .ai/roadmap.md)
+    [ -n "$roadmap_ms" ] || {
+        echo "M の行の段: 3 行目が「M:」のチケットがあるのに、.ai/roadmap.md に今の M の範囲の「- M<n>: 」の行がない（YGO-179）" >&2
+        exit 1
+    }
+    m_bad=""
+    for p in $m_tickets; do
+        m_val=$(sed -n '3s/^M: \(M[0-9][0-9]*\)$/\1/p' "$p")
+        if [ -z "$m_val" ] || ! printf '%s\n' "$roadmap_ms" | grep -qxF -- "$m_val"; then
+            m_bad="$m_bad $(basename "$p" | cut -c1-7)"
+        fi
+    done
+    [ -z "$m_bad" ] || {
+        echo "M の行の段: チケット（$(echo $m_bad)）の 3 行目が、.ai/roadmap.md の「- M<n>: 」の行にある M の「M: M<n>」でない（roadmap にない M を作らない。YGO-179、R-110）" >&2
+        exit 1
+    }
+fi
+
 # 今の M（M1）の FR（roadmap.md の「- M1: <名前>。FR-…」の行）と NFR-013 の正本の行に、
 # 未決の書き方が残っていないこと（YGO-027、reviews/0002 の R-050、retros.md 2026-11-25）。
 m_line=$(grep -E '^- M1: ' .ai/roadmap.md || true)

@@ -119,6 +119,7 @@
      秘書は「マスターが用意するもの」の表を読み、Vitest を `check.sh` からつなぐ前に node があることを確かめる（`roadmap.md` §4 の M0 の依存）。
    - テスト・コード（`src/` の `*.ts`）・道具（`scripts/prepare.sh`・`vitest.config.ts`・`package.json`）のどれかがあるときは、`package.json`・`package-lock.json`・`scripts/prepare.sh`・`vitest.config.ts`・`src/app.ts`・`test/setup.ts`・TC-033 のテストがすべてあることを確かめる。チケットの名前には依らない（G-083、R-076）。
 2. 文書の確認（今のまま）。
+   - M の行の段（YGO-179、R-110、TC-104）: `.ai/tickets/` のチケットのうち 3 行目が `M:` で始まるもの（状態に依らない）の 3 行目が `M: M<n>` の形で、その M<n> が `roadmap.md` の「今の M の範囲」の `- M<n>: ` の行にあることを確かめる。形が違う・roadmap にない M なら、「M の行の段:」で始まる文で ID を出して**失敗する**。そのチケットがあるのに `roadmap.md` がない・`- M<n>: ` の行がないときも**失敗する**（飛ばさない）。3 行目が `M:` で始まらない古いチケットは読まない `[assumed]`。
 3. 型の検査と lint。
 4. **使い捨ての PostgreSQL を起こす**（YGO-076）:
    - `mktemp -d /tmp/ygo-pg.XXXXXX` で一時ディレクトリを作る（Unix ソケットのパスが長すぎないよう短い場所 `[assumed]`）。`initdb -U postgres -A trust -E UTF8 --no-locale` でデータを置く。
