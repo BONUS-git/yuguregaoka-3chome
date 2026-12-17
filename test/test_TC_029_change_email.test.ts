@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import type { MockMailAdapter } from '../src/adapters/mail/index.js';
 import { ADDRESS_POOL } from '../src/domain/addresses/pool.js';
 import { tokenHash } from '../src/domain/auth/tokens.js';
@@ -35,7 +35,10 @@ import {
 //   前のアドレスにリンクも新しいアドレスもない知らせが 1 通届き、送ったあと mail_token_*・old_email_* は NULL。
 // - 住民ごと 1 時間 3 回を超えると 429 で、行も J18 も作らない。窓が変われば戻る。
 // - 前の要求のトークン・使ったトークン・24 時間を過ぎたトークンは token_invalid。要求のあとにほかの住民が同じアドレスで
-//   登録していれば、確認は token_invalid で何も変わらない。
+//   登録していれば、確認は token_invalid で何も変わらない。同時の書き込み（別の住民の変更の確認・登録が同じアドレスを
+//   書き込み中でコミット前）で UNIQUE に負けた確認も、巻き戻して token_invalid・元のアドレスのまま（YGO-182、G-125）。
+//   同時にするため、勝つ側を J18 を積む口（credentials の書き込みのあと・同じトランザクションの中）で止め、負ける側が
+//   一意の制約のロックを待つのを pg_stat_activity で確かめてから進める [assumed]。
 // 値はどれも偽物（example.com・example.invalid・実行時に作るパスワードと鍵・文書用の IP）。
 
 const MINUTE = 60 * 1000;
@@ -48,9 +51,66 @@ let worker: Worker;
 let mail: MockMailAdapter;
 let poolIndex = 1100;
 
+// 勝つ側を J18 を積む口で止める（TC-006 の gatedEnqueue にならう）[assumed]。holdNext(kind) で指した kind の最初の 1 回だけ
+// 止め、指定がなければ素通り。reached で止まったことを知り、release で進める。
+interface Hold {
+  kind: string;
+  reached: Promise<void>;
+  release: () => void;
+  armed: boolean;
+  gate: Promise<void>;
+  entered: () => void;
+}
+let hold: Hold | null = null;
+
+function holdNext(kind: string): Hold {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => {
+    release = r;
+  });
+  let entered!: () => void;
+  const reached = new Promise<void>((r) => {
+    entered = r;
+  });
+  const h: Hold = { kind, reached, release, armed: true, gate, entered };
+  hold = h;
+  return h;
+}
+
+/** 住民 b の UPDATE credentials が一意の制約のロックを待つ接続が n 件になるまで待つ。 */
+async function waitForUniqueWait(n: number): Promise<void> {
+  const deadline = Date.now() + 10_000;
+  for (;;) {
+    const r = await t.db.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM pg_stat_activity
+       WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE 'UPDATE credentials%'`,
+    );
+    if (r.rows[0]!.n >= n) return;
+    if (Date.now() > deadline) throw new Error(`UPDATE credentials のロックを待つ接続が ${n} 件にならない`);
+    await new Promise((r2) => setTimeout(r2, 10));
+  }
+}
+
 beforeAll(async () => {
-  t = await buildTestApp();
+  t = await buildTestApp({
+    enqueue:
+      (real) =>
+      async (tx, job) => {
+        const h = hold;
+        if (h?.armed && job.name === 'mail.send' && job.data.kind === h.kind) {
+          h.armed = false;
+          h.entered();
+          await h.gate;
+        }
+        return real(tx, job);
+      },
+  });
   ({ worker, mail } = await buildTestWorker(t));
+});
+
+afterEach(() => {
+  hold?.release();
+  hold = null;
 });
 
 afterAll(async () => {
@@ -308,5 +368,65 @@ describe('TC-029 メールアドレスの変更', () => {
     expect(row!.old_email_encrypted).toBeNull();
     expect(await noticeJobs()).toHaveLength(0);
     expect((await login(t, a.body)).statusCode).toBe(200);
+  });
+
+  /** b の確認が UNIQUE に負けたあとの確かめ（何も変わらず、b は前のアドレスだけでログインできる）。 */
+  async function expectLoserUntouched(b: Resident, target: string, before: Record<string, unknown>, res: { statusCode: number; body: string }) {
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toBe(TOKEN_INVALID_BODY);
+    expect(await credentialsOf(b.residentId)).toEqual(before);
+    const [row] = await changeRows(b.residentId);
+    expect(row!.used_at).toBeNull();
+    expect(row!.old_email_encrypted).toBeNull();
+    expect((await login(t, b.body)).statusCode).toBe(200);
+    const early = await login(t, { ...b.body, email: target });
+    expect(early.statusCode).toBe(401);
+    expect(early.body).toBe(UNAUTHENTICATED_BODY);
+  }
+
+  test('TC-029 確認の前に別の住民の変更の確認が同じアドレスを書き換え中なら、UNIQUE に負けた確認は token_invalid で元のアドレスのまま', async () => {
+    const a = await resident();
+    const b = await resident();
+    const target = newEmail();
+    const tokenA = await requestChange(a, target);
+    const tokenB = await requestChange(b, target);
+    await t.db.query('DELETE FROM pgboss.job');
+    const beforeB = await credentialsOf(b.residentId);
+
+    // a の確認は UPDATE credentials のあと、知らせを積むところで止める（コミット前）。
+    const h = holdNext('email_change_notice');
+    const pa = verify(t, tokenA);
+    await h.reached;
+    const pb = verify(t, tokenB);
+    await waitForUniqueWait(1);
+    h.release();
+    const [ra, rb] = await Promise.all([pa, pb]);
+
+    expect(ra.statusCode).toBe(204);
+    await expectLoserUntouched(b, target, beforeB, rb);
+    const [rowA] = await changeRows(a.residentId);
+    expect(await noticeJobs()).toEqual([{ kind: 'email_change_notice', auth_token_id: rowA!.id }]);
+    expect((await login(t, { ...a.body, email: target })).statusCode).toBe(200);
+  });
+
+  test('TC-029 確認の前に同じアドレスの登録が書き込み中なら、UNIQUE に負けた確認は token_invalid で元のアドレスのまま', async () => {
+    const b = await resident();
+    const target = newEmail();
+    const tokenB = await requestChange(b, target);
+    await t.db.query('DELETE FROM pgboss.job');
+    const beforeB = await credentialsOf(b.residentId);
+
+    // 登録は credentials の INSERT のあと、確認のメールを積むところで止める（コミット前）。
+    const h = holdNext('email_verification');
+    const pr = postRegistration(t, registrationBody(ADDRESS_POOL[poolIndex++]!, { email: target }));
+    await h.reached;
+    const pb = verify(t, tokenB);
+    await waitForUniqueWait(1);
+    h.release();
+    const [rr, rb] = await Promise.all([pr, pb]);
+
+    expect(rr.statusCode).toBe(201);
+    await expectLoserUntouched(b, target, beforeB, rb);
+    expect(await noticeJobs()).toHaveLength(0);
   });
 });
