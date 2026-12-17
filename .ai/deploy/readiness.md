@@ -69,6 +69,6 @@
 
 - `environment.md` §7.4 の 1〜4 の順に進める（手順はそこにだけ書く）。1 のマスターの承認（OQ-085・NFR-080）がないうちは、2 以降に進まない。
 - G-078: 道具の主版の一覧は `environment.md` §5.1 の表にある（YGO-069 で閉じた。`.ai/gaps.md`）。
-- G-079: 閉じた（YGO-168）。CI の定義（秘書の決まった形 `.github/workflows/check.yml`、入れるのは秘書、ADR-0119 の D2）が満たす 4 項目は `environment.md` §5 にある。2026-12-08 の時点で `check.yml` はまだない。秘書に伝えること: `check.yml` を入れるときに §5 の 4 項目を満たす（`sh scripts/prepare.sh` の段がないか `sh scripts/check.sh` の段より後ろだと CI が緑にならず M1 の達成を止める。マスターへの要回答ではない）。読み直すのは秘書で、`check.yml` を入れるときと M1 の達成の確認のとき（ADR-0119 の D4）。
+- G-079: 閉じた（YGO-168）。CI の定義（秘書の決まった形 `.github/workflows/check.yml`、入れるのは秘書、ADR-0119 の D2）が満たす 4 項目は `environment.md` §5 にある。2026-12-17 の時点で `check.yml` は入っている（YGO-181）。項目 2・3・4 は満たし、項目 1（push のたびに動く）は main と develop への push のときだけで、言葉のうえで満たしていない（G-122）。秘書に伝えること: `check.yml` が §5 の 4 項目を満たす（`sh scripts/prepare.sh` の段がないか `sh scripts/check.sh` の段より後ろだと CI が緑にならず M1 の達成を止める。マスターへの要回答ではない）。読み直すのは秘書で、`check.yml` を入れるときと M1 の達成の確認のとき（ADR-0119 の D4）。
 - G-080: 閉じた（YGO-078）。YGO-078 の変更で、ADR-0106 の D1 のコマンドで作った `package-lock.json` が `package.json` と同じ変更に入り、`sh scripts/check.sh` が `check: ok` で終わった（`environment.md` §5 の「ジョブがコマンドを動かす権限」）。
 - §2 で「未確認」の 2 行（リージョン・戻し方）と「マスターの用意が要る」の 3 行。「用意済み」の行はまだない。
