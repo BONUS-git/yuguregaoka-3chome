@@ -1,5 +1,5 @@
 # YGO-188 G-126 TC-106 登録から朝便の郵便受けで手紙と朝刊を開くまでの通しのテストを書く
-状態: open
+状態: done
 M: M1
 種類: 実装
 担当: ジョブ
@@ -16,5 +16,5 @@ G-126 の REQ-011（非同期型 SNS を企画・要件定義・設計・実装�
 - A-01〜A-20 の全体は M2〜M6 の FR を要るので、このチケットでは確かめない。M2〜M6 の区間は G-131〜G-135 が受け持ち、A-21 はマスターの MC-001〜MC-003（ADR-0120）。
 
 ## 受け入れ確認
-1. TC-106（`.ai/tests/test-plan.md`、`.ai/roadmap.md` §4 のこの行の TC の列）の通しのテストが、M1 の区間（住所の候補 → 登録 → J18 の確認のメール → 確認 → ログイン → `GET /me` → 入居の一覧。ADR-0120）を `sh scripts/check.sh` で通る。M2〜M6 の区間は `.ai/gaps.md` の G-131〜G-135 の行が受け持つ。
+1. TC-106（`.ai/tests/test-plan.md`、`.ai/roadmap.md` §4 のこの行の TC の列）の通しのテスト（`test/test_TC_106_end_to_end_m1_section.test.ts`）が、M1 の区間（住所の候補 → 登録 → J18 の確認のメール → 確認 → ログイン → `GET /me` → 入居の一覧。ADR-0120）を `sh scripts/check.sh` で通る。M2〜M6 の区間は `.ai/gaps.md` の G-131〜G-135 の行が受け持つ。
 2. `sh scripts/check.sh` がネットワークなしで終了コード 0 で `check: ok` で終わる。
