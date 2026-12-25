@@ -9,7 +9,7 @@
 |---|---|---|
 | M1 で誰が何をできるか | `.ai/diagrams/m1-usecases.md` | `.ai/mvp.md` (a)・(b)、`.ai/roadmap.md` §4 の M1 の行、`.ai/features.md` §2 の F-01・F-02・F-19 |
 | 要件ごとの向かう M・仕様・受け入れ条件・前提 | なし | `.ai/allocation.md` |
-| 名前・通しのテスト・要求仕様の作り方・設計文書の要件（REQ-001・REQ-008・REQ-009・REQ-011・REQ-045〜REQ-047・REQ-049）を受ける行と確かめ方 | なし | `.ai/requirements.md` §4.6〜§4.10 の「要件」の列（NFR-093〜NFR-095・NFR-109〜NFR-113）、`.ai/tests/test-plan.md` の TC-105〜TC-110 と MC-004・MC-005、`.ai/brief-map.md` の 4 列目、`.ai/roadmap.md` §4 の YGO-187〜YGO-193、`.ai/gaps.md` の G-126・G-129（YGO-184） |
+| 名前・通しのテスト・要求仕様の作り方・設計文書の要件（REQ-001・REQ-008・REQ-009・REQ-011・REQ-045〜REQ-047・REQ-049）を受ける行と確かめ方 | なし | `.ai/requirements.md` §4.6〜§4.10 の「要件」の列（NFR-093〜NFR-095・NFR-109〜NFR-113）、`.ai/tests/test-plan.md` の TC-105〜TC-110 と MC-004・MC-005、`.ai/brief-map.md` の 4 列目、`.ai/roadmap.md` §4 の YGO-187〜YGO-193、`.ai/gaps.md` の G-126・G-129（YGO-184）、TC-110 のテストは `test/test_TC_110_m1_design_docs.test.ts`（YGO-192） |
 | 最初の成果物の文書（未確定事項の一覧・アーキテクチャ・DB・API・非同期処理・ロードマップ。REQ-081〜REQ-085・REQ-087）を受ける行と確かめ方 | なし | `.ai/requirements.md` §4.6 の「要件」の列（NFR-096・NFR-104〜NFR-108）、`.ai/tests/test-plan.md` の TC-117〜TC-122、`.ai/roadmap.md` §4 の YGO-200〜YGO-205、`.ai/gaps.md` の G-128（YGO-186） |
 | 開発の進め方（ロードマップ・実装・問題の修正・要回答・再発防止・自己更新の承認・要求仕様書・機能一覧。REQ-050・REQ-051・REQ-053・REQ-055・REQ-075・REQ-076・REQ-079・REQ-080）を受ける行と確かめ方 | なし | `.ai/requirements.md` §4.6・§4.8 の「要件」の列（NFR-054・NFR-096〜NFR-103）、`.ai/tests/test-plan.md` の TC-111〜TC-116 と MC-006〜MC-009、`.ai/roadmap.md` §4 の YGO-194〜YGO-199、`.ai/gaps.md` の G-127（YGO-185） |
 | M1 で動くコンポーネントと呼び出し | `.ai/diagrams/m1-components.md` | `.ai/architecture.md` §2・§3・§5、`.ai/api.md` §2.5 |
