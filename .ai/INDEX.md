@@ -9,6 +9,9 @@
 |---|---|---|
 | M1 で誰が何をできるか | `.ai/diagrams/m1-usecases.md` | `.ai/mvp.md` (a)・(b)、`.ai/roadmap.md` §4 の M1 の行、`.ai/features.md` §2 の F-01・F-02・F-19 |
 | 要件ごとの向かう M・仕様・受け入れ条件・前提 | なし | `.ai/allocation.md` |
+| 名前・通しのテスト・要求仕様の作り方・設計文書の要件（REQ-001・REQ-008・REQ-009・REQ-011・REQ-045〜REQ-047・REQ-049）を受ける行と確かめ方 | なし | `.ai/requirements.md` §4.6〜§4.10 の「要件」の列（NFR-093〜NFR-095・NFR-109〜NFR-113）、`.ai/tests/test-plan.md` の TC-105〜TC-110 と MC-004・MC-005、`.ai/brief-map.md` の 4 列目、`.ai/roadmap.md` §4 の YGO-187〜YGO-193、`.ai/gaps.md` の G-126・G-129（YGO-184） |
+| 最初の成果物の文書（未確定事項の一覧・アーキテクチャ・DB・API・非同期処理・ロードマップ。REQ-081〜REQ-085・REQ-087）を受ける行と確かめ方 | なし | `.ai/requirements.md` §4.6 の「要件」の列（NFR-096・NFR-104〜NFR-108）、`.ai/tests/test-plan.md` の TC-117〜TC-122、`.ai/roadmap.md` §4 の YGO-200〜YGO-205、`.ai/gaps.md` の G-128（YGO-186） |
+| 開発の進め方（ロードマップ・実装・問題の修正・要回答・再発防止・自己更新の承認・要求仕様書・機能一覧。REQ-050・REQ-051・REQ-053・REQ-055・REQ-075・REQ-076・REQ-079・REQ-080）を受ける行と確かめ方 | なし | `.ai/requirements.md` §4.6・§4.8 の「要件」の列（NFR-054・NFR-096〜NFR-103）、`.ai/tests/test-plan.md` の TC-111〜TC-116 と MC-006〜MC-009、`.ai/roadmap.md` §4 の YGO-194〜YGO-199、`.ai/gaps.md` の G-127（YGO-185） |
 | M1 で動くコンポーネントと呼び出し | `.ai/diagrams/m1-components.md` | `.ai/architecture.md` §2・§3・§5、`.ai/api.md` §2.5 |
 | クライアントの API の呼び出しと業務のロジック（UI から分けたモジュール `src/client/api/`） | `.ai/diagrams/m1-components.md` | `.ai/architecture.md` §2 の C1、`.ai/requirements.md` の FR-129、`.ai/tests/test-plan.md` の TC-093、ADR-0113 の D1・ADR-0115 |
 | 地図で住所を選んで登録し、ログインするまで | `.ai/diagrams/m1-registration-sequence.md` | `.ai/api.md` §7 F-01・F-02・F-19、`.ai/security.md` §3.1〜§3.5 |
@@ -53,7 +56,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-104。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-122 と MC-001〜MC-009。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
@@ -446,3 +449,22 @@
 - `.ai/tickets/YGO-184-g-126-req-fr-and-tc.md`
 - `.ai/tickets/YGO-185-g-127-req-fr-and-tc.md`
 - `.ai/tickets/YGO-186-g-128-req-fr-and-tc.md`
+- `.ai/tickets/YGO-187-g-126-tc-105-project-name-check.md`
+- `.ai/tickets/YGO-188-g-126-tc-106-end-to-end-test.md`
+- `.ai/tickets/YGO-189-g-126-tc-107-brief-map-check.md`
+- `.ai/tickets/YGO-190-g-126-tc-108-fr-feature-stage-check.md`
+- `.ai/tickets/YGO-191-g-126-tc-109-open-questions-check.md`
+- `.ai/tickets/YGO-192-g-126-tc-110-m1-design-docs-test.md`
+- `.ai/tickets/YGO-193-g-129-req-011-spec-review.md`
+- `.ai/tickets/YGO-194-g-127-tc-111-roadmap-check.md`
+- `.ai/tickets/YGO-195-g-127-tc-112-fix-script-runs-check.md`
+- `.ai/tickets/YGO-196-g-127-tc-113-open-questions-scope-check.md`
+- `.ai/tickets/YGO-197-g-127-tc-114-retro-script-check.md`
+- `.ai/tickets/YGO-198-g-127-tc-115-requirements-form-check.md`
+- `.ai/tickets/YGO-199-g-127-tc-116-feature-stage-mvp-check.md`
+- `.ai/tickets/YGO-200-g-128-tc-117-open-questions-table-check.md`
+- `.ai/tickets/YGO-201-g-128-tc-118-architecture-check.md`
+- `.ai/tickets/YGO-202-g-128-tc-119-db-policy-check.md`
+- `.ai/tickets/YGO-203-g-128-tc-120-api-policy-check.md`
+- `.ai/tickets/YGO-204-g-128-tc-121-async-jobs-check.md`
+- `.ai/tickets/YGO-205-g-128-tc-122-roadmap-placement-check.md`
