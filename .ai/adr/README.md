@@ -136,3 +136,4 @@
 - [0117 — 認証の表（Cookie とトークンのセッション）とメール](0117-auth-tables-cookie-and-token-sessions.md)
 - [0118 — CI の定義の担い手と check.yml の読み直しのチケット](0118-ci-definition-owner-and-check-yml-reread.md)（ADR-0119 で置き換え）
 - [0119 — CI の定義の担い手と check.yml の段の確かめ方](0119-ci-definition-owner-and-ci-green-check.md)
+- [0120 — REQ-011 の通しのテストを M ごとの区間で確かめる](0120-req-011-end-to-end-test-by-milestone.md)
