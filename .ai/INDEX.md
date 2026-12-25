@@ -256,6 +256,7 @@
 - `.ai/reviews/0018-code-review-2026-12-14.md` — コードの見直し（定期の点検・2026-12-14、R-112〜R-113）
 - `.ai/reviews/0019-phase-evaluation-2026-12-15.md` — 段階の評価（2026-12-15、R-114）
 - `.ai/reviews/0020-phase-evaluation-2026-12-17.md` — 段階の評価（2026-12-17、R-115）
+- `.ai/reviews/0021-code-review-2026-12-25.md` — コードの見直し（定期の点検・2026-12-25、R-116〜R-117）
 
 ## チケット（`.ai/tickets/`）
 
