@@ -38,7 +38,7 @@
 | 退去と保持期間で消すもの（J7・J14 の正本の表） | — | ADR-0091 の退去の表と保持期間の表、`.ai/security.md` §2.4、`.ai/async.md` J7・J14、`.ai/db.md` §4 |
 | リストアのあとの消し直し（消去の控えと `erasure.replay`） | — | ADR-0096、`.ai/async.md` §4 `erasure.replay`、`.ai/db.md` §2 の `erasure_log`・§6、`.ai/environment.md` §6.5、`.ai/gaps.md` G-055 |
 | マスターに聞くこと・決まったこと | — | `.ai/open-questions.md` §2（一覧）・§3（要回答） |
-| CI が緑にならない原因（レポジトリの側の点検） | — | `.ai/ci-survey.md`（YGO-181。CI-01 は CI の機械に PostgreSQL 18 の道具がない、レポジトリの側で直すものはない）、`.ai/environment.md` §5・§5.1、ADR-0119 |
+| CI が緑にならない原因（レポジトリの側の点検） | — | `.ai/ci-survey.md`（YGO-181。CI-01 は CI の機械に PostgreSQL 18 の道具がない。直しは YGO-206）、`.ai/environment.md` §5・§5.1、ADR-0119 |
 | 持ち越し・仕分け | — | `.ai/gaps.md`（冒頭: 今の M の行を 1 行 1 チケットで閉じる決まり）、`.ai/triage.md` |
 | 進み具合・振り返り | — | `.ai/status.md`、`.ai/retros.md` |
 | 環境・秘密・費用 | — | `.ai/environment.md` §3・§4・§8（依存の変更ごとのロックファイルとネットワークの例外は §3.1・§3.2 の 1・§5、ADR-0106。CI の順（`prepare.sh` → `check.sh`）と `check.yml` を入れる人（秘書）は §4.1 の 6・§5、ADR-0119。`check.yml` が満たす形の 4 項目・まだない事実（日付つき）・読み直す人（秘書）と時機は §5、ADR-0119 の D4。マスターに伝える道具の主版の一覧は §5.1 の表。`check.sh` の流れと JUnit XML の出力先は §4.1。C1 の部品のテスト（`*.test.tsx` を jsdom で動かす `vitest.config.ts` の 2 つの project）は §4.1 の 6）、`.ai/roadmap.md` §9・§4 A-07（M0 の環境の約束の受け入れ条件） |
@@ -468,3 +468,6 @@
 - `.ai/tickets/YGO-203-g-128-tc-120-api-policy-check.md`
 - `.ai/tickets/YGO-204-g-128-tc-121-async-jobs-check.md`
 - `.ai/tickets/YGO-205-g-128-tc-122-roadmap-placement-check.md`
+- `.ai/tickets/YGO-206-ci-postgresql-server-tools.md`
+- `.ai/tickets/YGO-207-adr-0052-replace-ci-tools.md`
+- `.ai/tickets/YGO-208-mvp-adr-0052-reference.md`

@@ -1,5 +1,7 @@
 # CI が緑にならない原因の調べ（YGO-181）
 
+確かめた事実（2026-12-25）: develop の最後のマージ（90ada374b466）の CI は、`prepare.sh` のあとの `check.sh` が「initdb がない: 検証の環境に PostgreSQL 18 のサーバーの道具を入れる」で止まり、赤だった。Node.js 26.15.0 は入り、`npm ci` も通った。版は原因ではない。直しは YGO-206 が受け持つ計画（`prepare.sh` が Linux の CI に限って道具を入れる）。
+
 M1 の達成の点検で未達なのは「CI（GitHub Actions）が緑」の事実だけ。レポジトリの中に CI を赤にする原因がないかを、ネットワークなしで読んで確かめた。CI を実際に動かしてはいない。見込みはすべて `[assumed]`。
 
 ## 1. 読んだファイル
@@ -15,7 +17,7 @@ M1 の達成の点検で未達なのは「CI（GitHub Actions）が緑」の事�
 
 | 項目 | ファイル | 行 | CI で落ちうる理由 | 直すならどのチケットか |
 |---|---|---|---|---|
-| CI-01 PostgreSQL 18 の道具がない | `scripts/check.sh`・`.github/workflows/check.yml` | check.sh L384–401、check.yml L13・L18–27 | `ubuntu-latest` に `initdb`・`pg_ctl` はパスにない（Ubuntu のパッケージはパスに出さない）。`check.yml` の段に PostgreSQL を入れるものはなく、`check.sh` は道具がないと飛ばさずに失敗する。「initdb がない: …」で赤になる見込み | レポジトリの側では直さない。OQ-086（決定）が「CI に要る道具はマスターが入れる。`prepare.sh` で取り込む方法は採らない」と決めた。`environment.md` §5.1 の表に CI の行がある。入れる手段は秘書とマスター |
+| CI-01 PostgreSQL 18 の道具がない | `scripts/check.sh`・`.github/workflows/check.yml` | check.sh L384–401、check.yml L13・L18–27 | `ubuntu-latest` に `initdb`・`pg_ctl` はパスにない（Ubuntu のパッケージはパスに出さない）。`check.yml` の段に PostgreSQL を入れるものはなく、`check.sh` は道具がないと飛ばさずに失敗する。「initdb がない: …」で赤になる見込み | YGO-206（`prepare.sh` が Linux の CI に限って PostgreSQL 18 のサーバーの道具を入れる計画。TC-123。新しい ADR が ADR-0052 の D3 を置き換える）。2026-12-25 の CI の赤で確かめた |
 | CI-02 起動の条件の言葉の食い違い | `.github/workflows/check.yml` | L6–8 | main と develop への push のときだけ動く。`environment.md` §5 の項目 (1)「push のたびに動く」と言葉が違う。赤の原因ではない | 秘書が G-122 を読み直すときの材料（チケットなし）。事実は `gaps.md` G-122・`environment.md` §5・`deploy/readiness.md` §4 に日付つきで記録した |
 | CI-03 Node の版 | `package.json`・`check.yml` | package.json L6–8、check.yml L19–23 | 落ちない。`engines.node` の `26.x` を `node-version-file: package.json` が読む。版の指定がない、は当たらない | — |
 | CI-04 ロックファイルと package.json | `package.json`・`package-lock.json` | package.json L14–34 | 落ちない。依存 17 個の名前と版がロックファイルと一致し、取り込み先は npm の公式の場所。Linux x64 用のネイティブのバイナリの行もある | — |
@@ -31,10 +33,10 @@ M1 の達成の点検で未達なのは「CI（GitHub Actions）が緑」の事�
 
 ## 3. 結論
 
-- レポジトリの側で直すものはない。CI を赤にすると見込む原因は CI-01 の 1 つだけで、レポジトリの外（CI の機械に PostgreSQL 18 の道具がない）にある `[assumed]`。直しのチケット・roadmap §4 の直しの行・TC は足さない。外の作業を待つ行として、gaps に G-123（CI-01。`[外待ち]`）を足した（仕分け 40）。
-- CI-01 の道具はマスターが入れる（OQ-086）。GitHub の機械は毎回まっさらに作られるので、道具を入れる手段（`check.yml` の段か、自前の実行の機械）は秘書とマスターで決める。
+- CI を赤にする原因は CI-01 の 1 つだけ（CI の機械に PostgreSQL 18 の道具がない）。2026-12-25 の CI のログで確かめた。直しは YGO-206（TC-123）が受け持つ計画で、gaps の G-123 が受け持つ。
+- GitHub の機械は毎回まっさらに作られる。YGO-206 の計画は、`prepare.sh` が Linux・`CI=true`・`initdb` なしのときだけ道具を入れる形で、`check.sh` は変えず、`initdb` を飛ばす形にしない。新しい ADR が ADR-0052 を置き換えるまでの決定は、ADR-0052 の D3（CI にはマスターが入れる）のまま。
 - CI を動かして緑を確かめるのは秘書（`check.yml` の持ち主）。ジョブは CI を動かさない。
-- 新しい OQ・ADR は立てない。
+- 新しい OQ は立てない。ADR は、YGO-206 の実装の変更が立てる（この調べの変更では立てない）。
 
 ## 4. 確かめ方
 

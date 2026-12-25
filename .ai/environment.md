@@ -181,8 +181,9 @@
   決まった形が 2 の段を含むことは `[assumed]`（CLAUDE.md は決まった形が `check.sh` を push のたびに動かすことだけを書く。ADR-0119 の D2）。秘書には、`check.yml` を入れるときに 1〜4 を満たすことを伝える（2 の段がないか 3 より後ろだと、`check.sh` は `node_modules/` がないとして失敗し、CI が緑にならず M1 の達成を止める。担い手が秘書なのでマスターへの要回答にはしない）。
   確かめた事実（2026-12-08、YGO-168）: レポジトリに `.github/` のディレクトリがなく、`check.yml` はまだない（YGO-101 の 2026-12-07 の確かめでも、`git ls-files` に `.github/workflows/` の下のファイルがなく、`git log --all -- .github` も空）。
   確かめた事実（2026-12-17、YGO-181）: `.github/workflows/check.yml` は入っている。項目 2・3 は満たす（`prepare` の段が `check` の段より前）。項目 4 も、`|| true`・`continue-on-error` はない。項目 1 は `on.push.branches: [main, develop]` で main と develop への push のときだけ動くので、言葉のうえでは満たしていない。`check.yml` は直さない。秘書が読み直すときの材料にする（G-122）。
+  確かめた事実（2026-12-25、YGO-206）: develop の最後のマージの CI（90ada374b466）は、`prepare.sh` のあとの `check.sh` が「initdb がない」で赤だった。直しは YGO-206 が受け持つ（`prepare.sh` が Linux の CI に限って道具を入れ、新しい ADR が ADR-0052 を置き換える）。その ADR が置き換えるまでの決定は ADR-0052 の D3 のまま（次の行）。
   読み直す人と時機: 秘書が、`check.yml` をプロジェクトに入れるときと、M1 の達成の確認のとき（`roadmap.md` §4 の取り下げたチケットの表の前の「M1 の達成の確認」の段落に、秘書が確かめるものとして CI が緑であることと 1〜4 がある）に、1〜4 を読んで確かめる。ジョブは `check.yml` を待たず、読まない（ADR-0119 の D4）。`check.sh` は `node_modules/` がないと失敗する（§4.1 の 6）ので、CI が緑なら 2 → 3 の順で動いたことが分かる。`check.yml` の中身はどのチケットの受け入れ確認にも入れない（ADR-0119 の D4）。
-  Node.js と PostgreSQL のサーバーの道具は、CI の実行の環境（イメージ）にあらかじめ入れておく（§4.1）。マスターが入れる（OQ-086 → 決定）。入れた道具は使い終わっても置いたままにする（OQ-090 → 決定、§4.4）。マスターが用意する道具と主版は「マスターが用意するもの」の表にある。
+  CI の機械（GitHub の機械）は毎回まっさらに作られ、マスターが道具を前もって入れておくことはできない。Node.js は秘書の `check.yml` が `package.json` の engines.node から入れる（CI のログで確かめた）。PostgreSQL のサーバーの道具は今は CI の機械になく、入れる直しは YGO-206（`prepare.sh` が Linux の CI に限って入れる）が受け持つ。決定としては ADR-0052 の D3（CI にはマスターが入れる）が、YGO-207 の ADR の置き換えまで残る。ジョブの環境の道具（マスターが入れる。OQ-086 → 決定）は、使い終わっても置いたままにする（OQ-090 → 決定、§4.4）。その道具と主版は「マスターが用意するもの」の表にある。
   `check.sh` の中身は手元と同じで、CI だけの確認を作らない。
 - **ジョブがコマンドを動かす権限**: 依存を変える変更でのロックファイルの扱いは ADR-0106 の D1〜D3 のとおりで、この節はそれに段を足さない。
   - D1: `package.json` を書いたあと、その変更の中で `npm install --package-lock-only --ignore-scripts` を 1 回試し、できた `package-lock.json` を `package.json` と同じ変更に入れる。終える前に `sh scripts/prepare.sh` と `sh scripts/check.sh` がどちらも終了コード 0 で終わることを確かめる。
@@ -493,16 +494,11 @@ infra/
 | 道具 | 主版 | 場所 | 確かめ方 | 待つチケット |
 |---|---|---|---|---|
 | node | 26 | ジョブ | `node --version` | — |
-| node | 26 | CI | `node --version` | — |
 | npm | 11 | ジョブ | `npm --version` | — |
-| npm | 11 | CI | `npm --version` | — |
 | initdb | 18 | ジョブ | `initdb --version` | YGO-076 |
-| initdb | 18 | CI | `initdb --version` | YGO-076 |
 | pg_ctl | 18 | ジョブ | `pg_ctl --version` | YGO-076 |
-| pg_ctl | 18 | CI | `pg_ctl --version` | YGO-076 |
 | psql | 18 | ジョブ | `psql --version` | YGO-076 |
-| psql | 18 | CI | `psql --version` | YGO-076 |
-- 場所: `ジョブ`（秘書のジョブの環境）か `CI`。両方に要るなら 2 行にする
+- 場所: `ジョブ`（秘書のジョブの環境）。CI（GitHub の機械）は毎回まっさらに作られ、マスターが前もって入れられないので、この表に入れない（§5。Node.js は秘書の `check.yml`、PostgreSQL の道具は YGO-206 が受け持つ）
 - 確かめ方: `<道具> --version` だけ。ほかのコマンド・ほかの引数は書かない（秘書は動かさない）
 - 待つチケット: その道具がないと始められないチケットの ID（`、` か空白で区切る。なければ `—`）
 
