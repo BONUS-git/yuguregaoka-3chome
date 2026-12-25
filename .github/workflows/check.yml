@@ -1,5 +1,6 @@
 # 秘書 B.O.N.U.S. が書く CI の決まった形（DLG-14）。変えない。
 # 確かめることは scripts/check.sh に足す。package.json があれば、その engines.node の版の Node.js が入る。
+# .python-version があれば、その版の Python が入る（AUT-105。秘書が起動のたびに手元の版まで上げる）。
 # ビルド（AUT-72）は scripts/build.sh に書く（あれば、確認のあとに
 # macOS の環境で動く。要るものは build.sh の中で入れる）。
 name: check
@@ -21,6 +22,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: package.json
+      - name: python
+        if: hashFiles('.python-version') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
       - name: prepare
         run: if [ -f scripts/prepare.sh ]; then sh scripts/prepare.sh; fi
       - name: check
@@ -40,5 +46,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: package.json
+      - name: python
+        if: hashFiles('.python-version') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
       - name: build
         run: sh scripts/build.sh
