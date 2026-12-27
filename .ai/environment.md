@@ -137,6 +137,7 @@
    - `vitest.config.ts` は `test.projects` で 2 つに分ける（YGO-131）`[assumed]`。`server` は `test/**/*.test.ts` を `node` の環境で、`client` は C1 の部品のテスト `test/**/*.test.tsx` を `jsdom` の環境で `@vitejs/plugin-react` を通して動かす。どちらも `test/setup.ts`（外への接続を失敗させる・ファイルごとの DB）を読み、`client` は加えて `test/setup-dom.ts`（Testing Library の片付け）を読む。JUnit XML の出力先と `allowOnly: false`・`passWithNoTests: false` は 2 つに共通。C1 のコードは `src/client/` に置く `[assumed]`（YGO-132〜YGO-136 が作る）。道具の土台の確かめは TC-076。
    - 1 の段の土台の確かめに当たるときは、Vitest のあとで `test-results/junit.xml` があることも確かめる（G-083）。
    - 続けて、シェルのテスト `test/sh/test_TC_*.sh` を順に `sh` で動かす（YGO-072）。どれかが 0 以外で終わる・結果の `test-results/sh/<名前>.xml` がない・testcase がない・名前に TC-NNN のない testcase がある、のどれでも失敗する。
+   - 6 の段の続き: `scripts/checks/` の点検（YGO-211、G-137、TC-124）。`scripts/checks/` の `.sh`・`.py` を名前の順に 1 つずつ別のプロセスで動かす（source しない）。1 つでも 0 以外なら、そのファイル名を出して失敗する。動かした数がファイルの数と合わないとき（動かす行が消えた・飛ばす形になった）も失敗する。`.sh`・`.py` でないファイルは失敗にし、空か、ない `scripts/checks/` は通る `[assumed]`。`.py` を動かすので、`.py` の点検を初めて足す変更が Python を §3.1・§5.1 に入れる `[assumed]`。
 7. 最後に `check: ok` を出す。
 
 ブラウザを動かす端から端までのテストは `check.sh` に入れない（ブラウザの取り込みにネットワークが要る。範囲は NFR-064 のとおり実装の段階で決める）。

@@ -726,4 +726,13 @@ for t in test/sh/test_TC_*.sh; do
     [ -z "$snontc" ] || { echo "$sx に名前に TC-NNN のないテストがある: $snontc" >&2; exit 1; }
 done
 
+# scripts/checks/ の点検の段（YGO-211、G-137、TC-124）。scripts/checks/ の .sh・.py を名前の順に 1 つずつ別のプロセスで動かす
+# （source しない）。1 つでも 0 以外なら、そのファイル名を出して失敗にする。次の 2 行は、どちらも物理的に 1 行で書く
+# （TC-124 が行ごと消す・飛ばす形に変えて確かめる）。1 行目が動かした数を数え、2 行目がファイルの数と合うことを確かめる
+# ので、1 行目が消えた・飛ばす形になった木では失敗になる。
+# [assumed] .sh でも .py でもないファイルは、飛ばさずに失敗にする。scripts/checks/ が空か、ないときは通す。
+# . で始まるファイルは読まない（glob に載らない）。
+checks_ran=0; for c in scripts/checks/*; do [ -e "$c" ] || continue; case "$c" in *.sh) sh "$c" ;; *.py) python3 "$c" ;; *) echo "scripts/checks/ の点検: $c は .sh でも .py でもない（動かせない。G-137）" >&2; false ;; esac || { echo "scripts/checks/ の点検が失敗した: ${c}（G-137）" >&2; exit 1; }; checks_ran=$((checks_ran + 1)); done
+checks_n=0; for c in scripts/checks/*; do [ -e "$c" ] || continue; checks_n=$((checks_n + 1)); done; [ "${checks_ran:-0}" -eq "$checks_n" ] || { echo "scripts/checks/ の点検: ファイルが ${checks_n} 個あるのに、動かしたのは ${checks_ran:-0} 個（動かす行がない・飛ばす形。G-137）" >&2; exit 1; }
+
 echo "check: ok"
