@@ -5,7 +5,7 @@
 - 段階: 実装
 - 今の M: M1
 - 点検 1 件
-- チケット 182/189
+- チケット 183/189
 - TC 89/89
 - FR の TC 22/22
 - gaps のチケットなし 0
@@ -209,6 +209,7 @@
 - YGO-201 G-128 TC-118 アーキテクチャの確かめを check.sh の台本にする
 - YGO-202 G-128 TC-119 DB 設計方針の確かめを check.sh の台本にする
 - YGO-203 G-128 TC-120 API 設計方針の確かめを check.sh の台本にする
+- YGO-204 G-128 TC-121 非同期処理設計のジョブの表の確かめを check.sh の台本にする
 - YGO-209 G-129 REQ-011 の向かう M を M6 にした allocation.md に合わせ ADR-0120 を置き換える
 - YGO-210 G-136 TC-106 のテストの注記の ADR の番号を ADR-0121 に直す
 - YGO-211 G-137 check.sh に scripts/checks/ のファイルをすべて動かす行を足す
@@ -216,7 +217,6 @@
 ## 未実装（M1 のチケットで done でない）
 - YGO-195 G-127 TC-112 直した問題を確かめる台本が動くことの確かめを check.sh の台本にする（open）
 - YGO-199 G-127 TC-116 機能の段階と MVP の機能の集まりの確かめを check.sh の台本にする（open）
-- YGO-204 G-128 TC-121 非同期処理設計のジョブの表の確かめを check.sh の台本にする（open）
 - YGO-205 G-128 TC-122 ロードマップの置き場と中身の確かめを check.sh の台本にする（open）
 - YGO-206 G-123 CI の機械に PostgreSQL 18 のサーバーの道具を prepare.sh が入れる（open）
 - YGO-207 G-130 ADR-0052 を置き換え、CI の機械の道具は prepare.sh が入れると決める（open）
