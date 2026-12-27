@@ -267,7 +267,7 @@ M1 の FR のチケット（YGO-071・YGO-105・YGO-107 で切った）と、そ
 | YGO-198 | NFR-102（要求仕様書の節と印の確かめ。REQ-079。G-127。台本は `scripts/checks/requirements-form.sh`） | TC-115 | YGO-187、YGO-211 |
 | YGO-199 | NFR-103（機能の段階と MVP の機能の集まりの確かめ。REQ-080。G-127） | TC-116 | YGO-187、YGO-211 |
 | YGO-200 | NFR-104（未確定事項の一覧の表と本文の見出しの 1 対 1 の確かめ。REQ-081。G-128。台本は `scripts/checks/open-questions-table.sh`） | TC-117 | YGO-187、YGO-211 |
-| YGO-201 | NFR-105（アーキテクチャの表・プロセスの割り当て・図の地図への掲載の確かめ。REQ-082。G-128） | TC-118 | YGO-187、YGO-211 |
+| YGO-201 | NFR-105（アーキテクチャの表・プロセスの割り当て・図の地図への掲載の確かめ。REQ-082。G-128。台本は `scripts/checks/architecture.sh`） | TC-118 | YGO-187、YGO-211 |
 | YGO-202 | NFR-106（DB 設計方針の節と ADR の結び付きの確かめ。REQ-083。G-128） | TC-119 | YGO-187、YGO-211 |
 | YGO-203 | NFR-107（API 設計方針の節とエラーのコードの一覧の確かめ。REQ-084。G-128） | TC-120 | YGO-187、YGO-211 |
 | YGO-204 | NFR-108（非同期処理設計のジョブの表の確かめ。REQ-085。G-128） | TC-121 | YGO-187、YGO-211 |
