@@ -128,6 +128,7 @@
   - 実装を次の 5 つの段に分けて順に進める: (1) チケットの範囲と受け入れ確認の追記、(2) `package.json` と `package-lock.json`、(3) `scripts/prepare.sh`、(4) `vitest.config.ts`・`src/app.ts`・TC-033 のテスト、(5) `scripts/check.sh`・`.gitignore`・`.ai/environment.md`。
   - どれかの段で行き詰まったら、そこで止めずに、止まった段と理由をチケットの「確かめた事実」に書き、それまでの段のファイルを変更として出す（変更 0 件で終えない）。
   - YGO-062 の実装の変更で `scripts/check.sh` に、`.ai/tickets/YGO-062-m1-test-harness.md` が `状態: done` なのに範囲のファイル（`package.json`・`package-lock.json`・`scripts/prepare.sh`）のどれかがないときに失敗する確かめを足す（ネットワークを使わない）。受け入れ確認に、そのうち 1 つを消した状態で `sh scripts/check.sh` が終了コード 0 以外で終わることを足す。
+  - 土台のファイルの段（G-083、`check.sh`）が、テスト・コード・道具があるのに `scripts/prepare.sh`・`vitest.config.ts`・`src/app.ts`・`test/setup.ts`・TC-033 のテストのどれかがない木を、そのファイル名を出して止める。止まる例は `test/sh/test_TC_126_check_base_files.sh` が確かめる（YGO-197、TC-126）。
 
 ## 2026-11-26 — 変更 20261126-380a19（YGO-062 の実装）が、検証で node が見つからずに失敗した
 
@@ -144,6 +145,7 @@
   - 確かめは YGO-062 に足す。`.ai/tickets/YGO-062-m1-test-harness.md` の受け入れ確認 13 に、`check.sh` の最初の段で node があるかと `engines.node` の主版を確かめ、足りなければ要る主版と「検証の環境に Node.js を入れる」ことが分かる文を出して、終了コード 0 以外で止まることを足した。この変更では `check.sh` を作らず、変えない（YGO-062 の実装の変更で足す）。
   - YGO-062 の実装の変更で `engines.node` の主版を決めたら、OQ-086 の決定のとおり、秘書がその主版をマスターに伝える。CI と秘書のジョブの環境に Node.js があることを確かめてから検証に進む。Node.js は OQ-086 で決まった論点（要る道具はマスターが入れる）に入るため、新しい OQ は立てない。
   - OQ-086 の決定 (1) の道具の一覧と、`.ai/roadmap.md` §4 の M0 の依存の行・道具の行、`.ai/environment.md` の §3.1 の Node.js の行・§5 に、Node.js も CI と秘書のジョブの環境にマスターが入れる道具であることと、秘書が `engines.node` の主版を伝えることを書いた。`.ai/environment.md` §4.1 では、Node.js の確かめを `check.sh` の流れの 1 の段（文書の確認より前）にした。
+  - `check.sh` の 1 の段（Node.js とロックファイル）が、node がない・主版が `engines.node` と違う・`engines.node` に主版がない・ロックファイルがない木を、要る主版か理由を出して止める。止まる例は `test/sh/test_TC_125_check_node_stage.sh` が確かめる（YGO-197、TC-125）。
 
 ## 2026-11-26 — 変更 20261126-018874（仕分け 9 回目の「今決める」の 2 つ目）が、変更を作らずに終わった
 
@@ -379,6 +381,7 @@
 - **再発防止**
   - その確かめは YGO-127 の範囲（文書と既存の実装の確かめ）の外なので、G-099（M1）に暫定を置き、`check.sh` の段とシェルのテスト（TC-087）を YGO-143 で足す。段はチケットの名前に依らない形にする（R-076）。
   - 依存の節が指すチケットが open なら実装の対象にしない（G-087）を変えずに守る。見直しで依存を戻して止めた変更は、残ったコードも同じ変更で戻す。
+  - `check.sh` の C の段（YGO-143、TC-087）の止まる例は `test/sh/test_TC_087_check_open_prerequisites.sh` が確かめる（YGO-197）。
 
 ## 2026-12-03 — YGO-127 の変更 2 回が、develop とのマージの衝突で失敗した（132e8a・908ae4）
 
@@ -407,6 +410,7 @@
 - **再発防止**
   - `check.sh` に 2 つの段を足した（YGO-126）。TC のテストがそろった行のチケットが `状態: open` なら失敗する段（TC-088）と、`test_TC_NNN_<題>` の `<題>` が同じテストが 2 つ以上あれば失敗する段（TC-089）。どちらもチケットの名前に依らない（R-076）。
   - `roadmap.md` §4 の表の TC の欄の括弧の前には、その行のチケットが受け持つ TC だけを書く（段がこの欄を読む）。
+  - 2 つの段の止まる例は `test/sh/test_TC_088_check_open_ticket_with_tests.sh`（TC-088）と `test/sh/test_TC_089_check_duplicate_test_subject.sh`（TC-089）が確かめる（YGO-197）。
 
 ### YGO-094（FR-091 の登録の受け付け、TC-018・TC-019）
 
