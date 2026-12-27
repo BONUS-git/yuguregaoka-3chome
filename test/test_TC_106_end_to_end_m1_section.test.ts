@@ -5,7 +5,7 @@ import type { Worker } from '../src/worker.js';
 import { TEST_START, type TestApp, buildTestApp, newTestIp, postRegistration, registrationBody } from './helpers/app.js';
 import { buildTestWorker, getMe, linkToken, login, sessionCookieOf, verify } from './helpers/verified.js';
 
-// TC-106（NFR-109・REQ-011、YGO-188、ADR-0120）: 通しのテストの M1 の区間。
+// TC-106（NFR-109・REQ-011、YGO-188、ADR-0121）: 通しのテストの M1 の区間。
 // 住所の候補 → 登録 → J18 の確認のメール → 確認 → ログイン → GET /me → 入居の一覧。
 // M2〜M6 の区間は G-131〜G-135 が受け持つ。時刻は偽の時計の引数で進める（ADR-0112）。
 // 値はどれも偽物（example.com・example.invalid・偽の鍵）。ネットワークは使わない（メールはモックだけ）。
