@@ -481,3 +481,9 @@
 - `.ai/tickets/YGO-209-m1-gaps-rows-tickets.md`
 - `.ai/tickets/YGO-210-g-136-tc-106-test-note-adr.md`
 - `.ai/tickets/YGO-211-g-137-checks-runner-line.md`
+- `.ai/tickets/YGO-212-app-shell-design.md`
+- `.ai/tickets/YGO-213-capacitor-tooling.md`
+- `.ai/tickets/YGO-214-ios-shell-unsigned-build.md`
+- `.ai/tickets/YGO-215-android-ready-layout-check.md`
+- `.ai/tickets/YGO-216-ios-simulator-master-check.md`
+- `.ai/tickets/YGO-217-app-notification-means.md`
