@@ -9,7 +9,7 @@
 //   5. 確認の関数: 通れば 204（本文と Set-Cookie なし）。違う・切れた・使ったトークンはどれも同じ 400 `token_invalid`。
 //      メールアドレスの変更の確認（email_change のトークン、YGO-124）も同じ経路で、通れば同じトランザクションで
 //      前のアドレスを old_email_* に書き、J18 `email_change_notice` を積む（domain/auth/verify-email.ts）。
-// 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
+// 流量の制限の IP は request.ip（プロキシの後ろでは TRUST_PROXY で信じるプロキシを選ぶ、ADR-0124）。
 // 429 の規則の値の確かめ（TC-031）は YGO-125。
 // 確認のメールの送り直し（POST /api/v1/email-verification-requests）は routes/auth-requests.ts。
 import type { FastifyInstance } from 'fastify';

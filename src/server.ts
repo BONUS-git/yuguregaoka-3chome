@@ -2,7 +2,7 @@
 // （gaps.md G-088）、DB のプール・KeyProvider・流量の制限・ジョブを積む口をそろえて buildApp でアプリを組み立てる。
 // 設定が誤りなら、どの接続も開かずに ConfigError で止まる。
 // ファイルを直に動かしたとき（environment.md §3.2 の web の起動のコマンド）だけ 127.0.0.1:3000 で待ち受け、SIGINT・SIGTERM で閉じる [assumed]。
-// 本番での待ち受けと trustProxy は G-090・デプロイの側で決める。
+// 信じるプロキシは TRUST_PROXY（IP・CIDR の一覧、既定は信じない）で選び buildApp に渡す（ADR-0124）。本番の値はデプロイの側で入れる。
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { FastifyInstance } from 'fastify';
@@ -41,7 +41,15 @@ export async function startWeb(options: WebOptions = {}): Promise<Web> {
   const boss = new PgBoss({ connectionString: config.databaseUrl, migrate: false, supervise: false, schedule: false });
   const enqueue = createEnqueue(boss);
   const rateLimiter = createRateLimiter({ db, clock, hmacKey: config.rateLimitHmacKey });
-  const app = buildApp({ clock, db, keys, rateLimiter, enqueue, resetTokenSigningKey: config.resetTokenSigningKey });
+  const app = buildApp({
+    clock,
+    db,
+    keys,
+    rateLimiter,
+    enqueue,
+    resetTokenSigningKey: config.resetTokenSigningKey,
+    trustProxy: config.trustProxy,
+  });
   try {
     await app.ready();
   } catch (e) {

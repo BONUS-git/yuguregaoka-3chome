@@ -63,7 +63,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 と M2 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-153。M2 は TC-129〜TC-153）と MC-001〜MC-011。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 と M2 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-155。M2 は TC-129〜TC-155）と MC-001〜MC-011。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
@@ -248,6 +248,7 @@
 - `.ai/adr/0121-req-011-m6-end-to-end-test-by-milestone.md` — 採用
 - `.ai/adr/0122-app-no-native-notification-web-push-only.md` — 採用
 - `.ai/adr/0123-cookie-only-csrf-origin-and-header.md` — 採用
+- `.ai/adr/0124-trust-proxy-ip-cidr-list.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 

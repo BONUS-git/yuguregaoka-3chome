@@ -73,7 +73,7 @@
 
 - web と worker は Node.js の型の除去で `src/*.ts` を直接動かす（依存は足さない）。`scripts/node-ts-hooks.mjs` が、`./x.js` が見つからないときだけ `./x.ts` で解決し直す `[assumed]`。`src/` では enum・namespace・引数のプロパティを使わない（TC-154 の (6) が import の全体で確かめる）。
 - 起動のたびに、設定を読んだあと、ほかの接続を開く前に `installQueues`（`src/jobs/install.ts`）で pg-boss のスキーマとキューを入れる（何度起動しても・同時に起動しても失敗しない。YGO-231、`async.md` §5）。設定が誤りなら接続を開かずに `ConfigError` で止まり、起動の失敗は終了コード 1。SIGINT・SIGTERM で閉じる。
-- web は `127.0.0.1:3000` に固定で待ち受ける（ファイルを直に動かしたときだけ。import しただけでは待ち受けない）。本番での待ち受けと `trustProxy` は G-090・デプロイの側で決める `[assumed]`。時計は、`CLOCK_OFFSET`（整数の秒）があれば実時間にその秒数を足した時刻、なければ実時間（`clockFromOffset`）。`staging`・`production` での `CLOCK_OFFSET` は設定の読み込みが断る。
+- web は `127.0.0.1:3000` に固定で待ち受ける（ファイルを直に動かしたときだけ。import しただけでは待ち受けない）。信じるプロキシは `TRUST_PROXY`（IP・CIDR の一覧、既定は信じない）で選び、`buildApp` に渡す（ADR-0124）。本番の待ち受けと `TRUST_PROXY` の値はデプロイの側で決める `[assumed]`。時計は、`CLOCK_OFFSET`（整数の秒）があれば実時間にその秒数を足した時刻、なければ実時間（`clockFromOffset`）。`staging`・`production` での `CLOCK_OFFSET` は設定の読み込みが断る。
 
 - クライアントの開発サーバーの開き方（YGO-169）: `http://127.0.0.1:5173/#/register`（既定。`#` なしも同じ）で登録の画面、`#/map` で地図の画面を開く（`src/client/ClientRoot.tsx` の最小の切り替え `[assumed]`。ルーターの依存は使わない）。マスターの MC-001〜MC-003（`tests/test-plan.md` の「手動の確かめ」）は、`roadmap.md` §4 の A-21 のとおりこの 2 つの画面を幅 360px のスマホの実機のブラウザで確かめる。スマホの実機で開くときは、マスターが手元で `npm run dev:client -- --host` を動かして開発のサーバーを LAN に開き、スマホのブラウザで `http://<手元の機械の LAN の IP>:5173/#/register` と `#/map` を開く（LAN に開くのはその起動だけで、レポジトリの設定の待ち受けは `127.0.0.1` のまま広げない）。ブラウザの開発者の道具の端末の幅は、指のスクロール・ドラッグ・ピンチを確かめられないので、実機の代わりにならない。
   - `CLIENT_DEV_API_TARGET` が空のとき、web を起こさずに描けるよう、開発のサーバーだけで偽の応答を返す `[assumed]`: 住所の候補（`夕暮ヶ丘三丁目 4-7`・`12-30`）、入居の一覧（`1-1` 空き家・`2-5` 入居・`4-7`・`12-30`）、`/api/v1/me`（住所 `夕暮ヶ丘三丁目 2-5`・ニックネーム `偽の住民`・自己紹介は空）、`POST /api/v1/registrations` は本文を読み捨てて 201 `{status:'accepted'}`（記録も出力もしない）、`/map/town-base.svg` は `src/client/map/town-base.svg`。ほかの `/api/` は 404。値はどれも架空（`test/registration-picker-fixture.tsx` と同じ住所）。
@@ -241,6 +241,7 @@ flowchart LR
 
 - web は C1 の静的なファイルと C2 の API を配る（ADR-0115）。CDN は置かない [assumed]（規模は ADR-0012 で足り、作るものを増やさない、NFR-055）。
 - 外から届くのはロードバランサの 443 だけ。DB・オブジェクトストレージ・worker は外から届かない。
+- ロードバランサのアドレスの範囲を web の `TRUST_PROXY` に入れる（入れないと流量の制限が全要求を 1 つの IP として数える。ADR-0124）。
 - 運用者の CLI（モデレーターのロール・商店のアカウント・鍵の入れ替え）は、worker と同じイメージを、その場限りの作業として非公開のネットワークの中で動かす [assumed]。
 
 ### §6.2 大きさ（すべて [assumed]、ADR-0012 の規模から）
@@ -378,6 +379,7 @@ infra/
 | `VAPID_PUBLIC_KEY` | Web Push の公開鍵 | web・worker | いいえ | `EXAMPLE_VAPID_KEY_DO_NOT_USE` |
 | `VAPID_PRIVATE_KEY` | Web Push の署名の鍵 | worker | はい | `EXAMPLE_VAPID_KEY_DO_NOT_USE` |
 | `PUSH_ALLOWED_HOSTS` | プッシュサービスの許可のホスト（§6.4）| web・worker | いいえ | `push.example.invalid` |
+| `TRUST_PROXY` | 信じるプロキシの IP・CIDR（`X-Forwarded-For` を信じる相手、ADR-0124、`security.md` §3.5） | web | いいえ | なし（信じない） |
 | `MAIL_ADAPTER` | `mock` / `smtp_local`（J18 `mail.send` が使う、`async.md` §4 J18） | worker | いいえ | `mock` |
 | `PUBLIC_BASE_URL` | 確認と再設定のメールのリンクの先（web の画面の起点の URL、J18）`[assumed]` | worker | いいえ | `https://town.example.com` |
 | `SMTP_HOST`・`SMTP_PORT` | ローカルの SMTP の宛先（ループバックだけ、ADR-0033）| worker | いいえ | `127.0.0.1`・`1025` |
@@ -394,7 +396,7 @@ infra/
 - 読み込みは `src/config.ts`（web は `loadWebConfig`、worker は `loadWorkerConfig`）。表の自分の列の名前と、上の箇条で断る相手の秘密の名前だけを 1 つずつ読み（env を列挙しない）、型のある設定の値にする。テストは env のオブジェクトを渡し、環境変数を書き換えない。
 - 必須・既定・任意の区分と値の形 [assumed]: 両方の必須は `APP_ENV`・`DATABASE_URL`・`LETTER_KEYRING`・`LETTER_KEY_CURRENT_VERSION`・`EMAIL_KEYRING`・`EMAIL_KEY_CURRENT_VERSION`。
   web だけの必須は `SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING`・`EMAIL_HMAC_KEY_CURRENT_VERSION`、worker だけの必須は `PUBLIC_BASE_URL`（`http`・`https` の URL）。
-  既定は `MAIL_ADAPTER=mock`・`LOG_LEVEL=info`（`fatal`・`error`・`warn`・`info`・`debug`・`trace`）。ほかは任意。`APP_ENV` は §2 の 4 値、版の番号は 1 以上の整数、`CLOCK_OFFSET` は整数の秒、`SMTP_PORT` は 1〜65535、`PUSH_ALLOWED_HOSTS` はカンマで分けた一覧。空文字は設定なしと同じ。
+  既定は `MAIL_ADAPTER=mock`・`LOG_LEVEL=info`（`fatal`・`error`・`warn`・`info`・`debug`・`trace`）。ほかは任意。`APP_ENV` は §2 の 4 値、版の番号は 1 以上の整数、`CLOCK_OFFSET` は整数の秒、`SMTP_PORT` は 1〜65535、`PUSH_ALLOWED_HOSTS` はカンマで分けた一覧、`TRUST_PROXY` はカンマで分けた IP アドレスか CIDR の一覧（`true`・`*`・ホップの数・名前・全体を表す CIDR の `0.0.0.0/0`・`::/0` は起動に失敗する）。空文字は設定なしと同じ。
 - 必須の変数がない・値が決まった形の外なら、変数の名前と受け付ける値を出して起動に失敗する（問題をすべて集めて 1 回で出す）。秘密の値はエラーに出さない。
 - 運用者の CLI（§6.1）は、作業ごとに要る秘密だけを、その作業の間だけ読む（`security.md` §6.1 の注記）。ふだんの CLI（ロールの付与・商店のアカウントを作る）は worker と同じ秘密で動き、HMAC の鍵の入れ替え（§8.3）のときだけ HMAC の鍵を読む。
 - 手紙に当てる成人向けの言葉の一覧（`security.md` §6.1）の置き場は OQ-065 で決める。ここには足さない。

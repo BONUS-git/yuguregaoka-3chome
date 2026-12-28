@@ -4,7 +4,7 @@
 // 確かめる順: onRequest のフックで流量の制限（429、認証なしの経路は最初。2 つの経路は規則 addresses_ip を共有し、
 // IP ごとに合わせて 60 回／10 分。security.md §3.5・ADR-0088）→ 依存の有無（500）→ 本来の処理。
 // 流量の制限がなければ数えられないので 500（依存の欠け）[assumed]。
-// 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
+// 流量の制限の IP は request.ip（プロキシの後ろでは TRUST_PROXY で信じるプロキシを選ぶ、ADR-0124）。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { pickCandidates } from '../domain/addresses/candidates.js';

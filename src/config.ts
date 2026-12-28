@@ -4,7 +4,9 @@
 // テストは env のオブジェクトを渡し、process.env を書き換えない。
 // 必須・既定・任意の区分と値の形は [assumed]（environment.md §8.1 の箇条）。
 
-export type Env = Readonly<Record<string, string | undefined>>;
+import { isIP } from 'node:net';
+
+export type Env =Readonly<Record<string, string | undefined>>;
 
 export const APP_ENVS = ['development', 'test', 'staging', 'production'] as const;
 export type AppEnv = (typeof APP_ENVS)[number];
@@ -35,6 +37,7 @@ export const WEB_ENV_NAMES = [
   'OBJECT_STORAGE_BUCKET',
   'VAPID_PUBLIC_KEY',
   'PUSH_ALLOWED_HOSTS',
+  'TRUST_PROXY',
   'CLOCK_OFFSET',
   'LOG_LEVEL',
 ] as const;
@@ -124,6 +127,8 @@ export interface WebConfig extends CommonConfig {
   rateLimitHmacKey: string;
   emailHmacKeyring: string;
   emailHmacKeyCurrentVersion: number;
+  // 信じるプロキシの IP・CIDR（ADR-0124）。空なら X-Forwarded-For を信じない。
+  trustProxy: readonly string[];
 }
 
 export interface WorkerConfig extends CommonConfig {
@@ -135,6 +140,18 @@ export interface WorkerConfig extends CommonConfig {
   llmApiKey: string | undefined;
   newsSourceCredentials: string | undefined;
   mailServiceCredentials: string | undefined;
+}
+
+function isTrustedProxyEntry(s: string): boolean {
+  const slash = s.indexOf('/');
+  if (slash === -1) return isIP(s) !== 0;
+  const addr = s.slice(0, slash);
+  const prefix = s.slice(slash + 1);
+  const family = isIP(addr);
+  if (family === 0 || !/^[0-9]+$/.test(prefix)) return false;
+  // prefix 0 は全体（0.0.0.0/0・::/0）で、true と同じく誰の XFF も信じてしまうので断る。
+  const n = Number(prefix);
+  return n >= 1 && n <= (family === 4 ? 32 : 128);
 }
 
 class Reader<N extends string> {
@@ -222,6 +239,21 @@ class Reader<N extends string> {
       .filter((s) => s !== '');
   }
 
+  // IP アドレスか CIDR のカンマ区切りだけ（ADR-0124）。true・*・ホップ数・名前は断る。
+  trustProxy(name: N): string[] {
+    const items = this.list(name);
+    const ok: string[] = [];
+    for (const item of items) {
+      if (isTrustedProxyEntry(item)) ok.push(item);
+      else {
+        this.problems.push(
+          `${name} の要素 "${item}" は受け付けない。受け付ける形: IP アドレスか CIDR（例 192.0.2.10, 198.51.100.0/24）をカンマで区切る（設定がなければ信じない。true・*・ホップの数・名前は断る）`,
+        );
+      }
+    }
+    return ok;
+  }
+
   httpUrl(name: N): string {
     const v = this.required(name);
     if (v === '') return '';
@@ -290,6 +322,7 @@ export function loadWebConfig(env: Env = process.env): WebConfig {
     rateLimitHmacKey: r.required('RATE_LIMIT_HMAC_KEY'),
     emailHmacKeyring: r.required('EMAIL_HMAC_KEYRING'),
     emailHmacKeyCurrentVersion: r.version('EMAIL_HMAC_KEY_CURRENT_VERSION'),
+    trustProxy: r.trustProxy('TRUST_PROXY'),
   };
   r.problems.push(...foreignSecretProblems(env, WEB_FOREIGN_SECRET_NAMES, 'web', 'worker'));
   if (r.problems.length > 0) throw new ConfigError('web', r.problems);

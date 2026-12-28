@@ -140,3 +140,4 @@
 - [0121 — REQ-011 は M6 に置き、通しを M ごとの区間で確かめる](0121-req-011-m6-end-to-end-test-by-milestone.md)
 - [0122 — アプリは配達の通知を出さず Web Push に任せる](0122-app-no-native-notification-web-push-only.md)
 - [0123 — Cookie だけの状態を変える要求の CSRF の検査](0123-cookie-only-csrf-origin-and-header.md)
+- [0124 — 信じるプロキシを TRUST_PROXY の IP・CIDR で選ぶ](0124-trust-proxy-ip-cidr-list.md)

@@ -35,6 +35,8 @@ export interface AppDeps {
   enqueue?: Enqueue;
   // config.resetTokenSigningKey（RESET_TOKEN_SIGNING_KEY）。省くと、トークンを作る経路は 500 `internal` を返す。
   resetTokenSigningKey?: string;
+  // 信じるプロキシの IP・CIDR（config.trustProxy、ADR-0124）。省く・空なら X-Forwarded-For を信じず、接続の相手の IP を使う。
+  trustProxy?: readonly string[];
 }
 
 // web のアプリを組み立てる（ADR-0009）。経路は M1 の FR のチケットで 1 つずつ足す。
@@ -45,7 +47,8 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
   // maxParamLength: Fastify の既定（100）を超える経路の引数は経路に当たらず、別の本文の 404 になる。
   // `GET /profiles/{address}` の長い住所も認証（401）のあと NOT_FOUND_BODY の 404 にするため、Node の要求の頭の
   // 大きさの既定の上限（16 KiB）より大きくして、どの長さの住所も経路に当てる（YGO-110）[assumed]。
-  const app = Fastify({ logger: false, routerOptions: { maxParamLength: 65536 } });
+  const trustProxy = deps.trustProxy !== undefined && deps.trustProxy.length > 0 ? [...deps.trustProxy] : false;
+  const app = Fastify({ logger: false, trustProxy, routerOptions: { maxParamLength: 65536 } });
   app.decorate('clock', deps.clock ?? systemClock);
 
   // 本文の解釈の失敗など、Fastify が返す 4xx は 400 `validation_failed`、それ以外は 500 `internal`（api.md §5）[assumed]。
