@@ -7,7 +7,11 @@ import type pg from 'pg';
 
 /** 業務の失敗で ROLLBACK して返す値の入れ物。 */
 export class Rollback<T> {
-  constructor(readonly value: T) {}
+  // 引数のプロパティは Node.js の型の除去で動かないので、フィールドを明示する（YGO-231）。
+  readonly value: T;
+  constructor(value: T) {
+    this.value = value;
+  }
 }
 
 export function rollbackWith<T>(value: T): Rollback<T> {

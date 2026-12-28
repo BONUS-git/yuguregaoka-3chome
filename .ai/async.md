@@ -932,7 +932,9 @@ web がジョブを積み、worker が取り出して動かすので、`devDepen
 - 同じ `singletonKey` のジョブが同じ状態で待っていて積まなかったときは `null` を返す（誤りではない）。J14 の `data` は `{}` で、日付
   （JST、`jstDateOf`）は `singletonKey` にだけ使う `[assumed]`。
 - テストでは `scripts/check.sh` の 5 の段が `scripts/queue-install.mjs` でスキーマとキューをひな型の DB に入れる（`environment.md` §4.1 の 5）。
-  本番の起動（web・worker の入口）でスキーマとキューを入れることは `gaps.md` の G-088（暫定）。
+  本番の起動（web・worker の入口）は、設定を読んだあと、ほかの接続を開く前に `src/jobs/install.ts` の `installQueues` で同じ手順を入れる
+  （YGO-231、G-088）。キューはないときだけ `createQueue` し（あるキューの設定は変えない）、何度起動しても・同時に起動しても失敗しない
+  （同時に起動した相手とは PostgreSQL の助言ロックで順番に入れ、先に作られていれば成功）`[assumed]`。失敗は `QueueInstallError` で、メッセージには元の例外の名前だけを書く（`security.md` §2.5）。
 
 **M1 の worker のジョブの実行**（YGO-084、ADR-0100）:
 - worker の入口は `src/worker.ts` の `buildWorker`。設定（`loadWorkerConfig`）を読み、足りなければどの接続も開かずに `ConfigError` で止まる。
@@ -946,8 +948,9 @@ web がジョブを積み、worker が取り出して動かすので、`devDepen
 - `drain()` は登録した名前ごとにキューが空になるまで動かし、1 回の呼び出しで 100 件までとする `[assumed]`。`start()` は 2 秒ごとに
   `drain()` を動かし `[assumed]`、`stop()` は動いている `drain()` を待ってから pg-boss とプールを閉じる。テストはポートを開かずに
   `runOnce`・`drain` を呼んで終わるまで待つ。
-- 本番では pg-boss の保守（`supervise`）を動かす `[assumed]`。プロセスとして起こす部分（シグナル・`npm run dev:worker`）と、起動のときに
-  スキーマとキューを入れること（G-088）はまだない。
+- 本番では pg-boss の保守（`supervise`）を動かす `[assumed]`。ファイルを直に動かしたとき（environment.md §3.2 の worker の起動のコマンド）だけ、`buildWorker` に
+  `M1_HANDLERS` を渡して `start()` し、SIGINT・SIGTERM で `stop()` する（YGO-231）。`buildWorker` は `loadWorkerConfig` の直後に
+  `installQueues` を呼ぶ。
 
 worker が 2 台あっても実行は 1 回分になる。`singletonKey` と DB の条件による。
 

@@ -139,10 +139,13 @@ export interface WorkerConfig extends CommonConfig {
 
 class Reader<N extends string> {
   readonly problems: string[] = [];
-  constructor(
-    private readonly env: Env,
-    private readonly proc: Proc,
-  ) {}
+  // 引数のプロパティは Node.js の型の除去で動かないので、フィールドを明示する（YGO-231）。
+  private readonly env: Env;
+  private readonly proc: Proc;
+  constructor(env: Env, proc: Proc) {
+    this.env = env;
+    this.proc = proc;
+  }
 
   // 空文字は設定なしと同じ。
   optional(name: N): string | undefined {

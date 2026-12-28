@@ -13,7 +13,7 @@ import type { Plugin } from 'vite';
 // main.tsx はテストから読まない。check.sh は dev:client を動かさない。build は check.sh の 1 の段の続き（vite build の段）が、
 // 出力をレポジトリの外の一時ディレクトリにし、CLIENT_DEV_API_TARGET を空にして動かす（YGO-170、TC-101）。
 // - 待ち受けは 127.0.0.1:5173 だけ（LAN に開かない）。
-// - CLIENT_DEV_API_TARGET が空なら、web のサーバー（G-088、M2）なしで画面を描けるよう、/api/v1 の候補・入居の一覧・/me・登録と
+// - CLIENT_DEV_API_TARGET が空なら、web を起こさずに画面を描けるよう、/api/v1 の候補・入居の一覧・/me・登録と
 //   /map/town-base.svg に偽の応答を返す [assumed]。住所は test/registration-picker-fixture.tsx と同じ架空の値。
 // - CLIENT_DEV_API_TARGET に値があれば、/api と /map/town-base.svg をその先（動いている web）へ中継する。
 //   中継先は http: のループバック（127.0.0.1・localhost・[::1]）だけを許し、ほかは値を出さずに起動を断る [assumed]。
