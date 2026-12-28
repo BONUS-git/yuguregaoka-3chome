@@ -105,6 +105,7 @@
 | `.ai/mvp.md` | MVP の定義 |
 | `.ai/roadmap.md` | ロードマップ・M・受け入れ条件 |
 | `.ai/architecture.md` | アーキテクチャ（C1〜C13） |
+| `.ai/app-shell.md` | WebView の殻の構成（MVP の後、M6・YGO-150 の子 YGO-212） |
 | `.ai/db.md` | DB 設計 |
 | `.ai/api.md` | API 設計 |
 | `.ai/async.md` | 非同期処理（J0〜J18） |
