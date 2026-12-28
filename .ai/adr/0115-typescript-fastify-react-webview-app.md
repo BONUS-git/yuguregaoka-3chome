@@ -17,7 +17,7 @@
 - **D1 言語・ランタイム**: TypeScript（Node.js の最新 LTS）。
 - **D2 API フレームワーク**: Fastify と JSON Schema のバリデーション。
 - **D3 クライアントとテスト**: React と Vite（SPA として web プロセスから静的なファイルで配る）。テストは Vitest（C1 の部品は Testing Library）で、`check.sh` からつなぐ。
-- **D4 アプリ化の方針**: MVP の後に、D3 の SPA を WebView で包んでアプリにする。包む技術は Capacitor を第一候補とする `[assumed]`（作るときのチケットで確かめ、合わなければこの ADR を置き換える）。アプリの中で動くのは D3 と同じ SPA で、別の UI を作らない。
+- **D4 アプリ化の方針**: MVP の後に、D3 の SPA を WebView で包んでアプリにする。包む技術は `.ai/gaps.md` の G-140 の暫定に置く（今の雛形は npm の依存を足さない最小のもの `[assumed]`）。アプリの中で動くのは D3 と同じ SPA で、別の UI を作らない。
 - **D5 置き場と対象**: アプリの包みは同じレポジトリに置く。iOS を先に作り、Android も視野に入れる。ストアには出さない。
 - **D6 MVP の範囲**: ネイティブアプリ（WebView の包み）とストアへの配布は MVP の外（YGO-150）。MVP で作るのは、スマホのブラウザで使える形と、包めるようにするためのリファクタリング（FR-128〜FR-131、ADR-0113・ADR-0114）まで。
 - **D7 `.ai/brief.md`**: WAL-01 を `.ai/brief.md` の本文に反映するのは、マスターがジョブの外で行う作業とする。ジョブは `.ai/brief.md` を変えず、WAL-01 の正本はこの ADR と ADR-0113 とする。
@@ -46,7 +46,7 @@
 ### WebView で包む（D4〜D6）
 
 - 同じ SPA を包むので、UI と業務のロジックを 2 つ持たずに済む。FR-129（UI からの分離）・FR-130（トークンの認証）・FR-131（API の版）を MVP で入れておけば、包むときにサーバー側の作り直しが要らない。
-- Capacitor は Web の資産（Vite の出力）をそのまま iOS と Android の WebView に載せられ、同じレポジトリに置ける `[assumed]`。
+- WebView で包めば、Web の資産（Vite の出力）をそのまま iOS と Android に載せられ、同じレポジトリに置ける `[assumed]`。包む技術の選びは G-140。
 - ストアに出さないので、審査・署名の配布・ストアの規約への対応を持ち込まない。手元の端末で使う形にとどめる。
 - MVP の体験（郵便受け・定時配達・新聞・掲示板・住所録）は Web だけで成り立つので、包みは MVP の後でよい。
 
@@ -65,6 +65,6 @@
 - C2 の API は Fastify で作り、JSON Schema で C3 のドメインのモジュールの入口で入力を確かめる。
 - C3〜C6 のサーバー側は、どれも TypeScript（Node.js）で作る。
 - テストは Vitest で、`check.sh` から動かす。
-- WebView の包み・Capacitor の依存・iOS と Android のプロジェクトは、MVP のあいだはレポジトリに入れない。入れるのは YGO-150（MVP の後）。
+- WebView の包みは `app/ios/` に置くが、受け入れ条件（A-01〜A-21）には入れない。`check.sh` は Xcode を要求せず `build.sh` を呼ばない。殻の形の点検（`scripts/checks/ios-shell.sh`、TC-128）は `check.sh` から動く。Capacitor の依存はまだ入れない（G-140）。Android のプロジェクトは後で足す（YGO-150）。
 - 配達の通知は Web Push（ADR-0076）のまま。アプリは配達の通知を出さず、購読も作らない（ADR-0122）。APNs で出すかは `.ai/gaps.md` の G-139（M6）の暫定に置く。
 - ストアに出さないので、`.ai/deploy/readiness.md` に配布と署名の項目は置かない。
