@@ -9,9 +9,9 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { getProfile } from '../domain/residents/profiles.js';
-import { sendInternal, sendNotFound } from '../http/errors.js';
-import { requireSession } from '../http/session-auth.js';
-import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
+import { sendNotFound } from '../http/errors.js';
+import { requireSession, residentRateLimit } from '../http/session-auth.js';
+import type { RateLimiter } from '../rate-limit/limiter.js';
 
 const ROUTE = 'GET /api/v1/profiles/{address}';
 
@@ -24,15 +24,7 @@ export function registerProfileRoutes(app: FastifyInstance, deps: ProfileRouteDe
   app.get<{ Params: { address: string } }>(
     '/api/v1/profiles/:address',
     {
-      onRequest: [
-        requireSession(deps),
-        async (request, reply) => {
-          if (!deps.rateLimiter) return sendInternal(reply);
-          const limited = await deps.rateLimiter.hit(ROUTE, { residentId: request.residentId! });
-          if (limited.limited) return replyRateLimited(reply);
-          return undefined;
-        },
-      ],
+      onRequest: [requireSession(deps), residentRateLimit(deps, ROUTE)],
     },
     async (request, reply) => {
       const profile = await getProfile(deps.db!, request.params.address);

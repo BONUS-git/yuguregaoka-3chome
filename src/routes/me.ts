@@ -35,10 +35,9 @@ import { changePassword } from '../domain/auth/password-change.js';
 import { checkPassword } from '../domain/auth/password-policy.js';
 import { getMe, parseMePatch, updateMe } from '../domain/residents/me.js';
 import { sendInternal, sendSessionRequired, sendValidationFailed } from '../http/errors.js';
-import { requireReauthentication, requireSession } from '../http/session-auth.js';
+import { requireReauthentication, requireSession, residentRateLimit } from '../http/session-auth.js';
 import type { Enqueue } from '../jobs/enqueue.js';
-import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
-import { residentRateLimit } from './sessions.js';
+import type { RateLimiter } from '../rate-limit/limiter.js';
 
 export const ME_EMAIL_ROUTE = 'PUT /api/v1/me/email';
 
@@ -81,17 +80,7 @@ export function registerMeRoutes(app: FastifyInstance, deps: MeRouteDeps): void 
 
   app.patch(
     '/api/v1/me',
-    {
-      onRequest: [
-        requireSession(deps),
-        async (request, reply) => {
-          if (!deps.rateLimiter) return sendInternal(reply);
-          const limited = await deps.rateLimiter.hit('default', { residentId: request.residentId! });
-          if (limited.limited) return replyRateLimited(reply);
-          return undefined;
-        },
-      ],
-    },
+    { onRequest: [requireSession(deps), residentRateLimit(deps, 'default')] },
     async (request, reply) => {
       const patch = parseMePatch(request.body);
       if (patch === undefined) return sendValidationFailed(reply);

@@ -4,9 +4,8 @@ import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import type pg from 'pg';
 import { expect } from 'vitest';
 import { sessionTokenHash } from '../../src/domain/auth/sessions.js';
-import { requireReauthentication, requireSession } from '../../src/http/session-auth.js';
+import { requireReauthentication, requireSession, residentRateLimit } from '../../src/http/session-auth.js';
 import type { RateLimiter } from '../../src/rate-limit/limiter.js';
-import { residentRateLimit } from '../../src/routes/sessions.js';
 import { type TestApp, newTestIp } from './app.js';
 import { TEST_HOST, TEST_ORIGIN, browserHeaders } from './csrf.js';
 

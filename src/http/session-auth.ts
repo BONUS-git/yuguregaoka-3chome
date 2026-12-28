@@ -7,6 +7,7 @@
 // - 値がない・形が違う・セッションが通らなければ 401（http/errors.ts の SESSION_REQUIRED_BODY。Cookie とトークンで同じ本文）。
 // - 通れば request.residentId に住民の ID、request.sessionId にセッションの ID、request.reauthenticatedAt に
 //   最後に再認証した時刻を入れる。どれも経路の中だけで使い、応答には出さない（api.md §5）。
+// - residentRateLimit（YGO-225・G-105）: 認証のあとに置く住民ごとの流量の制限。認証を要する経路はどれもこれを使う。
 // - requireReauthentication（YGO-115、ADR-0090 の D5）: requireSession と流量の制限のあとに置く。
 //   reauthenticated_at が今から 10 分より前（ちょうど 10 分を含む）なら 401 `reauthentication_required` で何も変えない [assumed]。
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -19,6 +20,7 @@ import {
   sameOriginAsHost,
   sessionTokenFromCookie,
 } from '../domain/auth/sessions.js';
+import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 import { sendInternal, sendReauthenticationRequired, sendSessionRequired } from './errors.js';
 
 declare module 'fastify' {
@@ -82,6 +84,16 @@ export function requireSession(deps: SessionAuthDeps) {
   };
   sessionHooks.add(hook);
   return hook;
+}
+
+/** 認証のあとに置く流量の制限の onRequest（住民ごと）。route は rules.ts の経路のキー。 */
+export function residentRateLimit(deps: { rateLimiter?: RateLimiter }, route: string) {
+  return async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
+    if (!deps.rateLimiter) return sendInternal(reply);
+    const limited = await deps.rateLimiter.hit(route, { residentId: request.residentId! });
+    if (limited.limited) return replyRateLimited(reply);
+    return undefined;
+  };
 }
 
 /** 再認証が直近 10 分以内か（ちょうど 10 分は満たさない）。 */

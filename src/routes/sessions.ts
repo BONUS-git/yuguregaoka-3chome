@@ -53,22 +53,12 @@ import {
   sendUnauthenticated,
   sendValidationFailed,
 } from '../http/errors.js';
-import { requireSession } from '../http/session-auth.js';
+import { requireSession, residentRateLimit } from '../http/session-auth.js';
 import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 
 const ROUTE = 'POST /api/v1/sessions';
 export const TOKEN_ROUTE = 'POST /api/v1/session-tokens';
 export const REAUTHENTICATION_ROUTE = 'POST /api/v1/sessions/current/reauthentication';
-
-/** 認証のあとに置く流量の制限の onRequest（住民ごと）。route は rules.ts の経路のキー。 */
-export function residentRateLimit(deps: { rateLimiter?: RateLimiter }, route: string) {
-  return async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
-    if (!deps.rateLimiter) return sendInternal(reply);
-    const limited = await deps.rateLimiter.hit(route, { residentId: request.residentId! });
-    if (limited.limited) return replyRateLimited(reply);
-    return undefined;
-  };
-}
 
 /** 再認証の本文を確かめる。形が違えば undefined（400 `validation_failed`）。 */
 export function parseReauthenticationBody(body: unknown): { password: string } | undefined {
