@@ -1,7 +1,7 @@
 // pg-boss のスキーマ（pgboss）と M1 のキューを DB に入れる（YGO-081、async.md §5、environment.md §4.1 の 5）。
 // 使い方: node scripts/queue-install.mjs <ソケットのディレクトリ> <DB の名前>
 // scripts/check.sh の 5 の段が、ひな型の DB に入れるのに使う。Unix ソケットだけを使い、ネットワークは使わない。
-// 本番の起動（web・worker の入口）で入れることは .ai/gaps.md の G-088（暫定）。
+// 本番の起動（web・worker の入口）は src/jobs/install.ts の installQueues で同じ手順を入れる（.ai/gaps.md の G-088）。
 import PgBoss from 'pg-boss';
 import { M1_QUEUES, QUEUE_SCHEMA } from '../src/jobs/queues.ts';
 

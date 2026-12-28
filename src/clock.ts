@@ -1,6 +1,6 @@
 // 差し替えられる時計（YGO-080、roadmap.md §4 の M0「時刻を外から差し替えられる時計」）。
 // web の経路は buildApp の引数（src/app.ts）、worker のジョブはハンドラの引数（src/job.ts）で受け取る。
-// モジュールの全体の状態にはしない [assumed]。開発で時刻をずらす変数はまだ読まない（M1 の TC が使わない）。
+// モジュールの全体の状態にはしない [assumed]。開発で時刻をずらす変数（CLOCK_OFFSET）は web・worker の入口が config から読み、clockFromOffset で時計にする。
 
 export interface Clock {
   now(): Date;
@@ -17,6 +17,13 @@ function toTime(t: Date | string): number {
     throw new RangeError(`時計に正しくない時刻が渡された: ${String(t)}`);
   }
   return ms;
+}
+
+// ずらした時計: 実時間に seconds 秒を足した時刻を返す。開発で配達回の流れを手元で早回しで見るための入口用
+// （`CLOCK_OFFSET`、environment.md §3.2）。未設定（undefined）や 0 は本物の時計と同じ [assumed]。
+export function clockFromOffset(seconds: number | undefined): Clock {
+  if (!seconds) return systemClock;
+  return { now: () => new Date(Date.now() + seconds * 1000) };
 }
 
 // 偽の時計: 決まった時刻を返し、テストから進められる [assumed]。

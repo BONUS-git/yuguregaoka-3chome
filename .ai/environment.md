@@ -65,14 +65,18 @@
    - ジョブで起こしたら、ジョブの終わりまでに web・worker・開発サーバーを止めて `clean` する（§4.4）[assumed]。
 3. 3 つのプロセスをそれぞれの端末で起こす:
 
-| プロセス | コマンド（M0 で決める名前）| エントリポイント | 待ち受け |
-|----------|----------------------------|------------------|----------|
-| web | `npm run dev:web` | `src/server.ts`（ADR-0100）| `127.0.0.1:3000` |
-| worker | `npm run dev:worker` | `src/worker.ts`（ADR-0100）| 待ち受けない（DB だけに繋ぐ） |
+| プロセス | コマンド | エントリポイント | 待ち受け |
+|----------|----------|------------------|----------|
+| web | `node --import ./scripts/node-ts-hooks.mjs src/server.ts`（`package.json` の `scripts` には足さない `[assumed]`）| `src/server.ts`（ADR-0100）| `127.0.0.1:3000` |
+| worker | `node --import ./scripts/node-ts-hooks.mjs src/worker.ts` | `src/worker.ts`（ADR-0100）| 待ち受けない（DB だけに繋ぐ） |
 | クライアントの開発サーバー | `npm run dev:client` | Vite（設定は最上位の `vite.config.ts`。入口の HTML は最上位の `index.html`、画面を描くスクリプトの入口は `src/client/main.tsx`。YGO-169） | `127.0.0.1:5173`（`strictPort`。設定は LAN に開かない）。`CLIENT_DEV_API_TARGET`（§8.1）が空なら偽の応答、値があれば `/api` と `/map/town-base.svg` を web へ中継する |
 
+- web と worker は Node.js の型の除去で `src/*.ts` を直接動かす（依存は足さない）。`scripts/node-ts-hooks.mjs` が、`./x.js` が見つからないときだけ `./x.ts` で解決し直す `[assumed]`。`src/` では enum・namespace・引数のプロパティを使わない（TC-154 の (6) が import の全体で確かめる）。
+- 起動のたびに、設定を読んだあと、ほかの接続を開く前に `installQueues`（`src/jobs/install.ts`）で pg-boss のスキーマとキューを入れる（何度起動しても・同時に起動しても失敗しない。YGO-231、`async.md` §5）。設定が誤りなら接続を開かずに `ConfigError` で止まり、起動の失敗は終了コード 1。SIGINT・SIGTERM で閉じる。
+- web は `127.0.0.1:3000` に固定で待ち受ける（ファイルを直に動かしたときだけ。import しただけでは待ち受けない）。本番での待ち受けと `trustProxy` は G-090・デプロイの側で決める `[assumed]`。時計は、`CLOCK_OFFSET`（整数の秒）があれば実時間にその秒数を足した時刻、なければ実時間（`clockFromOffset`）。`staging`・`production` での `CLOCK_OFFSET` は設定の読み込みが断る。
+
 - クライアントの開発サーバーの開き方（YGO-169）: `http://127.0.0.1:5173/#/register`（既定。`#` なしも同じ）で登録の画面、`#/map` で地図の画面を開く（`src/client/ClientRoot.tsx` の最小の切り替え `[assumed]`。ルーターの依存は使わない）。マスターの MC-001〜MC-003（`tests/test-plan.md` の「手動の確かめ」）は、`roadmap.md` §4 の A-21 のとおりこの 2 つの画面を幅 360px のスマホの実機のブラウザで確かめる。スマホの実機で開くときは、マスターが手元で `npm run dev:client -- --host` を動かして開発のサーバーを LAN に開き、スマホのブラウザで `http://<手元の機械の LAN の IP>:5173/#/register` と `#/map` を開く（LAN に開くのはその起動だけで、レポジトリの設定の待ち受けは `127.0.0.1` のまま広げない）。ブラウザの開発者の道具の端末の幅は、指のスクロール・ドラッグ・ピンチを確かめられないので、実機の代わりにならない。
-  - `CLIENT_DEV_API_TARGET` が空のとき、web のサーバーの入口（`gaps.md` G-088、M2）なしで描けるよう、開発のサーバーだけで偽の応答を返す `[assumed]`: 住所の候補（`夕暮ヶ丘三丁目 4-7`・`12-30`）、入居の一覧（`1-1` 空き家・`2-5` 入居・`4-7`・`12-30`）、`/api/v1/me`（住所 `夕暮ヶ丘三丁目 2-5`・ニックネーム `偽の住民`・自己紹介は空）、`POST /api/v1/registrations` は本文を読み捨てて 201 `{status:'accepted'}`（記録も出力もしない）、`/map/town-base.svg` は `src/client/map/town-base.svg`。ほかの `/api/` は 404。値はどれも架空（`test/registration-picker-fixture.tsx` と同じ住所）。
+  - `CLIENT_DEV_API_TARGET` が空のとき、web を起こさずに描けるよう、開発のサーバーだけで偽の応答を返す `[assumed]`: 住所の候補（`夕暮ヶ丘三丁目 4-7`・`12-30`）、入居の一覧（`1-1` 空き家・`2-5` 入居・`4-7`・`12-30`）、`/api/v1/me`（住所 `夕暮ヶ丘三丁目 2-5`・ニックネーム `偽の住民`・自己紹介は空）、`POST /api/v1/registrations` は本文を読み捨てて 201 `{status:'accepted'}`（記録も出力もしない）、`/map/town-base.svg` は `src/client/map/town-base.svg`。ほかの `/api/` は 404。値はどれも架空（`test/registration-picker-fixture.tsx` と同じ住所）。
   - `CLIENT_DEV_API_TARGET` に値があれば、`/api` と `/map/town-base.svg` をその先（`http://127.0.0.1:3000` の web）へ中継する。中継先は `http:` のループバック（`127.0.0.1`・`localhost`・`[::1]`）だけを許し、ほかの値なら値を出さずに起動を断る `[assumed]`。断る条件と画面の開き分け（`screenOfHash`）は TC-100（部品）で確かめる。
   - `check.sh` は開発のサーバーを動かさず、`npm run build` と同じ組み立ては §4.1 の 1 の段の続き（vite build の段、YGO-170）で動かす（Vitest の設定は `vitest.config.ts` で、`vite.config.ts` は設定としては使わない。TC-100 は `devApiTargetOf` を確かめるために `vite.config.ts` を import し、そのとき vite と `@vitejs/plugin-react` も読まれ、偽の SVG のパスの計算も走るが、`defineConfig` に関数を渡しているので、import しても環境変数の読み込みもサーバーの起動も起きない。`main.tsx` はテストから読まない）。
 - 本番に近い形で確かめるときは、`npm run build` でクライアントを静的なファイル（`dist/`。`.gitignore` で無視する）にし、web がそれを配る（ADR-0115）。
