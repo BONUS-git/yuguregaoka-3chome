@@ -183,7 +183,11 @@ describe('TC-093 UI から独立したクライアントのモジュール', () 
     expect(c.url).toBe(REGISTRATIONS);
     expect(c.init?.method).toBe('POST');
     expect(c.init?.credentials).toBe('same-origin');
-    expect(headersOf(c)).toEqual({ 'content-type': 'application/json', accept: 'application/json' });
+    expect(headersOf(c)).toEqual({
+      'content-type': 'application/json',
+      accept: 'application/json',
+      'x-requested-with': 'XMLHttpRequest',
+    });
     expect(typeof c.init?.body).toBe('string');
     const sent = JSON.parse(c.init!.body as string) as Record<string, unknown>;
     expect(Object.keys(sent)).toEqual(['address', 'email', 'password', 'age', 'birthday']);

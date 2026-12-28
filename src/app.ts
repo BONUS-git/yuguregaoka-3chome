@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { WebKeyProvider } from './adapters/keys/index.js';
 import { type Clock, systemClock } from './clock.js';
+import { applyCookieCsrfGuard } from './http/cookie-csrf.js';
 import { sendInternal, sendValidationFailed } from './http/errors.js';
 import type { Enqueue } from './jobs/enqueue.js';
 import type { RateLimiter } from './rate-limit/limiter.js';
@@ -53,6 +54,9 @@ export function buildApp(deps: AppDeps = {}): FastifyInstance {
     if (status >= 400 && status < 500) return sendValidationFailed(reply);
     return sendInternal(reply);
   });
+
+  // Cookie だけの状態を変える要求の Origin・独自ヘッダの検査（YGO-224、ADR-0123）。経路の登録より前に置く。
+  app.addHook('onRoute', applyCookieCsrfGuard);
 
   // 地図の土台の画像（C1 の静的なファイル、/api/v1/ の外。依存を持たない。YGO-118）。
   registerMapBaseRoute(app);

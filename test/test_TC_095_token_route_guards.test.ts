@@ -77,6 +77,13 @@ function expectRateLimited(res: LightMyRequestResponse, label: string): void {
   expect(res.headers['set-cookie'], label).toBeUndefined();
 }
 
+// Cookie だけの書き込みは、同じ起点の Origin と独自ヘッダがそろえば通る（ADR-0123、TC-148 が断る側を確かめる）。
+const browser = (cookie: string): Pick<AuthedRequest, 'cookie' | 'origin' | 'requestedWith'> => ({
+  cookie,
+  origin: TEST_ORIGIN,
+  requestedWith: 'XMLHttpRequest',
+});
+
 const login = (payload: unknown, ip?: string) =>
   t.app.inject({
     method: 'POST',
@@ -145,7 +152,7 @@ describe('TC-095 トークンの経路の守り', () => {
     // 上の GET で 1 回。PATCH の 400 を Cookie で 150 回、トークンで 149 回。
     for (let i = 1; i <= 299; i++) {
       const r: AuthedRequest = { method: 'PATCH', url: '/api/v1/me', payload: {} };
-      const res = await authed(t, i <= 150 ? { ...r, cookie: a.cookie } : { ...r, token: a.token });
+      const res = await authed(t, i <= 150 ? { ...r, ...browser(a.cookie) } : { ...r, token: a.token });
       expect(res.statusCode, `${i} 回目`).toBe(400);
     }
     expectRateLimited(
@@ -153,7 +160,7 @@ describe('TC-095 トークンの経路の守り', () => {
       'トークンの PATCH',
     );
     expectRateLimited(
-      await authed(t, { method: 'PATCH', url: '/api/v1/me', cookie: a.cookie, payload: { nickname: '変えない名前' } }),
+      await authed(t, { method: 'PATCH', url: '/api/v1/me', ...browser(a.cookie), payload: { nickname: '変えない名前' } }),
       'Cookie の PATCH',
     );
     // 再認証が古い（11 分）トークンでも、再認証より先に流量の制限で 429。
@@ -178,7 +185,7 @@ describe('TC-095 トークンの経路の守り', () => {
     const path = '/api/v1/sessions/current/reauthentication';
     for (let i = 1; i <= 10; i++) {
       const r: AuthedRequest = { method: 'POST', url: path, payload: i % 3 === 0 ? '{not json' : { pass: 'x' } };
-      const res = await authed(t, i % 2 === 0 ? { ...r, cookie: a.cookie } : { ...r, token: a.token });
+      const res = await authed(t, i % 2 === 0 ? { ...r, ...browser(a.cookie) } : { ...r, token: a.token });
       expect(res.statusCode, `${i} 回目`).toBe(400);
     }
     expectRateLimited(
@@ -260,7 +267,7 @@ describe('TC-095 トークンの経路の守り', () => {
     expect(await sessionRowOf(t.db, a.cookie)).toEqual(cookieRow);
     expect(await sessionRowOf(t.db, other.cookie)).toEqual(otherRow);
 
-    // 許す: トークンだけで Origin なし・同じ起点。Cookie だけの要求は今のまま（Origin によらず）通る（G-093 の (b) は M2）。
+    // 許す: トークンだけで Origin なし・同じ起点。Cookie だけの読む要求は Origin によらず通る（Cookie だけの書き込みの検査は ADR-0123・TC-148）。
     for (const r of [
       { token: a.token },
       { token: a.token, origin: TEST_ORIGIN },
