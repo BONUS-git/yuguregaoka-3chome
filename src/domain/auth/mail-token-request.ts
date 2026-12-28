@@ -13,7 +13,7 @@ import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
 import type { Clock } from '../../clock.js';
 import type { Enqueue } from '../../jobs/enqueue.js';
-import { emailHmacsAllVersions } from './email.js';
+import { emailHmacPairsCondition, emailHmacsAllVersions } from './email.js';
 import { encryptMailToken, newToken, tokenHash } from './tokens.js';
 
 export interface MailTokenRequestDeps {
@@ -57,9 +57,7 @@ export async function requestMailToken(
     return `$${values.length}`;
   };
   const condition = spec.condition(bind, now);
-  const pairs = emailHmacsAllVersions(email, deps.keys.emailHmac).map(
-    (h) => `(c.email_hmac_key_version = ${bind(h.version)} AND c.email_hmac = ${bind(h.value)})`,
-  );
+  const byEmail = emailHmacPairsCondition(emailHmacsAllVersions(email, deps.keys.emailHmac), values);
 
   const client = await deps.db.connect();
   try {
@@ -67,7 +65,7 @@ export async function requestMailToken(
     const r = await client.query<CredentialRow>(
       `SELECT c.resident_id, c.created_at
          FROM credentials c JOIN residents r ON r.id = c.resident_id
-        WHERE r.deleted_at IS NULL AND (${condition}) AND (${pairs.join(' OR ')})
+        WHERE r.deleted_at IS NULL AND (${condition}) AND ${byEmail}
         ORDER BY c.created_at, c.resident_id
         LIMIT 1
         FOR UPDATE OF c`,
