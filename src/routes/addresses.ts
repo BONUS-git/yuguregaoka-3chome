@@ -5,12 +5,13 @@
 // IP ごとに合わせて 60 回／10 分。security.md §3.5・ADR-0088）→ 依存の有無（500）→ 本来の処理。
 // 流量の制限がなければ数えられないので 500（依存の欠け）[assumed]。
 // 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { pickCandidates } from '../domain/addresses/candidates.js';
 import { listOccupancy } from '../domain/addresses/occupancy.js';
 import { sendInternal } from '../http/errors.js';
-import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
+import { ipRateLimit } from '../http/session-auth.js';
+import type { RateLimiter } from '../rate-limit/limiter.js';
 
 const CANDIDATES_ROUTE = 'GET /api/v1/addresses/candidates';
 const OCCUPANCY_ROUTE = 'GET /api/v1/addresses/occupancy';
@@ -21,14 +22,7 @@ export interface AddressRouteDeps {
 }
 
 export function registerAddressRoutes(app: FastifyInstance, deps: AddressRouteDeps): void {
-  const limitBy =
-    (route: string) =>
-    async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
-      if (!deps.rateLimiter) return sendInternal(reply);
-      const limited = await deps.rateLimiter.hit(route, { ip: request.ip });
-      if (limited.limited) return replyRateLimited(reply);
-      return undefined;
-    };
+  const limitBy = (route: string) => ipRateLimit(deps, route);
 
   app.get('/api/v1/addresses/candidates', { onRequest: limitBy(CANDIDATES_ROUTE) }, async (_request, reply) => {
     if (!deps.db) return sendInternal(reply);

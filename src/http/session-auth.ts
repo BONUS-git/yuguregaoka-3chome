@@ -8,6 +8,7 @@
 // - 通れば request.residentId に住民の ID、request.sessionId にセッションの ID、request.reauthenticatedAt に
 //   最後に再認証した時刻を入れる。どれも経路の中だけで使い、応答には出さない（api.md §5）。
 // - residentRateLimit（YGO-225・G-105）: 認証のあとに置く住民ごとの流量の制限。認証を要する経路はどれもこれを使う。
+// - ipRateLimit（YGO-226・G-106）: 認証なしの経路の IP ごとの流量の制限。emailToCount は数えに使うメールアドレスの取り出し。
 // - requireReauthentication（YGO-115、ADR-0090 の D5）: requireSession と流量の制限のあとに置く。
 //   reauthenticated_at が今から 10 分より前（ちょうど 10 分を含む）なら 401 `reauthentication_required` で何も変えない [assumed]。
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -21,6 +22,7 @@ import {
   sessionTokenFromCookie,
 } from '../domain/auth/sessions.js';
 import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
+import type { RateLimitSubject } from '../rate-limit/rules.js';
 import { sendInternal, sendReauthenticationRequired, sendSessionRequired } from './errors.js';
 
 declare module 'fastify' {
@@ -94,6 +96,29 @@ export function residentRateLimit(deps: { rateLimiter?: RateLimiter }, route: st
     if (limited.limited) return replyRateLimited(reply);
     return undefined;
   };
+}
+
+/**
+ * 認証なしの経路の onRequest に置く流量の制限（IP ごと。YGO-226・G-106）。route は rules.ts の経路のキー。
+ * subjects を渡したときだけ、その主体の規則だけを数える（ログイン・確認の依頼は ['ip']。メールアドレスの規則はハンドラで数える）。
+ */
+export function ipRateLimit(deps: { rateLimiter?: RateLimiter }, route: string, subjects?: readonly RateLimitSubject[]) {
+  return async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
+    if (!deps.rateLimiter) return sendInternal(reply);
+    const limited =
+      subjects === undefined
+        ? await deps.rateLimiter.hit(route, { ip: request.ip })
+        : await deps.rateLimiter.hit(route, { ip: request.ip }, { subjects });
+    if (limited.limited) return replyRateLimited(reply);
+    return undefined;
+  };
+}
+
+/** 数えに使うメールアドレス。本文に空白でない email の文字列がなければ undefined（メールアドレスの規則を数えない）。 */
+export function emailToCount(body: unknown): string | undefined {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return undefined;
+  const { email } = body as Record<string, unknown>;
+  return typeof email === 'string' && email.trim() !== '' ? email : undefined;
 }
 
 /** 再認証が直近 10 分以内か（ちょうど 10 分は満たさない）。 */

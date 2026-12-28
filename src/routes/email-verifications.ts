@@ -17,8 +17,9 @@ import type pg from 'pg';
 import type { WebKeyProvider } from '../adapters/keys/index.js';
 import { verifyEmail } from '../domain/auth/verify-email.js';
 import { sendInternal, sendTokenInvalid, sendValidationFailed } from '../http/errors.js';
+import { ipRateLimit } from '../http/session-auth.js';
 import type { Enqueue } from '../jobs/enqueue.js';
-import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
+import type { RateLimiter } from '../rate-limit/limiter.js';
 
 const ROUTE = 'POST /api/v1/email-verifications';
 
@@ -44,11 +45,7 @@ export function registerEmailVerificationRoutes(app: FastifyInstance, deps: Emai
   app.post(
     '/api/v1/email-verifications',
     {
-      onRequest: async (request, reply) => {
-        if (!deps.rateLimiter) return sendInternal(reply);
-        const limited = await deps.rateLimiter.hit(ROUTE, { ip: request.ip });
-        if (limited.limited) return replyRateLimited(reply);
-      },
+      onRequest: ipRateLimit(deps, ROUTE),
     },
     async (request, reply) => {
       const token = parseEmailVerificationBody(request.body);
