@@ -109,7 +109,7 @@ OQ-036「複数デバイス同時アクセスへの対応」は、`security.md` 
 - **許す**: `Authorization: Bearer <値>` だけで（`__Host-session` Cookie なし）、`Origin` ヘッダがないか、要求の `Host` と同じ起点の要求。状態を変える要求（`POST`・`PUT`・`PATCH`・`DELETE`）でも同じで、トークンの要求には独自ヘッダ（`X-Requested-With` 相当）を求めない。
 - ヘッダのトークンはブラウザが自動で付けないので、ほかのサイトからの要求に住民の認証が乗らない。両方ある要求を断るのは、Cookie が自動で付いた要求にトークンを足して、どちらで認証したかをあいまいにさせないため。
 - Cookie だけで認証して状態を変える要求の CSRF は、この ADR で決めない（`gaps.md` G-093 の (b)、M2）。
-- WebView の包みの起点（`capacitor://localhost` など）を許すかと CORS の応答ヘッダは、M6（MVP の後）で決める。暫定は `.ai/gaps.md` の G-138。MVP のあいだは CORS のヘッダを返さない（同じ起点だけ）。
+- WebView の包みの起点（`ygo-shell://localhost` など）を許すかと CORS の応答ヘッダは、M6（MVP の後）で決める。暫定は `.ai/gaps.md` の G-138。MVP のあいだは CORS のヘッダを返さない（同じ起点だけ）。
 
 ### D10 失効と再認証の規則
 

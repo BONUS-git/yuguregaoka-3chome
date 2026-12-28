@@ -46,6 +46,8 @@
 | Node.js | 主版 26（2026-11 の Active LTS）`[assumed]`。`package.json` の `engines.node` に `26.x` と書く（YGO-078）| ADR-0115。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。秘書は「マスターが用意するもの」の表の主版をマスターに伝える |
 | npm | Node.js に付くもの。依存はロックファイルで固定する | 依存を変えるときは `scripts/prepare.sh` とマニフェスト・ロックファイルを同じ変更で直す。ロックファイルは、依存を足す・変える変更ごとに、その変更の中で `npm install --package-lock-only --ignore-scripts` で作り・直し、`package.json` と同じ変更に入れる（最初のロックファイルも同じ。ADR-0106 の D1。作れなければ D2） |
 | PostgreSQL | サーバーの主版 18 `[assumed]`。本番のマネージドサービスでも同じ主版を選ぶ（「マスターが用意するもの」の表） | ADR-0010。手元の OS に入れたもの（`initdb`・`pg_ctl`・`psql` がパスにある）を使う。CI とジョブの環境にはマスターが入れる（OQ-086 → 決定）。`check.sh` は `initdb`・`pg_ctl`・`psql` の `--version` の主版をこの行の主版と比べ、違えば失敗する（§4.1 の 1、TC-067） |
+| Xcode | 主版 26 以上 `[assumed]`。iOS の署名なしのビルドとシミュレータ用で、MVP の後にだけ要る | マスターの用意（「マスターが用意するもの」の本文）。`scripts/build.sh` が `xcodebuild -version` の主版を確かめる。`check.sh` は要求しない（ADR-0115 の D4・D5） |
+| XcodeGen | 主版 2 `[assumed]`。iOS の殻の Xcode のプロジェクトを `app/ios/project.yml` から作る | `scripts/build.sh` が、なければ `brew install xcodegen` で入れる。`check.sh` は要求しない |
 
 コンテナの実行環境（コンテナのエンジンや Compose）は要らない（ADR-0052 の D2）。手元に入れた PostgreSQL を、レポジトリが管理する場所で動かす。
 
@@ -503,7 +505,7 @@ infra/
 - 確かめ方: `<道具> --version` だけ。ほかのコマンド・ほかの引数は書かない（秘書は動かさない）
 - 待つチケット: その道具がないと始められないチケットの ID（`、` か空白で区切る。なければ `—`）
 
-Xcode（iOS の署名なしのビルドとシミュレータ用）もマスターが用意するが、この表には行を置かない `[assumed]`。表の確かめ方は `<道具> --version` で主版は数と決まっているが、`xcodebuild` は `--version` を受け付けず、主版も YGO-214 が Capacitor の版に合わせて決めるまで定まらないため。MVP の後にだけ要り（YGO-214・YGO-216）、`check.sh` は要求しない（ADR-0115 の D4・D5）。マスターの用意が要ることは `deploy/readiness.md` §2 の（アプリ側）の行が持つ。表への足し方は YGO-214 が、秘書の決まった形に合わせて決める。
+Xcode（iOS の署名なしのビルドとシミュレータ用）もマスターが用意するが、この表には行を置かない `[assumed]`。主版は 26 以上（§3.1）。表の場所は `ジョブ` だけで、Xcode はジョブの環境に入れず（マスターの手元と CI の macOS で使う）、確かめ方も `--version` でなく `xcodebuild -version` で、表の決まった形に合わないため。確かめるのは `scripts/build.sh` で、ないとき・主版が足りないときは「マスターの用意が要る」を出して失敗する（TC-127）。MVP の後にだけ要り（YGO-214・YGO-216）、`check.sh` は要求しない（ADR-0115 の D4・D5）。マスターの用意が要ることは `deploy/readiness.md` §2 の（アプリ側）の行が持つ。XcodeGen は `build.sh` が入れるので、マスターの用意は要らない。
 主版は §3.1 の決定（`[assumed]`）。npm の 11 は Node.js 26 に付くものとした `[assumed]` で、違えばこの行を直す。
 道具を入れるのも、使い終わったあと置いたままにするのもマスター（OQ-086・OQ-090 → 決定）。
 待つチケットは、その道具がないと直接止まるものだけを書く `[assumed]`（ジョブの `node` は主版 26 で動き、ジョブの `npm` は計画の段階で `11.20.0` を返した。道具の用意で待つチケットはどちらもない。`check.sh` は動く機械ごとに `initdb`・`pg_ctl`・`psql` の主版を確かめ、違えば失敗する。ジョブの道具は 18.7 を返した）。

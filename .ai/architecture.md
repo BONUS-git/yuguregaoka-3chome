@@ -168,7 +168,7 @@ flowchart TB
 | 言語・ランタイム | TypeScript（Node.js LTS）[inferred] | ADR-0115 |
 | API | Fastify + JSON Schema バリデーション [inferred] | ADR-0115 |
 | クライアント | React + Vite（SPA）[inferred] | ADR-0115 |
-| アプリ化（MVP の後） | 同じ SPA を WebView で包む（Capacitor が第一候補 `[assumed]`、同じレポジトリ、iOS が先で Android も視野、ストアには出さない）。MVP の外（YGO-150） | ADR-0115 |
+| アプリ化（MVP の後） | 同じ SPA を WebView で包む（npm の依存を足さない WKWebView の最小の殻 `[assumed]`、Capacitor にするかは G-140、同じレポジトリ、iOS が先で Android も視野、ストアには出さない）。MVP の外（YGO-150） | ADR-0115 |
 | DB | PostgreSQL [inferred] | ADR-0010 |
 | ジョブキュー | PostgreSQL の上のキュー（pg-boss。版と置き場所は `async.md` §5）+ JST の cron [inferred] | ADR-0010 |
 | 組版 | TSX → 静的 HTML（スナップショットテストで冪等性確認）[inferred] | ADR-0011 |

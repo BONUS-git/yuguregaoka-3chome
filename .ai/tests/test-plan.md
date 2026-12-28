@@ -171,6 +171,15 @@ M1 の FR にかかわるが、roadmap §4 で M1 の外にある振る舞い。
 | M4 | 絶対NG の 422 `content_rejected` |
 | M6 | 退去（`DELETE /me`・J7。退去で Cookie とトークン（FR-130）の両方のセッションが無効になること） |
 
+## M6 の TC（MVP の後、YGO-150）
+
+iOS の殻（`.ai/app-shell.md`）の TC。MVP と A-01〜A-21 の外（ADR-0115 の D6）で、M1 の FR には結び付かない。シェルのテストで、本物の Xcode とネットワークは使わない。
+
+| TC | 要求 | 種類 | 確かめること |
+|---|---|---|---|
+| TC-127 | ADR-0115 の D4・D5（YGO-150。FR なし） | シェル | `scripts/build.sh`（署名なしのビルドの台本。YGO-214、G-140）の確かめ。本物の台本を一時ディレクトリの木に写し、PATH を偽の道具と必要な道具の symlink だけにして動かす（`/usr/bin` は入れない）。(1) `xcodebuild` がないと「マスターの用意が要る」を出して 0 以外で終わり、npm を呼ばない。(2) Xcode の主版が 26 より小さいと失敗する。(3) 道具がそろうと 0 で終わり、`app/ios/App/public/index.html` ができ、`xcodebuild` に `CODE_SIGNING_ALLOWED=NO` と `-sdk iphonesimulator` が渡る。(4) `xcodebuild` の build が 1 を返すと失敗する。(5) `xcodegen` がなく brew があれば `brew install xcodegen` を呼び、brew もなければ失敗する。(6) 本物の `build.sh` に署名の ID と配布の命令がない。テストは `test/sh/test_TC_127_build_sh_unsigned.sh` |
+| TC-128 | ADR-0115 の D4・D5（YGO-150。FR なし） | シェル | `scripts/checks/ios-shell.sh`（殻の形と署名の値の確かめ。YGO-214、G-140）。何も書かない。(1) `app/ios/` と `build.sh` の片方だけがある木で失敗する（どちらもなければ通る）。(2) 要るファイルが欠けると失敗し、そのファイル名を出す。(3) `project.yml` に署名のチームの値がある・`CODE_SIGNING_ALLOWED: NO` がないと失敗する。(4) `build.sh` に署名の ID・配布の命令がある・`-sdk iphonesimulator` がないと失敗する。(5) `app/` に `.mobileprovision` などがあると失敗する。(6) Swift に `http://`・`https://` の文字列があると失敗する。(7) `.gitignore` に組み立ての出力の 3 行がないと失敗する。そろった木と今のレポジトリでは通る。テストは `test/sh/test_TC_128_ios_shell_check.sh` |
+
 ## 手動の確かめ
 
 jsdom では描画（実際のレイアウトと指の操作）を確かめられない要求。無人のジョブは実機を使えないので、確かめるのはマスター。ジョブは結果を書かず、マスターが当てる M の段階を進めるときに確かめる（NFR-088、ADR-0099）。`check.sh` の対象の外 `[assumed]`。ジョブが確かめるもの（TC-092）とは分ける。2 つの画面は `npm run dev:client`（`index.html` が読む画面を描くスクリプトの入口 `src/client/main.tsx`、YGO-169）でブラウザに開く: `http://127.0.0.1:5173/#/register` で登録の画面、`#/map` で地図の画面。web のサーバーがなくても、開発のサーバーが架空の値の偽の応答を返す（`environment.md` §3.2）。MC-001〜MC-003 は、`roadmap.md` §4 の A-21 のとおり幅 360px のスマホの実機のブラウザで確かめる。スマホの実機で開くときは、マスターが手元で `npm run dev:client -- --host` を動かして開発のサーバーを LAN に開き、スマホのブラウザで `http://<手元の機械の LAN の IP>:5173/#/register` と `#/map` を開く（LAN に開くのはその起動だけで、レポジトリの設定の待ち受けは `127.0.0.1` のまま広げない）。ブラウザの開発者の道具の端末の幅は、指のスクロール・ドラッグ・ピンチを確かめられないので、実機の代わりにならない。
@@ -186,5 +195,9 @@ jsdom では描画（実際のレイアウトと指の操作）を確かめら�
 | MC-007 | NFR-098, REQ-053 | 見直し（`.ai/reviews/`）の重大・中の指摘が、直したチケットか `.ai/gaps.md` の行（G-NNN）に結び付いている（TC-112 が補う前半は `check.sh` から動く台本。`.ai/allocation.md` の REQ-053） | 秘書 | M1 |
 | MC-008 | NFR-100, REQ-075 | `.ai/retros.md` で同じ根本原因の項が繰り返していれば、2 つ目の項に前の再発防止が効かなかった理由が書かれ、強いほうの手段（機械の確かめ）に替わっている（TC-114 が補う前半は台本が動くこと。`.ai/allocation.md` の REQ-075） | 秘書 | M1 |
 | MC-009 | NFR-101, REQ-076 | ジョブの差分に、変えてはいけないファイル（`standards/`・CLAUDE.md・CI の設定・`scripts/check.sh` の命令・既にある `scripts/checks/` のファイル・`.ai/status.md`）の変更が含まれず、承認待ちの案が `.ai/retros.md` か `.ai/open-questions.md` に書かれている（`.ai/allocation.md` の REQ-076 の前提） | 秘書 | M1 |
+| MC-010 | ADR-0115 の D4・D5（YGO-150。FR なし） | マスターの手元（Xcode 26 以上）で `sh scripts/build.sh` が `build: ok` で終わり、`app/ios/build/` の `App.app` をシミュレータで起動すると登録の画面が出る（TC-127・TC-128 が補う前半は偽の道具と形の確かめ） | マスター | M6 |
+| MC-011 | ADR-0115 の D4・D5、ADR-0116（YGO-150。FR なし） | 殻から共有の API でログインし、`GET /me`・入居の一覧が出る。G-138 のつなぎ方を実装してから確かめる | マスター | M6 |
 
 MC-004・MC-005 は、プロダクトの機能でなく秘書の運用の決まり（REQ-008・REQ-009）なので、確かめるのは秘書で、ジョブの記録は秘書だけが持つ。MC-006〜MC-009 は、秘書の見直しが差分と `.ai/` を読んで確かめる（ジョブの記録・見直しの記録・`status.md` は秘書が持ち、機械で数えられない）。無人のジョブは結果を書かず、`check.sh` の対象にもしない。秘書が M1 の達成を確かめるときに記録で当てる `[assumed]`。
+
+MC-010・MC-011 は M6 の項目で、マスターが YGO-216 で確かめる。MC-011 は G-138 のつなぎ方の実装を待つ。ジョブは結果を書かず、`check.sh` の対象にもしない。

@@ -11,3 +11,6 @@ coverage/
 *.log
 .DS_Store
 test-results/
+app/ios/App/public/
+app/ios/*.xcodeproj/
+app/ios/build/

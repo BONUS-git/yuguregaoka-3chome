@@ -1,0 +1,30 @@
+# iOS の殻の XcodeGen の設定（YGO-214、ADR-0115 の D4・D5）。
+# Xcode のプロジェクト（App.xcodeproj）はコミットせず、scripts/build.sh が作る。
+# 署名の値は入れない。署名なしのシミュレータ用のビルドだけを作る。
+name: App
+options:
+  bundleIdPrefix: invalid.example
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: invalid.example.shell
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    INFOPLIST_FILE: App/Info.plist
+    GENERATE_INFOPLIST_FILE: NO
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - public
+      - path: App/public
+        type: folder
+        buildPhase: resources
