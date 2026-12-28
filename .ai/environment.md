@@ -102,7 +102,7 @@
 
 ### §4.1 `check.sh` の流れ（コードができてから足す）
 
-`check.sh` は 0・1・2・4・5・6・7 を動かす（YGO-062・YGO-072・YGO-076）。1・4・5・6 は `package.json` があるときに動き（1 の段の続きの vite build の段は `index.html` か `vite.config.ts` があるときに動く）、テスト（`test/` の `*.test.ts`・`*.test.tsx`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 は M1 の TC が依存しないため M1 のチケットにせず、ここに残す `[assumed]`（M1 の TC はどれも型の検査と lint の結果を確かめない）。
+`check.sh` は 0〜7 を動かす（3 は 6 の段の続きの `scripts/checks/` の点検が動かす。YGO-062・YGO-072・YGO-076・YGO-230）。1・4・5・6 は `package.json` があるときに動き（1 の段の続きの vite build の段は `index.html` か `vite.config.ts` があるときに動く）、テスト（`test/` の `*.test.ts`・`*.test.tsx`）かコード（`src/`）か `migrations/*.sql` があって `package.json` がないときは、0 の段で止まる（飛ばさない）。3 の型の検査は、M1 の TC が型の検査の結果を確かめないため、M2 の点検（`scripts/checks/typecheck.sh`、TC-153）として置く `[assumed]`。
 
 0. **確かめる相手があるのに飛ばさない**（YGO-072、R-067）: テスト（`test/` の `*.test.ts`・`*.test.tsx`。YGO-131）かコードがあり `package.json` がないとき、「package.json がないためテストを動かせない」を出して**失敗する**。どちらもないときは止めない（TC-066）。`migrations/*.sql` があり `package.json` がないときも、「package.json がないため migrations/*.sql を当てられない」を出して**失敗する**（YGO-076、TC-067）。`index.html` か `vite.config.ts` があるのに組み立てを飛ばすことになる組み合わせは、1 の段の続きの vite build の段で**失敗する**（YGO-170、TC-101）。
    - 0 の段の前に、テストとチケットの状態が合っているかを確かめる（YGO-126、R-083）。チケットの名前には依らない（R-076）。
@@ -122,7 +122,9 @@
    - テスト・コード（`src/` の `*.ts`）・道具（`scripts/prepare.sh`・`vitest.config.ts`・`package.json`）のどれかがあるときは、`package.json`・`package-lock.json`・`scripts/prepare.sh`・`vitest.config.ts`・`src/app.ts`・`test/setup.ts`・TC-033 のテストがすべてあることを確かめる。チケットの名前には依らない（G-083、R-076）。
 2. 文書の確認（今のまま）。
    - M の行の段（YGO-179、R-110、TC-104）: `.ai/tickets/` のチケットのうち 3 行目が `M:` で始まるもの（状態に依らない）の 3 行目が `M: M<n>` の形で、その M<n> が `roadmap.md` の「今の M の範囲」の `- M<n>: ` の行にあることを確かめる。形が違う・roadmap にない M なら、「M の行の段:」で始まる文で ID を出して**失敗する**。そのチケットがあるのに `roadmap.md` がない・`- M<n>: ` の行がないときも**失敗する**（飛ばさない）。3 行目が `M:` で始まらない古いチケットは読まない `[assumed]`。
-3. 型の検査と lint。
+3. 型の検査（YGO-230、G-096、TC-153）。`scripts/checks/typecheck.sh` が、6 の段の続きの `scripts/checks/` の点検（YGO-211、G-137、TC-124）から別のプロセスで動く（DB の段のあとに動く。`check.sh` の命令は変えない）。`src/`・`test/` の `*.ts`・`*.tsx` と、あれば `vite.config.ts`・`vitest.config.ts` を対象にする。対象がなければ通る。あるのに `node_modules/typescript` がなければ、先に `sh scripts/prepare.sh` を動かすよう出して**失敗する**（飛ばさない）。それ以外は `npx --no-install tsc --ignoreConfig --noEmit …` をネットワークなしで動かし、tsc の出力をそのまま出して、0 以外なら「型の誤りがある」を出して**失敗する**。通れば `typecheck: ok`。何も書かない（`.js`・`.tsbuildinfo` を作らない）。テストは `test/sh/test_TC_153_typecheck_check.sh`。
+   - 設定は台本の引数に持ち、`tsconfig.json` は置かない `[assumed]`（`tsconfig.json` は検証の手順のファイルとして扱われ、ジョブが足せないため）。値は `[assumed]`: `--moduleResolution Bundler`（`.js` の拡張子つきの import を `.ts` に解決する）・`--types node,vite/client`（既定が空なので明示する。`vite/client` は CSS の import の型）・`--strict`・`--noEmit`・`--skipLibCheck`。`--incremental` は使わない。`app/`（iOS の殻）は対象に入れない。
+   - lint は入れない `[assumed]`（G-096 の範囲は型の検査だけ）。
 4. **使い捨ての PostgreSQL を起こす**（YGO-076）:
    - `mktemp -d /tmp/ygo-pg.XXXXXX` で一時ディレクトリを作る（Unix ソケットのパスが長すぎないよう短い場所 `[assumed]`）。`initdb -U postgres -A trust -E UTF8 --no-locale` でデータを置く。
    - `postgresql.conf` に `listen_addresses=''`（TCP で待ち受けない）・`unix_socket_directories='<一時ディレクトリ>'`・`port=5432` を足し、`pg_ctl -w -t 60 start` で起こす。起きなければログを出して失敗する。ネットワークを使わない。`initdb` と `pg_ctl start` は `LC_ALL=C` で動かす（地域の設定が無効なまま起こすと macOS では postmaster が起動の途中で止まる `[assumed]`）。

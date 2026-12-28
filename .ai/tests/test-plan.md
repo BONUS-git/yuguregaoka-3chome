@@ -1,6 +1,6 @@
 # テスト項目書（M1・M2）
 
-- M2 の対象: `.ai/roadmap.md` §4 の `- M2:` の行の FR のうち、TC のなかった 17 件の TC（TC-129〜TC-147、YGO-219）と、そのあとに足した TC-148（YGO-224）・TC-149（YGO-225）・TC-150（YGO-226）・TC-151（YGO-227）・TC-152（YGO-228）。「M2 の TC（YGO-219）」の節に置く。
+- M2 の対象: `.ai/roadmap.md` §4 の `- M2:` の行の FR のうち、TC のなかった 17 件の TC（TC-129〜TC-147、YGO-219）と、そのあとに足した TC-148（YGO-224）・TC-149（YGO-225）・TC-150（YGO-226）・TC-151（YGO-227）・TC-152（YGO-228）・TC-153（YGO-230）。「M2 の TC（YGO-219）」の節に置く。
 - M1 の対象: `.ai/roadmap.md` §4 の `- M1:` の行の FR 22 件（FR-001, FR-002, FR-003, FR-007, FR-008, FR-009, FR-010, FR-091, FR-092, FR-094, FR-098, FR-100, FR-103, FR-113, FR-114, FR-115, FR-124, FR-127, FR-128, FR-129, FR-130, FR-131）と、`scripts/check.sh` の振る舞い（NFR-063。シェルのテストで確かめ、結果は `test-results/sh/`）と、M1 の TC が使うサーバーの部品（差し替えられる時計、NFR-048・NFR-061。KeyProvider の偽の鍵、NFR-016・FR-092。キューに積む口、NFR-061・FR-010・FR-091。worker のジョブの実行、NFR-061・FR-010・FR-091。流量の制限、NFR-013・FR-092。設定の読み込み、NFR-016。モックのメールのアダプタ、NFR-061・FR-091。J18 の確認のメール、NFR-061・FR-091）と、C1 の部品のテストの道具（NFR-063）と、画面の入口の部品（クライアントの開発サーバーの中継先の守りと画面の開き分け、NFR-016・NFR-049。TC-100）と、構想と文書にかかる要件の確かめ（`scripts/checks/` の台本とシェルのテスト、通しのテスト、文書と定義の単体のテスト。REQ-001・REQ-011・REQ-045・REQ-046・REQ-047・REQ-049、NFR-093・NFR-109〜NFR-113。TC-105〜TC-110）と、開発の進め方にかかる要件の確かめ（`scripts/checks/` の台本とシェルのテスト。REQ-050・REQ-053・REQ-055・REQ-075・REQ-079・REQ-080、NFR-096・NFR-098・NFR-099・NFR-100・NFR-102・NFR-103。TC-111〜TC-116）と、最初の成果物の文書にかかる要件の確かめ（`scripts/checks/` の台本とシェルのテスト。REQ-081〜REQ-085・REQ-087、NFR-104〜NFR-108・NFR-096。TC-117〜TC-122）と、秘書の運用の決まり（REQ-008・REQ-009・REQ-051・REQ-053・REQ-075・REQ-076、NFR-094・NFR-095・NFR-097・NFR-098・NFR-100・NFR-101。「手動の確かめ」の MC-004〜MC-009 で秘書が確かめる）。
 - 根拠: `.ai/requirements.md`、`.ai/api.md` §5・§7 の F-01・F-02・F-19、`.ai/db.md` §2、`.ai/async.md` の J14・J18・§7、`.ai/security.md` §3・§4.2、各 ADR、M1 の図（`.ai/diagrams/m1-*.md`）。
 - roadmap §4 の受け入れ条件 A-xx にかかわる TC は、確かめることの末尾に括弧で番号を書く。
@@ -26,7 +26,7 @@
 | API | Fastify の `inject` で経路を呼ぶ（DB あり） |
 | ジョブ | worker のジョブ J14・J18 を、差し替えた時計で動かす |
 | 部品 | C1 の画面の部品は Vitest と Testing Library で、`fetch` は差し替える。サーバーの部品（時計など）は Vitest だけで、ネットワークを使わずに動かす。DB を使うのはキューに積む口（TC-071）と worker のジョブの実行（TC-073）と流量の制限（TC-074）と J18 の確認のメール（TC-077）と J18 の使用中のメールアドレスの知らせ（TC-083）だけで、使い捨ての PostgreSQL を使う。部品の TC は、その部品を使う FR の TC には数えない（FR の TC の番号を部品のテストに付けない） |
-| シェル | `check.sh` そのものの振る舞い。`test/sh/test_TC_*.sh` が一時ディレクトリに木を作り、写した `check.sh` を子のプロセスで動かす。`scripts/checks/<名前>.sh`（`check.sh` が動かす、文書と木の確かめの台本。TC-105・TC-107〜TC-109・TC-111・TC-113〜TC-115）も同じ形で、通る木と失敗する木を作って台本を動かし、失敗する木で 0 以外になることを確かめる（結果は `test-results/sh/`）。TC-111〜TC-122 の台本も同じ |
+| シェル | `check.sh` そのものの振る舞い。`test/sh/test_TC_*.sh` が一時ディレクトリに木を作り、写した `check.sh` を子のプロセスで動かす。`scripts/checks/<名前>.sh`（`check.sh` が動かす、文書と木の確かめの台本。TC-105・TC-107〜TC-109・TC-111・TC-113〜TC-115）も同じ形で、通る木と失敗する木を作って台本を動かし、失敗する木で 0 以外になることを確かめる（結果は `test-results/sh/`）。TC-111〜TC-122 の台本・TC-153 の型の検査の台本も同じ |
 | 通し | web（`buildApp`）と worker（`buildWorker` の `runOnce`）を同じ使い捨ての PostgreSQL につなぎ、差し替えた時計を進めながら、住民の一続きの体験を最初から最後まで動かす。`test/` の Vitest（TC-106） |
 
 ## 表
@@ -174,7 +174,7 @@ M1 の FR にかかわるが、roadmap §4 で M1 の外にある振る舞い。
 
 ## M2 の TC（YGO-219）
 
-`.ai/roadmap.md` §4 の `- M2:` の行の FR のうち、TC のなかった 17 件の TC（TC-129〜TC-147）と、G-093 の (b) の TC-148（FR-098・NFR-015。M2 の FR の一覧にはなく、M2 の書き込みの経路にかかる）・G-105 の TC-149・G-106 の TC-150・G-104 の TC-151（どれも FR-092・NFR-013、部品）・G-124 の TC-152（FR-010・FR-092、結合）。最後の列は、その TC を受け持つチケット（`.ai/roadmap.md` §4 の「M2 のチケット」の表の行と同じ）。FR-114・FR-124 の M2 の部分・画面と部品の TC は、そのチケットを実装する変更が、この表の続きの番号で足す。掲示板の経路・ブロック・ルール表の照合は、ここでは確かめない（M3・M4）。
+`.ai/roadmap.md` §4 の `- M2:` の行の FR のうち、TC のなかった 17 件の TC（TC-129〜TC-147）と、G-093 の (b) の TC-148（FR-098・NFR-015。M2 の FR の一覧にはなく、M2 の書き込みの経路にかかる）・G-105 の TC-149・G-106 の TC-150・G-104 の TC-151（どれも FR-092・NFR-013、部品）・G-124 の TC-152（FR-010・FR-092、結合）・G-096 の TC-153（NFR-063、シェル）。最後の列は、その TC を受け持つチケット（`.ai/roadmap.md` §4 の「M2 のチケット」の表の行と同じ）。FR-114・FR-124 の M2 の部分・画面と部品の TC は、そのチケットを実装する変更が、この表の続きの番号で足す。掲示板の経路・ブロック・ルール表の照合は、ここでは確かめない（M3・M4）。
 
 | TC | FR | 種類 | 確かめること | 受け持つチケット |
 |---|---|---|---|---|
@@ -202,6 +202,7 @@ M1 の FR にかかわるが、roadmap §4 で M1 の外にある振る舞い。
 | TC-150 | FR-092, NFR-013 | 部品 | IP ごとの流量の制限の `ipRateLimit` と `emailToCount`（`src/http/session-auth.ts`）: 上限の内なら通して IP を 1 回数え（subjects を渡したときだけ `{ subjects }` つき）、超えたら 429 `rate_limited`（Retry-After なし）でハンドラに届かず、limiter がなければ 500 `internal`。`emailToCount` は空白でない email の文字列だけ返し、定義は `src/` に 1 つだけ。`src/routes/` に `{ ip: request.ip }` が残らず、登録・ログイン・確認の依頼の経路が `ipRateLimit(` を使う（G-106）。テストは `test/test_TC_150_ip_rate_limit_hook.test.ts` | YGO-226 |
 | TC-151 | FR-092, NFR-013 | 部品 | メールアドレスの HMAC の (版, 値) の条件 `emailHmacPairsCondition`（`src/domain/auth/email.ts`）: 組が空なら `(false)` で values を変えず、組ごとに (版, 値) を values に足して `$n` が続き、大文字を混ぜたアドレスでも values が同じ。ログイン・メールのトークンの依頼がこの関数を使い、`src/` で `c.email_hmac_key_version = ` を書くのは `email.ts` だけ（G-104）。テストは `test/test_TC_151_email_hmac_pairs_condition.test.ts` | YGO-227 |
 | TC-152 | FR-010, FR-092 | 結合 | トランザクションの共通の関数 `withTransaction`・`runTransaction`（`src/db/transaction.ts`）: (1) work が値を返すと COMMIT し、ほかの接続から行が見える。(2) `rollbackWith(値)` を返すと値を返し、行は残らず、接続はプールに戻る（次に取った接続の pid が同じ）。(3) work が投げると同じ例外を投げなおし、行は残らず、接続はプールに戻る。(4) DB の側で切られた接続は、work の例外を投げなおし、プールに戻さず捨て（`totalCount` が 0）、次に取った接続は別の pid で通る。(5) `rollbackWith` のあとの ROLLBACK だけが失敗すると、`release` が真の引数で呼ばれて接続を捨て、ROLLBACK の例外を投げる。(6) 接続が取れないときは同じ例外を投げ、work を呼ばない。(7) `src/` で BEGIN・COMMIT・ROLLBACK を書くのは `src/db/transaction.ts` だけで、前の 9 か所の 8 ファイルがこの関数を使う（G-124）。テストは `test/test_TC_152_transaction_helper.test.ts` | YGO-228 |
+| TC-153 | NFR-063 | シェル | 型の検査の点検 `scripts/checks/typecheck.sh`（`tsc --noEmit`。設定は台本の引数）: (1) 型の誤りのない木で通る。(2) `src/` の型の誤りで失敗し、ファイル名・`TS2322`・「型の誤りがある」を出す。(3) `test/` だけの型の誤りでも失敗する（Vitest は型を確かめない）。(4) 直下の `vite.config.ts` の型の誤りで失敗する。(5) `.js` の拡張子つきの import が `.ts` に解決されて通る。(6) コードがあり `node_modules` がない木で失敗する（飛ばさない）。(7) `*.ts` がない木で通る。(8) 今のレポジトリで通り、何も書かない（`.js`・`.tsbuildinfo` もできない）（G-096）。テストは `test/sh/test_TC_153_typecheck_check.sh` | YGO-230 |
 
 ## M6 の TC（MVP の後、YGO-150）
 
