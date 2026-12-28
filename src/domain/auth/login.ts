@@ -11,7 +11,7 @@ import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
 import type { Clock } from '../../clock.js';
-import { emailHmacsAllVersions } from './email.js';
+import { emailHmacPairsCondition, emailHmacsAllVersions } from './email.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { newSessionToken, sessionExpiresAt, sessionTokenHash } from './sessions.js';
 
@@ -52,15 +52,12 @@ export async function login(deps: LoginDeps, input: LoginInput): Promise<LoginRe
   }
   const hmacs = emailHmacsAllVersions(input.email, deps.keys.emailHmac);
   const values: unknown[] = [];
-  const pairs = hmacs.map((h) => {
-    values.push(h.version, h.value);
-    return `(c.email_hmac_key_version = $${values.length - 1} AND c.email_hmac = $${values.length})`;
-  });
+  const byEmail = emailHmacPairsCondition(hmacs, values);
   // 当たりが複数（鍵の入れ替えのあいだの別々の住民）なら、確認済みを先に、古い順に 1 行 [assumed]。
   const r = await deps.db.query<CredentialRow>(
     `SELECT c.resident_id, c.password_hash, c.email_verified_at
        FROM credentials c JOIN residents r ON r.id = c.resident_id
-      WHERE r.deleted_at IS NULL AND (${pairs.join(' OR ')})
+      WHERE r.deleted_at IS NULL AND ${byEmail}
       ORDER BY (c.email_verified_at IS NULL), c.created_at, c.resident_id
       LIMIT 1`,
     values,
