@@ -1,5 +1,5 @@
 # YGO-212 WebView の殻の構成を書き、ADR-0115 と突き合わせる
-状態: open
+状態: done
 M: M6
 種類: 設計の文書
 担当: ジョブ
@@ -28,9 +28,9 @@ YGO-150 の子。WebView で包む殻の構成を `.ai/app-shell.md` に書き�
 - 5 の場合（Capacitor が合わない）を除く、新しい ADR。新しい要回答（技術と設計の細部は `[assumed]` の既定で決める）。
 
 ## 受け入れ確認
-- [ ] 1. `.ai/app-shell.md` に上の 6 つの節がある
-- [ ] 2. 突き合わせの表に ADR-0115 の D4・D5・D6 の行がある
-- [ ] 3. `.ai/INDEX.md` に `app-shell.md` の行がある
-- [ ] 4. 足した「要回答」が 0 件で、足した ADR は、突き合わせで Capacitor が合わないと分かって ADR-0115 を置き換えるときの 1 件だけ（そのとき ADR-0115 の状態が `置き換え（→ NNNN）` である。合うなら 0 件）
-- [ ] 5. `app-shell.md` に、通知の手段は YGO-217 が決めるという行がある
-- [ ] 6. `sh scripts/check.sh` が `check: ok` で終わる
+- [x] 1. `.ai/app-shell.md` に上の 6 つの節がある
+- [x] 2. 突き合わせの表に ADR-0115 の D4・D5・D6 の行がある
+- [x] 3. `.ai/INDEX.md` に `app-shell.md` の行がある
+- [x] 4. 足した「要回答」が 0 件で、足した ADR は、突き合わせで Capacitor が合わないと分かって ADR-0115 を置き換えるときの 1 件だけ（そのとき ADR-0115 の状態が `置き換え（→ NNNN）` である。合うなら 0 件）
+- [x] 5. `app-shell.md` に、通知の手段は YGO-217 が決めるという行がある
+- [x] 6. `sh scripts/check.sh` が `check: ok` で終わる
