@@ -15,8 +15,9 @@ import { isEmailInput } from '../domain/auth/email.js';
 import { checkPassword } from '../domain/auth/password-policy.js';
 import { type RegistrationInput, register } from '../domain/registrations/register.js';
 import { sendAddressConflict, sendInternal, sendValidationFailed } from '../http/errors.js';
+import { ipRateLimit } from '../http/session-auth.js';
 import type { Enqueue } from '../jobs/enqueue.js';
-import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
+import type { RateLimiter } from '../rate-limit/limiter.js';
 
 const ROUTE = 'POST /api/v1/registrations';
 
@@ -70,12 +71,8 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     '/api/v1/registrations',
     {
       // onRequest は Fastify が本文を解釈する前に動く。読めない本文の 400 より先に 429 を返し、その要求も数える。
-      onRequest: async (request, reply) => {
-        // 流量の制限がないと数えられないので、本文を見る前に 500（依存の欠け）[assumed]。
-        if (!deps.rateLimiter) return sendInternal(reply);
-        const limited = await deps.rateLimiter.hit(ROUTE, { ip: request.ip });
-        if (limited.limited) return replyRateLimited(reply);
-      },
+      // 流量の制限がないと数えられないので、本文を見る前に 500（依存の欠け）[assumed]（http/session-auth.ts の ipRateLimit）。
+      onRequest: ipRateLimit(deps, ROUTE),
     },
     async (request, reply) => {
       const input = parseRegistrationBody(request.body);

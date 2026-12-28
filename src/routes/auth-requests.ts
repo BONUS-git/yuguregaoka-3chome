@@ -22,6 +22,7 @@ import { requestEmailVerification } from '../domain/auth/email-verification-requ
 import type { MailTokenRequestDeps, MailTokenRequestResult } from '../domain/auth/mail-token-request.js';
 import { requestPasswordReset } from '../domain/auth/password-reset-request.js';
 import { sendInternal, sendValidationFailed } from '../http/errors.js';
+import { emailToCount, ipRateLimit } from '../http/session-auth.js';
 import type { Enqueue } from '../jobs/enqueue.js';
 import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 
@@ -46,13 +47,6 @@ export function parseAuthRequestBody(body: unknown): string | undefined {
   return isEmailInput(email) ? email : undefined;
 }
 
-/** 数えに使うメールアドレス。本文に空白でない email の文字列がなければ undefined（メールアドレスの規則を数えない）。 */
-function emailToCount(body: unknown): string | undefined {
-  if (body === null || typeof body !== 'object' || Array.isArray(body)) return undefined;
-  const { email } = body as Record<string, unknown>;
-  return typeof email === 'string' && email.trim() !== '' ? email : undefined;
-}
-
 type RequestFn = (deps: MailTokenRequestDeps, email: string) => Promise<MailTokenRequestResult>;
 
 function registerRoute(app: FastifyInstance, deps: AuthRequestRouteDeps, route: string, fn: RequestFn): void {
@@ -60,11 +54,7 @@ function registerRoute(app: FastifyInstance, deps: AuthRequestRouteDeps, route: 
   app.post(
     path,
     {
-      onRequest: async (request, reply) => {
-        if (!deps.rateLimiter) return sendInternal(reply);
-        const limited = await deps.rateLimiter.hit(route, { ip: request.ip }, { subjects: ['ip'] });
-        if (limited.limited) return replyRateLimited(reply);
-      },
+      onRequest: ipRateLimit(deps, route, ['ip']),
     },
     async (request, reply) => {
       const counted = emailToCount(request.body);

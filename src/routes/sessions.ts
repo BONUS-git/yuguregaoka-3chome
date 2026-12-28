@@ -53,7 +53,7 @@ import {
   sendUnauthenticated,
   sendValidationFailed,
 } from '../http/errors.js';
-import { requireSession, residentRateLimit } from '../http/session-auth.js';
+import { emailToCount, ipRateLimit, requireSession, residentRateLimit } from '../http/session-auth.js';
 import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
 
 const ROUTE = 'POST /api/v1/sessions';
@@ -81,13 +81,6 @@ export function parseLoginBody(body: unknown): LoginInput | undefined {
   return { email, password };
 }
 
-/** 数えに使うメールアドレス。本文に空白でない email の文字列がなければ undefined（メールアドレスの規則を数えない）。 */
-function emailToCount(body: unknown): string | undefined {
-  if (body === null || typeof body !== 'object' || Array.isArray(body)) return undefined;
-  const { email } = body as Record<string, unknown>;
-  return typeof email === 'string' && email.trim() !== '' ? email : undefined;
-}
-
 /**
  * ログインとトークンの発行に共通の経路（YGO-095・YGO-157、ADR-0116 の D8）。数え方・本文・失敗の応答は同じで、
  * 通ったときの応答だけを respond で分ける。route は rules.ts の経路のキー（どちらも同じ規則のオブジェクトなので合わせて数える）。
@@ -102,11 +95,7 @@ function registerLoginLikeRoute(
   app.post(
     path,
     {
-      onRequest: async (request, reply) => {
-        if (!deps.rateLimiter) return sendInternal(reply);
-        const limited = await deps.rateLimiter.hit(route, { ip: request.ip }, { subjects: ['ip'] });
-        if (limited.limited) return replyRateLimited(reply);
-      },
+      onRequest: ipRateLimit(deps, route, ['ip']),
     },
     async (request, reply) => {
       const email = emailToCount(request.body);

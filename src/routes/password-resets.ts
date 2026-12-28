@@ -17,7 +17,8 @@ import type pg from 'pg';
 import { completePasswordReset } from '../domain/auth/password-reset.js';
 import { checkPassword } from '../domain/auth/password-policy.js';
 import { sendInternal, sendTokenInvalid, sendValidationFailed } from '../http/errors.js';
-import { type RateLimiter, replyRateLimited } from '../rate-limit/limiter.js';
+import { ipRateLimit } from '../http/session-auth.js';
+import type { RateLimiter } from '../rate-limit/limiter.js';
 import { VERIFICATION_TOKEN_MAX_LENGTH } from './email-verifications.js';
 
 export const PASSWORD_RESETS_ROUTE = 'POST /api/v1/password-resets';
@@ -40,11 +41,7 @@ export function registerPasswordResetRoutes(app: FastifyInstance, deps: Password
   app.post(
     '/api/v1/password-resets',
     {
-      onRequest: async (request, reply) => {
-        if (!deps.rateLimiter) return sendInternal(reply);
-        const limited = await deps.rateLimiter.hit(PASSWORD_RESETS_ROUTE, { ip: request.ip });
-        if (limited.limited) return replyRateLimited(reply);
-      },
+      onRequest: ipRateLimit(deps, PASSWORD_RESETS_ROUTE),
     },
     async (request, reply) => {
       const input = parsePasswordResetBody(request.body);
