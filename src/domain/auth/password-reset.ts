@@ -14,6 +14,7 @@
 //   その表を作る M（M3）のチケットが足す（gaps.md G-095）。
 import type pg from 'pg';
 import type { Clock } from '../../clock.js';
+import { rollbackWith, withTransaction } from '../../db/transaction.js';
 import { hashPassword } from './password.js';
 import { tokenHash } from './tokens.js';
 
@@ -46,9 +47,7 @@ export async function completePasswordReset(
   const now = deps.clock.now();
   const hash = tokenHash(input.token, deps.resetTokenSigningKey);
   const passwordHash = await hashPassword(input.password);
-  const client = await deps.db.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction<PasswordResetResult>(deps.db, async (client) => {
     const r = await client.query<TokenRow>(
       `SELECT t.id, t.resident_id, t.used_at, t.expires_at
          FROM auth_tokens t
@@ -60,8 +59,7 @@ export async function completePasswordReset(
     );
     const row = r.rows[0];
     if (!row || row.used_at !== null || row.expires_at.getTime() <= now.getTime()) {
-      await client.query('ROLLBACK');
-      return { kind: 'token_invalid' };
+      return rollbackWith<PasswordResetResult>({ kind: 'token_invalid' });
     }
     await client.query('UPDATE auth_tokens SET used_at = $2 WHERE id = $1', [row.id, now]);
     await client.query('UPDATE credentials SET password_hash = $2, updated_at = $3 WHERE resident_id = $1', [
@@ -70,12 +68,6 @@ export async function completePasswordReset(
       now,
     ]);
     await client.query('DELETE FROM sessions WHERE resident_id = $1', [row.resident_id]);
-    await client.query('COMMIT');
     return { kind: 'reset' };
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }

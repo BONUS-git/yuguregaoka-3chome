@@ -12,6 +12,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
 import type { Clock } from '../../clock.js';
+import { withTransaction } from '../../db/transaction.js';
 import type { Enqueue } from '../../jobs/enqueue.js';
 import { emailHmacPairsCondition, emailHmacsAllVersions } from './email.js';
 import { encryptMailToken, newToken, tokenHash } from './tokens.js';
@@ -59,9 +60,7 @@ export async function requestMailToken(
   const condition = spec.condition(bind, now);
   const byEmail = emailHmacPairsCondition(emailHmacsAllVersions(email, deps.keys.emailHmac), values);
 
-  const client = await deps.db.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction<MailTokenRequestResult>(deps.db, async (client) => {
     const r = await client.query<CredentialRow>(
       `SELECT c.resident_id, c.created_at
          FROM credentials c JOIN residents r ON r.id = c.resident_id
@@ -72,10 +71,7 @@ export async function requestMailToken(
       values,
     );
     const row = r.rows[0];
-    if (row === undefined) {
-      await client.query('COMMIT');
-      return { kind: 'accepted' };
-    }
+    if (row === undefined) return { kind: 'accepted' };
 
     await client.query(`DELETE FROM auth_tokens WHERE resident_id = $1 AND purpose = $2 AND used_at IS NULL`, [
       row.resident_id,
@@ -102,12 +98,6 @@ export async function requestMailToken(
     );
     // 中身は ID だけ（トークンとメールアドレスを含めない、security.md §2.5）。
     await deps.enqueue(client, { name: 'mail.send', data: { kind: spec.purpose, auth_token_id: authTokenId } });
-    await client.query('COMMIT');
     return { kind: 'accepted' };
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }

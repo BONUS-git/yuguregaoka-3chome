@@ -11,6 +11,7 @@ import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
 import type { Clock } from '../../clock.js';
+import { withTransaction } from '../../db/transaction.js';
 import { emailHmacPairsCondition, emailHmacsAllVersions } from './email.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { newSessionToken, sessionExpiresAt, sessionTokenHash } from './sessions.js';
@@ -68,21 +69,13 @@ export async function login(deps: LoginDeps, input: LoginInput): Promise<LoginRe
 
   const now = deps.clock.now();
   const token = newSessionToken();
-  const client = await deps.db.connect();
-  try {
-    await client.query('BEGIN');
+  await withTransaction(deps.db, async (client) => {
     await client.query(
       `INSERT INTO sessions (token_hash, resident_id, created_at, last_seen_at, expires_at, reauthenticated_at)
        VALUES ($1, $2, $3, $3, $4, $3)`,
       [sessionTokenHash(token), row.resident_id, now, sessionExpiresAt(now, now)],
     );
     await client.query('UPDATE residents SET last_login_at = $2 WHERE id = $1', [row.resident_id, now]);
-    await client.query('COMMIT');
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
   return { kind: 'ok', token };
 }

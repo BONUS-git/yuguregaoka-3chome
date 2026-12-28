@@ -15,6 +15,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { Keyring, WebKeyProvider } from '../../adapters/keys/index.js';
 import type { Clock } from '../../clock.js';
+import { withTransaction } from '../../db/transaction.js';
 import type { Enqueue } from '../../jobs/enqueue.js';
 import { open, seal } from './aead.js';
 import { emailHmacPairsCondition, emailHmacsAllVersions } from './email.js';
@@ -67,9 +68,7 @@ export async function requestEmailChange(
   newEmail: string,
 ): Promise<EmailChangeResult> {
   const now = deps.clock.now();
-  const client = await deps.db.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction<EmailChangeResult>(deps.db, async (client) => {
     const me = await client.query(
       `SELECT c.resident_id
          FROM credentials c JOIN residents r ON r.id = c.resident_id
@@ -77,18 +76,12 @@ export async function requestEmailChange(
         FOR UPDATE OF c`,
       [residentId],
     );
-    if (me.rows.length === 0) {
-      await client.query('COMMIT');
-      return { kind: 'accepted' };
-    }
+    if (me.rows.length === 0) return { kind: 'accepted' };
 
     const values: unknown[] = [];
     const condition = emailHmacCondition(newEmail, deps.keys.emailHmac, values);
     const inUse = await client.query(`SELECT 1 FROM credentials c WHERE ${condition} LIMIT 1`, values);
-    if (inUse.rows.length > 0) {
-      await client.query('COMMIT');
-      return { kind: 'accepted' };
-    }
+    if (inUse.rows.length > 0) return { kind: 'accepted' };
 
     await client.query(`DELETE FROM auth_tokens WHERE resident_id = $1 AND purpose = 'email_change' AND used_at IS NULL`, [
       residentId,
@@ -116,12 +109,6 @@ export async function requestEmailChange(
     );
     // 中身は ID だけ（トークンとメールアドレスを含めない、security.md §2.5）。
     await deps.enqueue(client, { name: 'mail.send', data: { kind: 'email_change', auth_token_id: authTokenId } });
-    await client.query('COMMIT');
     return { kind: 'accepted' };
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
