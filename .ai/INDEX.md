@@ -62,7 +62,7 @@
 
 ## テスト（`.ai/tests/`）
 
-- `.ai/tests/test-plan.md` — M1 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-128 と MC-001〜MC-011。テストの名前に TC-NNN を入れる）
+- `.ai/tests/test-plan.md` — M1 と M2 の FR ごとのテスト項目書と `scripts/check.sh` の振る舞いのテスト項目（NFR-063。シェルのテストは `test/sh/`、結果は `test-results/sh/`）（TC-001〜TC-147。M2 は TC-129〜TC-147、YGO-219）と MC-001〜MC-011。テストの名前に TC-NNN を入れる）
 
 ## デプロイの準備書（`.ai/deploy/`）
 
@@ -491,3 +491,4 @@
 - `.ai/tickets/YGO-216-ios-simulator-master-check.md`
 - `.ai/tickets/YGO-217-app-notification-means.md`
 - `.ai/tickets/YGO-218-xcode-master-prep.md`
+- `.ai/tickets/YGO-219-m2-test-plan-rows.md`
