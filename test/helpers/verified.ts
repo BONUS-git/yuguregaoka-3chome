@@ -8,6 +8,7 @@ import type { MockMailAdapter } from '../../src/adapters/mail/index.js';
 import { M1_HANDLERS } from '../../src/jobs/handlers/index.js';
 import { buildWorker, type Worker } from '../../src/worker.js';
 import { type RegistrationBody, type TestApp, newTestIp, postRegistration, registrationBody } from './app.js';
+import { browserHeaders } from './csrf.js';
 
 export const TEST_BASE_URL = 'https://town.example.invalid';
 
@@ -126,8 +127,7 @@ export function getProfile(t: TestApp, address: string, cookie?: string): Promis
  * cookie を省くと Cookie のヘッダなし。
  */
 export function patchMe(t: TestApp, payload: unknown, cookie?: string): Promise<LightMyRequestResponse> {
-  const headers: Record<string, string> = { 'content-type': 'application/json' };
-  if (cookie !== undefined) headers.cookie = cookie;
+  const headers: Record<string, string> = { 'content-type': 'application/json', ...browserHeaders(cookie) };
   return t.app.inject({
     method: 'PATCH',
     url: '/api/v1/me',
@@ -148,8 +148,7 @@ export function putMe(
   cookie?: string,
   contentType = 'application/json',
 ): Promise<LightMyRequestResponse> {
-  const headers: Record<string, string> = { 'content-type': contentType };
-  if (cookie !== undefined) headers.cookie = cookie;
+  const headers: Record<string, string> = { 'content-type': contentType, ...browserHeaders(cookie) };
   return t.app.inject({
     method: 'PUT',
     url: path,

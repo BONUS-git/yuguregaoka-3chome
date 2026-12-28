@@ -3,6 +3,7 @@
 // - Cookie の `__Host-session` か `Authorization: Bearer <トークン>`（ADR-0116 の D1・D9）で認証する。
 //   `Authorization` があれば DB を引く前に D9 の断る条件（Cookie もある・形が違う・`Origin` が要求の `Host` と同じ起点でない）を
 //   確かめる。断った要求は流量の制限（このあとの onRequest）に届かず数えない。DB を引かないので last_seen_at も書かない。
+// - 状態を変える経路では、これより先に cookie-csrf.ts の検査が動く（Cookie だけの要求の Origin・独自ヘッダ。ADR-0123）。
 // - 値がない・形が違う・セッションが通らなければ 401（http/errors.ts の SESSION_REQUIRED_BODY。Cookie とトークンで同じ本文）。
 // - 通れば request.residentId に住民の ID、request.sessionId にセッションの ID、request.reauthenticatedAt に
 //   最後に再認証した時刻を入れる。どれも経路の中だけで使い、応答には出さない（api.md §5）。
@@ -58,8 +59,15 @@ export function sessionCredentialOf(request: FastifyRequest): { kind: AuthKind; 
   return { kind: 'token', token: bearer.token };
 }
 
+const sessionHooks = new WeakSet<object>();
+
+/** requireSession が返した関数か（cookie-csrf.ts が、当てる経路を見分ける。ADR-0123 の D1）。 */
+export function isSessionHook(fn: unknown): boolean {
+  return typeof fn === 'function' && sessionHooks.has(fn);
+}
+
 export function requireSession(deps: SessionAuthDeps) {
-  return async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
+  const hook = async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
     const { db } = deps;
     if (!db) return sendInternal(reply);
     const credential = sessionCredentialOf(request);
@@ -72,6 +80,8 @@ export function requireSession(deps: SessionAuthDeps) {
     request.authKind = credential.kind;
     return undefined;
   };
+  sessionHooks.add(hook);
+  return hook;
 }
 
 /** 再認証が直近 10 分以内か（ちょうど 10 分は満たさない）。 */

@@ -43,7 +43,7 @@ flowchart TB
 ## 読み方
 
 - C1 の中は、画面の部品（React）と、UI から独立したクライアントのモジュール（`src/client/api/`）に分かれる（FR-129、ADR-0113 の D1）。C2 を呼ぶのはモジュールだけで、画面の部品は `fetch` を直接呼ばない。モジュールは React と DOM に依らないので、MVP の後の WebView のアプリ（ADR-0115）からも同じモジュールを使える。TC-093 が確かめる。
-- C2 の認証の要る経路は、`__Host-session` Cookie か `Authorization: Bearer <トークン>` で認証する（FR-130、ADR-0116 の D1・D9）。トークンは `POST /api/v1/session-tokens` が本文で返し（D8）、Cookie と同じ `sessions` の行に結び付く。Cookie とトークンが両方ある要求と、`Origin` が要求の `Host` と同じ起点でないトークンの要求は、DB を引かずに 401 で断る。ブラウザの外のクライアント（MVP の後の WebView のアプリ、ADR-0115）がトークンを使う。TC-094・TC-095 が確かめる。
+- C2 の認証の要る経路は、`__Host-session` Cookie か `Authorization: Bearer <トークン>` で認証する（FR-130、ADR-0116 の D1・D9）。トークンは `POST /api/v1/session-tokens` が本文で返し（D8）、Cookie と同じ `sessions` の行に結び付く。Cookie とトークンが両方ある要求と、`Origin` が要求の `Host` と同じ起点でないトークンの要求は、DB を引かずに 401 で断る。ブラウザの外のクライアント（MVP の後の WebView のアプリ、ADR-0115）がトークンを使う。TC-094・TC-095 が確かめる。Cookie だけで認証する状態を変える要求（`GET`・`HEAD`・`OPTIONS` 以外で `requireSession` を持つ経路）は、`buildApp` の onRoute のフックが先頭に足す検査で、`Origin` が `Host` と同じ起点でない・独自ヘッダ `X-Requested-With` がない要求を同じ 401 で断る（ADR-0123、TC-148 が確かめる）。
 - C1 の画面（登録の画面・地図の画面）は幅 360px のスマホのブラウザとタッチの操作で使える（FR-128・NFR-049、ADR-0114 の D1・D2）。地図は画面の幅に合わせて縮めて出し、ドラッグ・ピンチ・ホイールでは動かさない。ページの拡大は止めず、入口の HTML（最上位の `index.html`）の viewport は `width=device-width` だけを書く。TC-092 が jsdom で確かめ、実機での収まり・縦のスクロール・押せるところの大きさは `test-plan.md` の MC-001〜MC-003 でマスターが確かめる。
 - 地図の画像・配置の定義は C1 の静的なファイルで、地図のための API は入居の一覧だけ。DB の地図の表と、座標を返す経路はない（ADR-0083 の D3）。
 - 地図の土台の SVG（`src/client/map/town-base.svg`）は、web が `/api/v1/` の外の `GET /map/town-base.svg` で配る（認証なし・流量の制限の外。api.md §7 F-19）。

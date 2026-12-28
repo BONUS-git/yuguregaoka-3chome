@@ -79,6 +79,9 @@ export async function getJson<T>(
   return value === null ? { kind: 'malformed' } : { kind: 'ok', value };
 }
 
+/** 状態を変える要求（POST・PATCH・PUT・DELETE）に付ける独自ヘッダ（ADR-0123 の D5。Cookie だけの経路の CSRF の検査）。 */
+export const WRITE_HEADERS: Readonly<Record<string, string>> = { 'X-Requested-With': 'XMLHttpRequest' };
+
 /** POST で JSON の本文を 1 回送る。success の状態なら ok（応答の本文は読まない）。 */
 export async function postJson(
   path: string,
@@ -91,7 +94,7 @@ export async function postJson(
     res = await opts.fetch(path, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...WRITE_HEADERS },
       body: JSON.stringify(body),
       signal: opts.signal,
     });

@@ -14,6 +14,7 @@ import {
   postRegistration,
   registrationBody,
 } from './helpers/app.js';
+import { browserHeaders } from './helpers/csrf.js';
 import { buildTestWorker, registerVerifyLogin, sessionCookieOf } from './helpers/verified.js';
 
 // TC-031（FR-092、API）: security.md §3.5 の M1 の経路の流量の制限の規則のそれぞれで、上限の回は通り、上限＋1 回目が 429
@@ -73,7 +74,8 @@ interface SendOptions {
 /** 要求を送る。payload が文字列ならそのまま送る（Content-Type は application/json）。ip を省くと毎回別の /64。 */
 function send(o: SendOptions): Promise<LightMyRequestResponse> {
   const headers: Record<string, string> = {};
-  if (o.cookie !== undefined) headers.cookie = o.cookie;
+  // Cookie だけの書き込みは Origin と独自ヘッダがそろって通る（ADR-0123）。
+  if (o.cookie !== undefined) Object.assign(headers, o.method === 'GET' ? { cookie: o.cookie } : browserHeaders(o.cookie));
   let payload: string | undefined;
   if (o.payload !== undefined) {
     headers['content-type'] = 'application/json';

@@ -8,6 +8,7 @@ import { requireReauthentication, requireSession } from '../../src/http/session-
 import type { RateLimiter } from '../../src/rate-limit/limiter.js';
 import { residentRateLimit } from '../../src/routes/sessions.js';
 import { type TestApp, newTestIp } from './app.js';
+import { TEST_HOST, TEST_ORIGIN, browserHeaders } from './csrf.js';
 
 /** テストだけの経路のパス。本物のアプリにはない。 */
 export const REAUTH_PROBE_PATH = '/test-only/reauth-probe';
@@ -45,13 +46,18 @@ function cookieHeaders(cookie?: string): Record<string, string> {
   return cookie === undefined ? {} : { cookie };
 }
 
+/** 状態を変える要求のヘッダ。Cookie があれば Origin と独自ヘッダも付ける（ADR-0123）。 */
+function writeHeaders(cookie?: string): Record<string, string> {
+  return cookie === undefined ? {} : browserHeaders(cookie);
+}
+
 /** テストだけの経路を呼ぶ。cookie を省くと Cookie のヘッダなし。 */
 export function putProbe(t: TestApp, cookie?: string): Promise<LightMyRequestResponse> {
   return t.app.inject({
     method: 'PUT',
     url: REAUTH_PROBE_PATH,
     payload: { email: 'new-address@example.com' },
-    headers: cookieHeaders(cookie),
+    headers: writeHeaders(cookie),
     remoteAddress: newTestIp(),
   });
 }
@@ -65,7 +71,7 @@ export function postReauthentication(t: TestApp, payload: unknown, cookie?: stri
     method: 'POST',
     url: '/api/v1/sessions/current/reauthentication',
     payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
-    headers: { 'content-type': 'application/json', ...cookieHeaders(cookie) },
+    headers: { 'content-type': 'application/json', ...writeHeaders(cookie) },
     remoteAddress: newTestIp(),
   });
 }
@@ -75,7 +81,7 @@ export function deleteCurrentSession(t: TestApp, cookie?: string): Promise<Light
   return t.app.inject({
     method: 'DELETE',
     url: '/api/v1/sessions/current',
-    headers: cookieHeaders(cookie),
+    headers: writeHeaders(cookie),
     remoteAddress: newTestIp(),
   });
 }
@@ -95,7 +101,7 @@ export function deleteSession(t: TestApp, id: string, cookie?: string): Promise<
   return t.app.inject({
     method: 'DELETE',
     url: `/api/v1/sessions/${encodeURIComponent(id)}`,
-    headers: cookieHeaders(cookie),
+    headers: writeHeaders(cookie),
     remoteAddress: newTestIp(),
   });
 }
@@ -128,9 +134,7 @@ export async function sessionRowOf(db: pg.Pool, cookie: string): Promise<Session
 
 // ---- トークン（YGO-157、ADR-0116 の D8・D9） ----
 
-/** テストの要求の Host（偽のホスト名）。`Origin` を比べる起点は `https://town.example.invalid`。 */
-export const TEST_HOST = 'town.example.invalid';
-export const TEST_ORIGIN = `https://${TEST_HOST}`;
+export { TEST_HOST, TEST_ORIGIN };
 
 /** POST /api/v1/session-tokens。payload が文字列ならそのまま送る。ip を省くと毎回別の IP。 */
 export function postSessionToken(
@@ -173,6 +177,8 @@ export interface AuthedRequest {
   cookie?: string;
   /** `Origin` のヘッダ。省くと送らない。 */
   origin?: string;
+  /** `X-Requested-With` のヘッダ。省くと送らない（Cookie だけの書き込みは ADR-0123 で断る）。 */
+  requestedWith?: string;
   /** `Host` のヘッダ。省くと TEST_HOST。 */
   host?: string;
   ip?: string;
@@ -184,7 +190,12 @@ export function authed(t: TestApp, r: AuthedRequest): Promise<LightMyRequestResp
   const authorization = r.authorization ?? (r.token === undefined ? undefined : bearer(r.token));
   if (authorization !== undefined) headers.authorization = authorization;
   if (r.cookie !== undefined) headers.cookie = r.cookie;
-  if (r.origin !== undefined) headers.origin = r.origin;
+  // Cookie だけの書き込みは、省いても同じ起点の Origin と独自ヘッダを付ける（ADR-0123。断る側は TC-148 が直に送る）。
+  const cookieWrite = authorization === undefined && r.cookie !== undefined && r.method !== 'GET';
+  const origin = r.origin ?? (cookieWrite ? TEST_ORIGIN : undefined);
+  const requestedWith = r.requestedWith ?? (cookieWrite ? 'XMLHttpRequest' : undefined);
+  if (origin !== undefined) headers.origin = origin;
+  if (requestedWith !== undefined) headers['x-requested-with'] = requestedWith;
   if (r.payload !== undefined) headers['content-type'] = 'application/json';
   return t.app.inject({
     method: r.method,

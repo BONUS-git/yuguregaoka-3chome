@@ -23,6 +23,7 @@ import {
   newPassword,
   newTestIp,
 } from './helpers/app.js';
+import { browserHeaders } from './helpers/csrf.js';
 import { residentAt } from './helpers/registrations.js';
 import { sessionCountOf } from './helpers/sessions.js';
 import { type VerifiedRegistration, buildTestWorker, patchMe, putMe, registerVerifyLogin } from './helpers/verified.js';
@@ -238,7 +239,7 @@ describe('TC-084 PUT /api/v1/me/email・PUT /api/v1/me/password の守り', () =
       for (const [apps, url, payload] of cases) {
         for (const app of apps) {
           await t.db.query('DELETE FROM rate_limit_buckets');
-          const res = await app.inject({ method: 'PUT', url, payload, headers: { cookie: a.cookie }, remoteAddress: newTestIp() });
+          const res = await app.inject({ method: 'PUT', url, payload, headers: browserHeaders(a.cookie), remoteAddress: newTestIp() });
           expect(res.statusCode, url).toBe(500);
           expect(res.body).toBe(INTERNAL_BODY);
         }
