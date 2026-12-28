@@ -138,3 +138,4 @@
 - [0119 — CI の定義の担い手と check.yml の段の確かめ方](0119-ci-definition-owner-and-ci-green-check.md)
 - [0120 — REQ-011 の通しのテストを M ごとの区間で確かめる](0120-req-011-end-to-end-test-by-milestone.md)（ADR-0121 で置き換え）
 - [0121 — REQ-011 は M6 に置き、通しを M ごとの区間で確かめる](0121-req-011-m6-end-to-end-test-by-milestone.md)
+- [0122 — アプリは配達の通知を出さず Web Push に任せる](0122-app-no-native-notification-web-push-only.md)

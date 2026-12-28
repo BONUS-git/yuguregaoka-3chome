@@ -244,6 +244,7 @@
 - `.ai/adr/0119-ci-definition-owner-and-ci-green-check.md` — 採用
 - `.ai/adr/0120-req-011-end-to-end-test-by-milestone.md` — 置き換え（→ 0121）
 - `.ai/adr/0121-req-011-m6-end-to-end-test-by-milestone.md` — 採用
+- `.ai/adr/0122-app-no-native-notification-web-push-only.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 
