@@ -1,6 +1,7 @@
 # YGO-097 M1 FR-091 メールの確認の完了
 状態: done
 M: M1
+種類: 実装
 
 ## 目的
 目標の受け入れ条件 1 を進める。YGO-071 の範囲の 6（FR-091 のメールの確認の完了 `POST /api/v1/email-verifications`）。
