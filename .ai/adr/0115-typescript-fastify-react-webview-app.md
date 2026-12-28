@@ -66,5 +66,5 @@
 - C3〜C6 のサーバー側は、どれも TypeScript（Node.js）で作る。
 - テストは Vitest で、`check.sh` から動かす。
 - WebView の包み・Capacitor の依存・iOS と Android のプロジェクトは、MVP のあいだはレポジトリに入れない。入れるのは YGO-150（MVP の後）。
-- 配達の通知は MVP では Web Push（ADR-0076）のまま。WebView の中では Web Push を受けられないことがあるので、アプリでの配達の通知の手段は今の M の外の設計の細部として、`.ai/gaps.md` の G-108（MVP の後）の暫定に置く。
+- 配達の通知は Web Push（ADR-0076）のまま。アプリは配達の通知を出さず、購読も作らない（ADR-0122）。APNs で出すかは `.ai/gaps.md` の G-139（M6）の暫定に置く。
 - ストアに出さないので、`.ai/deploy/readiness.md` に配布と署名の項目は置かない。
