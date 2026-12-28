@@ -924,7 +924,7 @@ web がジョブを積み、worker が取り出して動かすので、`devDepen
   で、同じ `singletonKey` のジョブは `created`・`retry`・`active` の状態ごとに 1 つまでになる `[assumed]`。§4 J18 の「同時に 2 つ走らない」
   「待つあいだは 1 通にまとまる」に合わせる。
 - 積む口は `src/jobs/enqueue.ts` の `createEnqueue(boss)`。呼び出し側のトランザクションの接続を受け取り、pg-boss の `send` の `db.executeSql`
-  にその接続を渡して、同じトランザクションの中でジョブの行を入れる（§1 の 2）。トランザクションを開く・閉じるのは呼び出し側。
+  にその接続を渡して、同じトランザクションの中でジョブの行を入れる（§1 の 2）。トランザクションを開く・閉じるのは呼び出し側で、`src/db/transaction.ts` の `withTransaction`（G-124）を使う。
   `send` の前に `start()` は要らない。
 - 積む前に形を確かめ、名前が M1 のキューでない・項目が決まったものと違う・`kind` が決まった 5 つの外・ID が UUID の形でない・日付が
   `YYYY-MM-DD` でない、のどれでも `JobPayloadError` で積まない。メッセージには項目の名前だけを書く（`security.md` §2.5）。pg-boss は

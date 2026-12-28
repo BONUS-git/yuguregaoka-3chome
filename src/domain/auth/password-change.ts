@@ -8,6 +8,7 @@
 // - 通知の購読を同じトランザクションで消すこと（ADR-0090 の D4）は、その表を作る M（M3）のチケットが足す（gaps.md G-095）。
 import type pg from 'pg';
 import type { Clock } from '../../clock.js';
+import { rollbackWith, withTransaction } from '../../db/transaction.js';
 import { hashPassword } from './password.js';
 
 export interface PasswordChangeDeps {
@@ -28,26 +29,15 @@ export type PasswordChangeResult = { kind: 'changed' } | { kind: 'not_found' };
 export async function changePassword(deps: PasswordChangeDeps, input: PasswordChangeInput): Promise<PasswordChangeResult> {
   const now = deps.clock.now();
   const passwordHash = await hashPassword(input.password);
-  const client = await deps.db.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction<PasswordChangeResult>(deps.db, async (client) => {
     const r = await client.query(
       `UPDATE credentials c SET password_hash = $2, updated_at = $3
          FROM residents r
         WHERE c.resident_id = $1 AND r.id = c.resident_id AND r.deleted_at IS NULL`,
       [input.residentId, passwordHash, now],
     );
-    if (r.rowCount !== 1) {
-      await client.query('ROLLBACK');
-      return { kind: 'not_found' };
-    }
+    if (r.rowCount !== 1) return rollbackWith<PasswordChangeResult>({ kind: 'not_found' });
     await client.query('DELETE FROM sessions WHERE resident_id = $1 AND id <> $2', [input.residentId, input.sessionId]);
-    await client.query('COMMIT');
     return { kind: 'changed' };
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }

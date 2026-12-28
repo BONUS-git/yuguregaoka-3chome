@@ -17,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { WebKeyProvider } from '../../adapters/keys/index.js';
 import { type Clock, jstDateOf } from '../../clock.js';
+import { rollbackWith, withTransaction } from '../../db/transaction.js';
 import type { Enqueue } from '../../jobs/enqueue.js';
 import { emailHmac, emailHmacPairsCondition, emailHmacsAllVersions, encryptEmail } from '../auth/email.js';
 import { hashPassword } from '../auth/password.js';
@@ -56,99 +57,87 @@ export async function register(deps: RegistrationDeps, input: RegistrationInput)
   const token = newToken();
   const hash = tokenHash(token, deps.resetTokenSigningKey);
 
-  let lostEmailRace = false;
-  const client = await deps.db.connect();
   try {
-    await client.query('BEGIN');
-    // 期限を過ぎた確認が済まない登録が要求の住所かメールアドレスを持っていれば、先に消す（ADR-0087 の D5）。
-    // 期限の前の登録は残るので、その住所は下の INSERT で 409 になる。
-    await purgeExpiredUnverifiedRegistrations(client, now, { address: input.address, emailHmacs: hmacs });
-    // 使用中のメールアドレスのとき、住所の割り当てだけを戻す地点（期限切れの登録の削除は残す、ADR-0087 の D5）。
-    await client.query('SAVEPOINT before_address');
-    // 住所を押さえる。行があれば（同時の登録で先に入った行を含む）何も返らず 409（ADR-0082 の D3）。
-    // 行の状態を問わず同じ 409（vacant_* も、FR-007・ADR-0062 の D3）。
-    const a = await client.query<{ id: string }>(
-      `INSERT INTO addresses (address_text, status, created_at) VALUES ($1, 'active', $2)
-       ON CONFLICT (address_text) DO NOTHING RETURNING id`,
-      [input.address, now],
-    );
-    if (a.rows.length === 0) {
-      await client.query('ROLLBACK');
-      return { kind: 'conflict' };
-    }
-    const addressId = a.rows[0]!.id;
+    return await withTransaction<RegistrationResult>(deps.db, async (client) => {
+      // 期限を過ぎた確認が済まない登録が要求の住所かメールアドレスを持っていれば、先に消す（ADR-0087 の D5）。
+      // 期限の前の登録は残るので、その住所は下の INSERT で 409 になる。
+      await purgeExpiredUnverifiedRegistrations(client, now, { address: input.address, emailHmacs: hmacs });
+      // 使用中のメールアドレスのとき、住所の割り当てだけを戻す地点（期限切れの登録の削除は残す、ADR-0087 の D5）。
+      await client.query('SAVEPOINT before_address');
+      // 住所を押さえる。行があれば（同時の登録で先に入った行を含む）何も返らず 409（ADR-0082 の D3）。
+      // 行の状態を問わず同じ 409（vacant_* も、FR-007・ADR-0062 の D3）。
+      const a = await client.query<{ id: string }>(
+        `INSERT INTO addresses (address_text, status, created_at) VALUES ($1, 'active', $2)
+         ON CONFLICT (address_text) DO NOTHING RETURNING id`,
+        [input.address, now],
+      );
+      if (a.rows.length === 0) return rollbackWith<RegistrationResult>({ kind: 'conflict' });
+      const addressId = a.rows[0]!.id;
 
-    // 使用中のメールアドレス（409 のあと、ADR-0102 の D8 の順）: 鍵輪のどれかの版で、どれかの credentials の行に当たる。
-    // 当たれば住所の割り当てを戻し、同じトランザクションで持ち主（当たった行の resident_id）への知らせ
-    // （J18 registration_attempt_notice）だけを積んで、新しい登録と同じ結果にする（ADR-0102 の D8）。
-    const inUseValues: unknown[] = [];
-    const inUse = await client.query<{ resident_id: string }>(
-      `SELECT c.resident_id FROM credentials c WHERE ${emailHmacPairsCondition(hmacs, inUseValues)} LIMIT 1`,
-      inUseValues,
-    );
-    if (inUse.rows.length > 0) {
-      await client.query('ROLLBACK TO SAVEPOINT before_address');
-      await enqueueAttemptNotice(deps, client, inUse.rows[0]!.resident_id);
-      await client.query('COMMIT');
+      // 使用中のメールアドレス（409 のあと、ADR-0102 の D8 の順）: 鍵輪のどれかの版で、どれかの credentials の行に当たる。
+      // 当たれば住所の割り当てを戻し、同じトランザクションで持ち主（当たった行の resident_id）への知らせ
+      // （J18 registration_attempt_notice）だけを積んで、新しい登録と同じ結果にする（ADR-0102 の D8）。
+      const inUseValues: unknown[] = [];
+      const inUse = await client.query<{ resident_id: string }>(
+        `SELECT c.resident_id FROM credentials c WHERE ${emailHmacPairsCondition(hmacs, inUseValues)} LIMIT 1`,
+        inUseValues,
+      );
+      if (inUse.rows.length > 0) {
+        await client.query('ROLLBACK TO SAVEPOINT before_address');
+        await enqueueAttemptNotice(deps, client, inUse.rows[0]!.resident_id);
+        return { kind: 'accepted' };
+      }
+
+      const r = await client.query<{ id: string }>(
+        `INSERT INTO residents (age_at_registration, age_base_date, birthday_month, birthday_day, created_at)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+        [input.age, jstDateOf(now), input.birthdayMonth, input.birthdayDay, now],
+      );
+      const residentId = r.rows[0]!.id;
+
+      const enc = encryptEmail(input.email, residentId, deps.keys.email);
+      await client.query(
+        `INSERT INTO credentials (resident_id, email_encrypted, email_key_version, email_hmac, email_hmac_key_version,
+                                  password_hash, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $7)`,
+        [residentId, enc.value, enc.version, hmac.value, hmac.version, passwordHash, now],
+      );
+      await client.query(
+        `INSERT INTO tenancies (resident_id, address_id, started_at, is_current) VALUES ($1, $2, $3, true)`,
+        [residentId, addressId, now],
+      );
+      // 確認のトークン。期限は credentials.created_at（= now）から 24 時間（ADR-0087 の D1）。
+      // AAD に行の id を使うので、id は先に作って入れる。
+      const authTokenId = randomUUID();
+      const mailToken = encryptMailToken(token, authTokenId, deps.keys.email);
+      await client.query(
+        `INSERT INTO auth_tokens (id, token_hash, resident_id, purpose, created_at, expires_at,
+                                  mail_token_encrypted, mail_token_key_version)
+         VALUES ($1, $2, $3, 'email_verification', $4, $5, $6, $7)`,
+        [
+          authTokenId,
+          hash,
+          residentId,
+          now,
+          new Date(now.getTime() + EMAIL_VERIFICATION_TTL_MS),
+          mailToken.value,
+          mailToken.version,
+        ],
+      );
+      // 中身は ID だけ（トークンとメールアドレスを含めない、security.md §2.5）。
+      await deps.enqueue(client, {
+        name: 'mail.send',
+        data: { kind: 'email_verification', auth_token_id: authTokenId },
+      });
       return { kind: 'accepted' };
-    }
-
-    const r = await client.query<{ id: string }>(
-      `INSERT INTO residents (age_at_registration, age_base_date, birthday_month, birthday_day, created_at)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [input.age, jstDateOf(now), input.birthdayMonth, input.birthdayDay, now],
-    );
-    const residentId = r.rows[0]!.id;
-
-    const enc = encryptEmail(input.email, residentId, deps.keys.email);
-    await client.query(
-      `INSERT INTO credentials (resident_id, email_encrypted, email_key_version, email_hmac, email_hmac_key_version,
-                                password_hash, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $7)`,
-      [residentId, enc.value, enc.version, hmac.value, hmac.version, passwordHash, now],
-    );
-    await client.query(
-      `INSERT INTO tenancies (resident_id, address_id, started_at, is_current) VALUES ($1, $2, $3, true)`,
-      [residentId, addressId, now],
-    );
-    // 確認のトークン。期限は credentials.created_at（= now）から 24 時間（ADR-0087 の D1）。
-    // AAD に行の id を使うので、id は先に作って入れる。
-    const authTokenId = randomUUID();
-    const mailToken = encryptMailToken(token, authTokenId, deps.keys.email);
-    await client.query(
-      `INSERT INTO auth_tokens (id, token_hash, resident_id, purpose, created_at, expires_at,
-                                mail_token_encrypted, mail_token_key_version)
-       VALUES ($1, $2, $3, 'email_verification', $4, $5, $6, $7)`,
-      [
-        authTokenId,
-        hash,
-        residentId,
-        now,
-        new Date(now.getTime() + EMAIL_VERIFICATION_TTL_MS),
-        mailToken.value,
-        mailToken.version,
-      ],
-    );
-    // 中身は ID だけ（トークンとメールアドレスを含めない、security.md §2.5）。
-    await deps.enqueue(client, { name: 'mail.send', data: { kind: 'email_verification', auth_token_id: authTokenId } });
-    await client.query('COMMIT');
-    return { kind: 'accepted' };
+    });
   } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
     const err = e as { code?: string; constraint?: string };
-    if (err.code === '23505' && err.constraint === EMAIL_IN_USE_CONSTRAINT) {
-      // 同時の登録で、上の確かめのあとに同じメールアドレスの行が先に入ったとき: 使用中と同じに扱う（ADR-0080 の D4）。
-      // 持ち主への知らせは、巻き戻したあと別の短いトランザクションで積む（下、ADR-0102 の D8）。
-      lostEmailRace = true;
-    } else {
-      throw e;
-    }
-  } finally {
-    client.release();
+    // 同時の登録で、上の確かめのあとに同じメールアドレスの行が先に入ったとき: 使用中と同じに扱う（ADR-0080 の D4）。
+    // 持ち主への知らせは、巻き戻したあと別の短いトランザクションで積む（下、ADR-0102 の D8）。
+    if (err.code !== '23505' || err.constraint !== EMAIL_IN_USE_CONSTRAINT) throw e;
   }
-  if (lostEmailRace) {
-    await notifyRaceWinner(deps, hmacs);
-  }
+  await notifyRaceWinner(deps, hmacs);
   return { kind: 'accepted' };
 }
 
@@ -166,9 +155,7 @@ async function notifyRaceWinner(
   deps: RegistrationDeps,
   hmacs: ReturnType<typeof emailHmacsAllVersions>,
 ): Promise<void> {
-  const client = await deps.db.connect();
-  try {
-    await client.query('BEGIN');
+  await withTransaction(deps.db, async (client) => {
     const values: unknown[] = [];
     const owner = await client.query<{ resident_id: string }>(
       `SELECT c.resident_id FROM credentials c WHERE ${emailHmacPairsCondition(hmacs, values)} LIMIT 1`,
@@ -177,11 +164,5 @@ async function notifyRaceWinner(
     if (owner.rows.length > 0) {
       await enqueueAttemptNotice(deps, client, owner.rows[0]!.resident_id);
     }
-    await client.query('COMMIT');
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }

@@ -14,6 +14,7 @@
 //   { auth_tokens_purged, auth_tokens_skipped }。
 // 接続が取れない・消す行を引く問い合わせの失敗は投げて、ジョブの失敗と async.md §5 の再試行にする [assumed]。
 // ほかの表の保持期間はその表を作る M のチケットが足す。
+import { runTransaction } from '../../db/transaction.js';
 import {
   EXPIRED_BATCH_SIZE,
   findExpiredUnverifiedResidents,
@@ -30,24 +31,16 @@ async function purgeRegistrations(deps: JobDeps, now: Date): Promise<{ purged: n
     const ids = await findExpiredUnverifiedResidents(deps.db, now, EXPIRED_BATCH_SIZE, skippedIds);
     if (ids.length === 0) break;
     for (const residentId of ids) {
+      // 接続が取れないときは投げる（try の外）。
       const client = await deps.db.connect();
-      let broken = false;
       try {
-        await client.query('BEGIN');
-        purged += await purgeExpiredUnverifiedRegistrations(client, now, { residentId });
-        await client.query('COMMIT');
+        purged += await runTransaction(client, (c) => purgeExpiredUnverifiedRegistrations(c, now, { residentId }));
       } catch (e) {
         // 例外のメッセージ（値を含みうる）は書かず、名前だけを書く。
         skippedIds.push(residentId);
         console.error(
           `alert=retention_purge_skipped resident_id=${residentId} error=${e instanceof Error ? e.name : 'Error'}`,
         );
-        await client.query('ROLLBACK').catch(() => {
-          broken = true;
-        });
-      } finally {
-        // 戻せなかった接続はプールに戻さず捨てる。
-        client.release(broken);
       }
     }
     // 引いた登録は、消したか・飛ばして除いたか・その間に確認が済んで条件から外れたので、次の問い合わせには出ない。

@@ -20,6 +20,7 @@
 import type pg from 'pg';
 import type { Keyring, WebKeyProvider } from '../../adapters/keys/index.js';
 import type { Clock } from '../../clock.js';
+import { rollbackWith, withTransaction } from '../../db/transaction.js';
 import type { Enqueue } from '../../jobs/enqueue.js';
 import { open, seal } from './aead.js';
 import { decryptEmail, emailHmac, encryptEmail } from './email.js';
@@ -77,9 +78,7 @@ function isUniqueViolation(e: unknown): boolean {
 export async function verifyEmail(deps: VerifyEmailDeps, token: string): Promise<VerifyEmailResult> {
   const now = deps.clock.now();
   const hash = tokenHash(token, deps.resetTokenSigningKey);
-  const client = await deps.db.connect();
-  try {
-    await client.query('BEGIN');
+  return withTransaction<VerifyEmailResult>(deps.db, async (client) => {
     const r = await client.query<TokenRow>(
       `SELECT t.id, t.resident_id, t.purpose, t.used_at, t.expires_at, t.new_email_encrypted, t.new_email_key_version,
               c.email_encrypted, c.email_key_version
@@ -92,16 +91,11 @@ export async function verifyEmail(deps: VerifyEmailDeps, token: string): Promise
     );
     const row = r.rows[0];
     if (!row || row.used_at !== null || row.expires_at.getTime() <= now.getTime()) {
-      await client.query('ROLLBACK');
-      return { kind: 'token_invalid' };
+      return rollbackWith<VerifyEmailResult>({ kind: 'token_invalid' });
     }
     if (row.purpose === 'email_change') {
       const changed = await applyEmailChange(deps, client, row, now);
-      if (!changed) {
-        await client.query('ROLLBACK');
-        return { kind: 'token_invalid' };
-      }
-      await client.query('COMMIT');
+      if (!changed) return rollbackWith<VerifyEmailResult>({ kind: 'token_invalid' });
       return { kind: 'verified' };
     }
     await client.query('UPDATE auth_tokens SET used_at = $2 WHERE id = $1', [row.id, now]);
@@ -110,14 +104,8 @@ export async function verifyEmail(deps: VerifyEmailDeps, token: string): Promise
         WHERE resident_id = $1`,
       [row.resident_id, now],
     );
-    await client.query('COMMIT');
     return { kind: 'verified' };
-  } catch (e) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
