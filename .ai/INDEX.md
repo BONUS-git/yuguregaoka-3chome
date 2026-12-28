@@ -489,3 +489,4 @@
 - `.ai/tickets/YGO-215-android-ready-layout-check.md`
 - `.ai/tickets/YGO-216-ios-simulator-master-check.md`
 - `.ai/tickets/YGO-217-app-notification-means.md`
+- `.ai/tickets/YGO-218-xcode-master-prep.md`
