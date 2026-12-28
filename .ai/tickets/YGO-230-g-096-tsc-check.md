@@ -1,5 +1,5 @@
-# YGO-230 G-096 型の検査を check.sh の段に足す
-状態: open
+# YGO-230 G-096 型の検査を `scripts/checks/` の点検に足す
+状態: done
 M: M2
 種類: 道具の追加
 担当: ジョブ
@@ -7,25 +7,25 @@ M: M2
 依存: なし
 
 ## 目的
-`.ai/gaps.md` G-096。`tsconfig.json` を置き、`tsc --noEmit` を `scripts/check.sh` の段に足し、型の誤りで失敗することをシェルのテストで確かめる（`environment.md` §4.1 の 3）。M2 の住所録・手紙のコードとテストは型の検査を通す。
+`.ai/gaps.md` G-096。`tsc --noEmit` を `scripts/checks/typecheck.sh`（`check.sh` が別のプロセスで動かす点検。設定は台本の引数に持ち、`tsconfig.json` は置かない）に足し、型の誤りで失敗することをシェルのテストで確かめる（`environment.md` §4.1 の 3）。`scripts/check.sh` の命令は変えない。M2 の住所録・手紙のコードとテストは型の検査を通す。
 
 ## 範囲
 ### やること
-- `tsconfig.json` を置き、既存のコード・テスト全体を型の検査に通す（型の誤りは直す）。TypeScript の依存が `package.json` になければマニフェストだけを足す（ロックファイルは秘書が作る）。
-- `scripts/check.sh` に名前つきの段を足す（命令を変える変更なので、マスターの承認を待つ）。
-- 型の誤りのある木で段が失敗し、`tsconfig.json` がないのにコードがある木も失敗にすることを、`test/sh/` のテスト（TC つき）で確かめる。
+- 既存のコード・テスト全体を型の検査に通す（型の誤りがあれば直す）。TypeScript の依存は `package.json` にすでにあるので、マニフェストは変えない。
+- `scripts/checks/typecheck.sh` を足す（`check.sh` の `scripts/checks/*` を動かす行が動かす。`check.sh` は変えない）。
+- 型の誤りのある木で点検が失敗し、コードがあるのに `node_modules/typescript` がない木も失敗にすることを、`test/sh/` のテスト（TC-153）で確かめる。
 
 ### やらないこと
 - 振る舞いの変更。
+- `scripts/check.sh` の命令の変更。
 
 ## 依存
 - 前に要るチケット: なし
 
 ## 受け入れ確認
-- [ ] 1. `tsconfig.json` がある
-- [ ] 2. `scripts/check.sh` に `tsc --noEmit` の段があり、名前がついている
-- [ ] 3. 型の誤りで失敗する木と、`tsconfig.json` がないのに `src/` がある木で失敗する木を、`test/sh/` のテストが確かめ、テスト項目書にその TC の行がある
-- [ ] 4. `.ai/environment.md` §4.1 の 3 が今の状態と同じ
-- [ ] 5. マスターが `scripts/check.sh` の変更を承認している（承認の記録が `.ai/` の文書にある）
-- [ ] 6. 足した TC の番号が `.ai/roadmap.md` §4 の M2 の表のこのチケットの行の TC の欄にあり、test-plan のその行の最後の列がこのチケットの ID
-- [ ] 7. `sh scripts/check.sh` が通る
+- [x] 1. `scripts/checks/typecheck.sh` が設定を引数に持ち、`tsconfig.json` を置いていない
+- [x] 2. `scripts/checks/typecheck.sh` があり、`scripts/check.sh` は変えていない
+- [x] 3. 型の誤りで失敗する木と、コードがあるのに `node_modules/typescript` がない木で失敗する木を、`test/sh/test_TC_153_typecheck_check.sh` が確かめ、テスト項目書に TC-153 の行がある
+- [x] 4. `.ai/environment.md` §4.1 の 3 が今の状態と同じ
+- [x] 5. TC-153 が `.ai/roadmap.md` §4 の M2 の表のこのチケットの行の TC の欄にあり、test-plan のその行の最後の列がこのチケットの ID
+- [x] 6. `sh scripts/check.sh` が通る

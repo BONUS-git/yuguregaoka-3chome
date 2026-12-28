@@ -305,7 +305,7 @@ M2（住所録・手紙）のチケット。`check.sh` の A・C・D の段と T
 | YGO-227 | G-104 HMAC の条件を共通の関数に | TC-151 | — |
 | YGO-228 | G-124 トランザクションを共通の関数に | TC-152 | — |
 | YGO-229 | G-107 コードの注記の ADR の番号を直す | —（受け持つ TC はない） | — |
-| YGO-230 | G-096 型の検査を `check.sh` の段に足す | — | — |
+| YGO-230 | G-096 型の検査を `scripts/checks/` の点検に足す | TC-153 | — |
 | YGO-231 | G-088 web・worker の入口でスキーマとキューを入れる | — | — |
 | YGO-232 | G-090 `trustProxy` を決めて `buildApp` に渡す | — | YGO-231 |
 | YGO-233 | G-094 `SESSION_SIGNING_KEY` の扱いを決める | —（受け持つ TC はない。ADR と文書） | — |
