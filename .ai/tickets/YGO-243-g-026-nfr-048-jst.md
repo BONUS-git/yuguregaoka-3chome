@@ -1,5 +1,5 @@
 # YGO-243 G-026 NFR-048 を日本語・JST だけに書き直す
-状態: open
+状態: done
 M: M2
 種類: 文書の更新
 担当: ジョブ
@@ -20,6 +20,6 @@ M: M2
 - 前に要るチケット: なし
 
 ## 受け入れ確認
-- [ ] 1. `.ai/requirements.md` の NFR-048 が日本語・JST だけと書き、「未確定」の語が残らない
-- [ ] 2. `.ai/gaps.md` G-026 の理由が今の状態に書き直されている
-- [ ] 3. `sh scripts/check.sh` が通る
+- [x] 1. `.ai/requirements.md` の NFR-048 が日本語・JST だけと書き、「未確定」の語が残らない
+- [x] 2. `.ai/gaps.md` G-026 の理由が今の状態に書き直されている
+- [x] 3. `sh scripts/check.sh` が通る
