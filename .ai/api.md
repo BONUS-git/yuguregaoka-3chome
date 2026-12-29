@@ -27,8 +27,10 @@
    - 例外として、手紙は投函のときに API がルール表の手紙の項目に 2 段で当てる（LLM は使わない）。`reject` の段に当たったら保存せずに 422 `letter_rejected` を返す。`review` の段だけに当たったら保存せずに 422 を返し、送った人が確認を頼んだときだけ `held` で保存する（OQ-052・OQ-076 → 決定、ADR-0069）。
    - 手紙のほかの書き込みも、書いたときに API がルール表の `reject` の段に当て、当たれば保存せずに 422 `content_rejected` を返す（LLM は使わない。OQ-087 → 決定、ADR-0070）。
 
-4. **外から見える識別子は住所文字列のみ**（ADR-0082、db.md §3）[inferred]
-   - 内部の UUID や `registered_tenancy_id` はレスポンスに含めない。例外は、本人のセッションの一覧（`GET /api/v1/sessions`）の `id`（`sessions.id`。取り消しの `DELETE /api/v1/sessions/{id}` で指すため、ADR-0116 の D3）だけ。
+4. **外に出さない ID は `resident_id` と居住記録の ID だけ**（ADR-0082、db.md §3）[assumed]
+   - 応答・経路のパス・エラーの `details` に、住民の内部 ID（`residents.id` と、それを指す `resident_id`・`sender_id`・`author_id`・`owner_id`・`blocker_id`・`blocked_id` などの列の値）と居住記録の ID（`tenancies.id`・`registered_tenancy_id`）を出さない。住民は住所の文字列で示す。
+   - 資源の ID（手紙・郵便受けの行・版・投稿・住所録のエントリ・通報・ブロック・セッションなどの UUID）は、その資源を指すために出してよい（例: `GET /api/v1/sessions` の `id`、ADR-0116 の D3）。
+   - 要求で住民を指すときは住所の文字列で指す（手紙の宛先（§7 F-04）・ブロックの相手（§7 F-08））。住所を見せない相手だけは、住所録のエントリの ID（`address_book_entry_id`）で指す（ADR-0065 の D12）。
 
 5. **API の経路で LLM を呼ばない**（NFR-011）[explicit]
    - 認可やポリシーの判断に LLM を使わない。
@@ -178,7 +180,7 @@ db.md §4 の状態遷移に合わせる。
 
 既定の流量の制限（表にない経路を合わせて 300 回／5 分、security.md §3.5）は、規則の表にない `/api/v1/*` のすべての経路に当たるので、どの経路も 429 `rate_limited` を返しうる。§7 の表の状態コードに 429 を書くのは、個別の規則か 1 日の上限がある経路（ADR-0088 の D2）と、M1 で既定の行で住民ごとに合わせて数える 6 つの経路（`GET /api/v1/me`・`PATCH /api/v1/me`・`PUT /api/v1/me/password`・`DELETE /api/v1/sessions/current`・`GET /api/v1/sessions`・`DELETE /api/v1/sessions/{id}`、security.md §3.5）。
 
-スタックトレース、内部 UUID、`registered_tenancy_id` は返さない（本人の `GET /api/v1/sessions` の `id` だけは例外、§1 の 4）。
+スタックトレースと、`resident_id`・居住記録の ID は返さない（§1 の 4）。
 
 ---
 
@@ -375,7 +377,7 @@ MVP では、自分の郵便受けに届いた版だけを見られる（バッ�
 | メソッド | パス | 要約 | 状態コード | FR / ADR |
 |---|---|---|---|---|
 | `POST` | `/api/v1/reports` | 通報を受け付ける（通報した人に処理状態は返さない）。手紙は `mailbox_item_id`、掲示板の投稿は `board_post_id` で指す（どちらか 1 つ。両方・どちらもなし・`letter_id` は 400 `validation_failed`）。手紙は受取人の自分の郵便受けの行だけを受け付け、条件は下の「手紙の通報」に書く（ADR-0078 の D8〜D10）。理由に絵文字を含めば 400（`validation_failed`）、`reject` の段に当たれば何も保存せずに 422（`content_rejected`）（§2.4、ADR-0070）。住民ごとの流量の制限（1 時間 10 回）を超えると 429（`rate_limited`、security.md §3.5、ADR-0088） | 202, 400, 422, 429 | FR-076, FR-079, FR-124, FR-126, ADR-0078, ADR-0088 |
-| `POST` | `/api/v1/blocks` | ブロックを登録する。住民ごとの流量の制限（1 時間 20 回）を超えると 429（`rate_limited`、security.md §3.5、ADR-0088） | 201, 429 | FR-068, ADR-0088 |
+| `POST` | `/api/v1/blocks` | ブロックを登録する。本文は `address`（相手の住所の文字列）か `address_book_entry_id`（自分の住所録のエントリの ID。住所を見せない相手はこちらで指す。ADR-0065 の D12）のどちらか 1 つで、両方・どちらもなし・自分のものでないエントリの ID は 400 `validation_failed`。相手を `resident_id` などの ID では指さない `[assumed]`（§1 の 4）。住民ごとの流量の制限（1 時間 20 回）を超えると 429（`rate_limited`、security.md §3.5、ADR-0088） | 201, 400, 429 | FR-068, ADR-0088 |
 | `GET` | `/api/v1/blocks` | 自分のブロックリストを返す | 200 | FR-068 |
 | `DELETE` | `/api/v1/blocks/{id}` | ブロックを解除する | 204 | FR-068 |
 | `GET` | `/api/v1/admin/reports` | 通報一覧（admin のみ）。手紙の通報でも本文は返さない | 200 | FR-077, FR-078 |
