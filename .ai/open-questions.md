@@ -126,7 +126,7 @@
 | OQ-090 | 未確定 | 決定 | NFR-092, NFR-091 | — | requirements, environment, roadmap, ADR-0068 |
 | OQ-091 | リスク | 決定 | NFR-020, NFR-083, NFR-090, NFR-077 | F-08 | requirements, architecture, async, security, roadmap, environment, mvp, gaps, ADR-0005, ADR-0031, ADR-0086 |
 | OQ-092 | 矛盾 | 決定 | NFR-020, NFR-083, NFR-090 | F-08 | requirements, async, security, roadmap, ADR-0086 |
-| OQ-093 | 不足 | 要回答 | NFR-063, NFR-101 | — | environment, ci-survey, gaps, roadmap, ADR-0052, ADR-0119 |
+| OQ-093 | 不足 | 決定 | NFR-063, NFR-101 | — | environment, ci-survey, gaps, roadmap, ADR-0052, ADR-0119 |
 
 ---
 
@@ -134,16 +134,7 @@
 
 §2 で扱いが `要回答` の OQ の質問・暫定・答えで変わる箇所を置く。
 
-### OQ-093 — CI の機械では `prepare.sh` が PostgreSQL 18 のサーバーの道具を入れてよいか（不足 → 要回答）
-
-- 当たる範囲: 構想の意図（構想の「自身の権限変更や自己更新は別途承認を必要とする」。REQ-076・PRE-024 で、環境に道具を入れることは承認を待つ）`[assumed]`
-- 止める M: M1
-
-**関連**: NFR-063, NFR-101, REQ-076, PRE-014, G-123, G-130, OQ-086, ADR-0052 の D3, `ci-survey.md` CI-01, `environment.md` §3.1・§5・§5.1  
-**質問**: 2026-12-25 の develop の CI は、CI の機械に PostgreSQL 18 のサーバーの道具（`initdb` など）がなく、`check.sh` の「initdb がない」で赤だった。GitHub の機械は実行のたびにまっさらに作られ、マスターが前もって道具を入れておくことができない。OQ-086 の答えは「要る道具はマスターが用意する。`prepare.sh` で PostgreSQL を取り込む代わりの方法は採らない」と決めている。ここで、CI の機械に限り、`scripts/prepare.sh` が `apt` で道具を入れてよいか（環境に道具を入れることは、REQ-076・PRE-014 によりマスターの承認を待つ）。  
-**暫定**: 入れてよい形で進める準備をする（`[assumed]`）。入れるのは Linux・`CI=true`・`initdb` がないときだけで、手元と秘書のジョブの環境では何もしない。`check.sh` は変えず、`initdb` を飛ばす形にしない。答えが出るまで ADR（YGO-207）は書かず、`prepare.sh` も変えない（YGO-206）。  
-**答えで変わる箇所**: 「入れてよい」なら YGO-207（ADR-0052 の置き換え）・YGO-206（`prepare.sh`）・YGO-208（`mvp.md` の参照）を進める。「入れない」なら、この 3 つのチケットを閉じ、CI の機械に道具を入れる別の方法（たとえば `check.yml` の段。秘書の決まった形の側）を答えに従って決める。  
-**マスターの答え**: （まだない。答えの原文と日付は、秘書が次の変更で渡す）
+今、要回答の OQ はない。
 
 ---
 
@@ -1114,7 +1105,7 @@ CI の実行の環境と秘書のジョブの環境（入っている道具）�
 **決定**:
 (1) 道具: CI と秘書のジョブの環境に要る道具はマスターが入れる（ADR-0052 の D3）。秘書は M0 で PostgreSQL の主版を決めて伝え、DB のテストを足す前に道具があることを確かめる。
 Node.js も同じ依頼に入れる。秘書は `package.json` の `engines.node` の主版をマスターに伝え、Vitest を `check.sh` からつなぐ前に node があることを確かめる（`environment.md` §4.1 の 1、YGO-062）。
-IaC のコードを書いたあとの `tofu` も同じ依頼に入れる。コンテナのエンジンは今の設計（ADR-0052 の D2）では要らないので頼まない。`prepare.sh` で PostgreSQL を取り込む代わりの方法は採らない。
+IaC のコードを書いたあとの `tofu` も同じ依頼に入れる。コンテナのエンジンは今の設計（ADR-0052 の D2）では要らないので頼まない。`prepare.sh` で PostgreSQL を取り込む代わりの方法は採らない（CI の機械の PostgreSQL の道具だけは OQ-093 の決定で `prepare.sh` が入れる）。
 答えが ADR-0052 の暫定のとおりなので、道具の部分に ADR は足さず、D3 を決定の書き方に直した。
 (2) 片付け: `check.sh` と秘書のジョブは、自分で起こしたプロセスと作った一時のもの（コンテナを使うときはそれも）を、成功・失敗・中断のどれでも終わりまでに片付ける（ADR-0068、NFR-092）。
 依頼で用意してもらった道具は、使い終わっても置いたままにする（OQ-090 → 決定、2026-11-22、ADR-0068 の D5）。
@@ -1176,6 +1167,15 @@ ADR-0056 は ADR-0069、ADR-0034 は ADR-0071 で丸ごと置き換えた。受�
 **マスターの答え（2026-11-25）**: 「OQ-091 の答えを優先する。外部 LLM の事業者・モデルの名前と料金に限って載せる」  
 **決定**（ADR-0086 の D6）: OQ-091 の答えを CLAUDE.md の「公開レポジトリ」の決まりより優先する。例外は外部 LLM の事業者・モデルの名前と日付つきの料金に限り、ほかの実在の団体は書かない。NFR-020・NFR-083・NFR-090 の例外も同じ範囲。  
 **ADR**: [0086-llm-provisional-selection-names-and-prices-published](.ai/adr/0086-llm-provisional-selection-names-and-prices-published.md)
+
+---
+
+### OQ-093 — CI の機械に限り `prepare.sh` が PostgreSQL 18 のサーバーの道具を入れる（不足 → 決定）
+
+**関連**: NFR-063, NFR-101, REQ-076, PRE-014, G-123, G-130, OQ-086, ADR-0052 の D3, ADR-0119  
+**決定（2026-12-29）**: 環境に道具を入れることの承認が出た。CI の機械に限り、`scripts/prepare.sh` が PostgreSQL 18 のサーバーの道具（`initdb` など）を入れてよい。
+入れる条件は Linux・`CI=true`・`initdb` がないときだけで、手元と秘書のジョブの環境では何もしない `[assumed]`。`check.sh` は変えず、`initdb` を飛ばす形にしない。
+ジョブの環境の道具は OQ-086 のとおりマスターが用意する。ADR-0052 の D3 は YGO-207 が置き換え、承認の出どころとして書く。`prepare.sh` は YGO-206 が直す。
 
 ---
 
