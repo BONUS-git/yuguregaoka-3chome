@@ -28,7 +28,7 @@ YGO-150 の子。iOS に固有のファイルが `app/` の中に閉じている
 - [x] 1. `scripts/checks/app-shell-layout.sh` がある
 - [x] 2. その名前が `test/sh/` のテストに挙がっていて、失敗する木と通る木の両方を確かめている（`test/sh/test_TC_156_app_shell_layout_check.sh`）
 - [x] 3. `app/` がなく、iOS に固有のファイルが外にだけある木で失敗することをテストが確かめている（ケース 3）
-- [x] 4. テスト項目書に TC の行がある（TC-156。`roadmap.md` §4 の「M6 のチケット」の表にも書いた）
+- [x] 4. テスト項目書に TC の行がある（TC-156。`roadmap.md` §4 の「MVP の後のチケット」の表にも書いた）
 - [x] 5. `.ai/app-shell.md` に Android を足す手順の節がある（§8）
 - [x] 6. `sh scripts/check.sh` が `check: ok` で終わる
 

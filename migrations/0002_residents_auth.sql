@@ -1,5 +1,5 @@
 -- YGO-077: .ai/db.md §2「住民・住所」の residents・credentials・sessions・auth_tokens・staff_roles・rate_limit_buckets の
--- 6 表と、tenancies.resident_id から residents への外部キー（ADR-0102・ADR-0080・ADR-0090・ADR-0093、TC-068）。
+-- 6 表と、tenancies.resident_id から residents への外部キー（ADR-0117・ADR-0080・ADR-0116・ADR-0093、TC-068）。
 -- scripts/check.sh が psql --single-transaction で当てるので、BEGIN・COMMIT は書かない。
 -- 主キーの既定 gen_random_uuid() は UUID v4（db.md §1 の 2、ADR-0082）。db.md に既定の記述がないため [assumed]。
 -- 外部キーは ON DELETE を書かない既定（NO ACTION、ADR-0091 の D9）。
@@ -69,7 +69,7 @@ CREATE TABLE sessions (
     second_factor_at timestamptz NULL,
     invalidated_at timestamptz NULL
 );
--- IP アドレスと端末の情報の列は置かない（ADR-0090 の D3）。
+-- IP アドレスと端末の情報の列は置かない（ADR-0116 の D3）。
 CREATE INDEX sessions_resident_id_idx ON sessions (resident_id);
 CREATE INDEX sessions_expires_at_idx ON sessions (expires_at);
 
