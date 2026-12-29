@@ -8,7 +8,7 @@ import { TEST_START, type TestApp, buildTestApp } from './helpers/app.js';
 import { deleteSession, getSessions, sessionCountOf, sessionRowOf } from './helpers/sessions.js';
 import { buildTestWorker, login, patchMe, registerVerifyLogin, sessionCookieOf } from './helpers/verified.js';
 
-// TC-080（FR-100）: セッションの一覧と取り消しの経路の守り（security.md §3.4・§3.5、ADR-0090 の D3、api.md §7 F-02、YGO-116）。
+// TC-080（FR-100）: セッションの一覧と取り消しの経路の守り（security.md §3.4・§3.5、ADR-0116 の D3、api.md §7 F-02、YGO-116）。
 // - 認証が先: Cookie がない・壊れた・切れたは、GET も DELETE も 401 `unauthenticated` で、流量の制限に数えず行を消さない。
 //   Cookie がなく id が存在しなくても 404 でなく 401。
 // - 既定の規則（住民ごと 300 回／5 分、表にない経路をすべて合わせて数える）を使い切ると、GET も DELETE も 429 で行は残る。

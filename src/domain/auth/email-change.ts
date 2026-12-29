@@ -1,9 +1,9 @@
-// FR-092 メールアドレスの変更の要求（YGO-124、ADR-0090 の D7・ADR-0102 の D6・D7、api.md §7 F-02、
+// FR-092 メールアドレスの変更の要求（YGO-124、ADR-0116 の D7・ADR-0117 の D6・D7、api.md §7 F-02、
 // db.md §2 auth_tokens、async.md §4 J18）。経路は PUT /api/v1/me/email（routes/me.ts）。
 // - 時刻は clock.now() を 1 回だけ読み、SQL の引数で渡す（DB の now() は使わない、ADR-0112）。
 // - 1 つのトランザクションで、要求した住民の credentials の行を FOR UPDATE でロックしてから確かめる。
 //   退去を受け付けた住民（residents.deleted_at あり）は何も書かない（経路は認証で先に 401 にする）。
-// - 新しいアドレスが使用中なら、何も書かずに同じ結果（経路は同じ 202、ADR-0090 の D7）。使用中は、新しいアドレスの HMAC が
+// - 新しいアドレスが使用中なら、何も書かずに同じ結果（経路は同じ 202、ADR-0116 の D7）。使用中は、新しいアドレスの HMAC が
 //   鍵輪のどれかの版で、どれかの credentials の行（自分の今のアドレス・確認が済まない登録・退去を受け付けた住民を含む）に
 //   当たること [assumed]。確認のときに UNIQUE（email_hmac_key_version, email_hmac）でぶつかる値は、ここで先に除く。
 // - 使用中でなければ、同じ住民の前の使っていない email_change の行を消し（async.md §4 J18 の冪等性）、新しいトークンの行

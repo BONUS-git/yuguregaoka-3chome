@@ -16,7 +16,7 @@ import {
 import { residentAt } from './helpers/registrations.js';
 
 // TC-019（FR-091、結合）: 201 のあと email_verified_at が NULL、auth_tokens が 1 行、J18 `mail.send` が 1 つ。
-// 400・409・429 では、どれもできない（YGO-094、api.md §7 F-02・ADR-0102 の D6・D7・async.md §4 J18・ADR-0088）。
+// 400・409・429 では、どれもできない（YGO-094、api.md §7 F-02・ADR-0117 の D6・D7・async.md §4 J18・ADR-0088）。
 // J18 を積むのが失敗すると登録の行も残らない（同じトランザクション）。積む口・流量の制限・DB は本物、時計は偽物。
 // 値は偽物（example.com・EXAMPLE_KEY_DO_NOT_USE の接頭辞の鍵・文書用の範囲の IP）。
 

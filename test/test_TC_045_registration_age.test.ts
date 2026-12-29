@@ -14,7 +14,7 @@ import { residentAt } from './helpers/registrations.js';
 
 // TC-045（FR-113、API）: 登録の年齢。なし・-1・1000・1.5・"30" は 400 validation_failed、0 と 999 は 201（A-18、
 // api.md §7 F-02・ADR-0093 の D1）。400 では行も J18 も残らない。201 では 4 列を保存する。
-// 流量の制限（security.md §3.5・ADR-0090 の D5）: 年齢の 400 も試行として数え、上限を超えた IP では本文より先に 429。
+// 流量の制限（security.md §3.5・ADR-0116 の D5）: 年齢の 400 も試行として数え、上限を超えた IP では本文より先に 429。
 // 値は偽物（example.com・文書用の範囲の IP）。時計は偽物（JST の 2026-12-01）。
 
 let t: TestApp;

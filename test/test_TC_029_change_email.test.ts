@@ -27,8 +27,8 @@ import {
   verify,
 } from './helpers/verified.js';
 
-// TC-029（FR-092）: メールアドレスの変更 `PUT /api/v1/me/email`（YGO-124、api.md §7 F-02、ADR-0090 の D5・D7、
-// ADR-0102 の D6・D7、security.md §3.2・§3.4・§3.5、async.md §4 J18、db.md §2 auth_tokens）。
+// TC-029（FR-092）: メールアドレスの変更 `PUT /api/v1/me/email`（YGO-124、api.md §7 F-02、ADR-0116 の D5・D7、
+// ADR-0117 の D6・D7、security.md §3.2・§3.4・§3.5、async.md §4 J18、db.md §2 auth_tokens）。
 // - 再認証が要る（直近 10 分になければ 401 `reauthentication_required` で何も書かない）。
 // - ほかの住民のアドレス（大文字の違いも同じ）・自分の今のアドレスでも同じ 202 と同じ本文で、トークンの行も J18 も作らない。
 // - 確認の前は前のアドレス、確認の後は新しいアドレスでログインできる。新しいアドレスに確認のリンクが 1 通、確認のあと

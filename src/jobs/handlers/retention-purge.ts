@@ -1,7 +1,7 @@
 // J14 `retention.purge`（async.md §4 J14、YGO-092・YGO-142・YGO-125）。M1 の範囲は 3 つの対象:
 // 1. メールの確認が済まない登録の期限切れ（ADR-0087 の D4、YGO-092）。
-// 2. `window_start < 時計の時刻 − 1 日` の `rate_limit_buckets`（ADR-0102 の D4、YGO-125）。
-// 3. `expires_at < 時計の時刻` の `auth_tokens`（ADR-0102 の D6、YGO-125）。
+// 2. `window_start < 時計の時刻 − 1 日` の `rate_limit_buckets`（ADR-0117 の D4、YGO-125）。
+// 3. `expires_at < 時計の時刻` の `auth_tokens`（ADR-0117 の D6、YGO-125）。
 // 時刻はジョブの始めに時計から 1 回だけ読み、3 つの対象に同じ値を使う（ADR-0112）。消す順は 1 → 2 → 3 [assumed]
 // （1 が登録ごとにその登録のトークンも消すので、3 は残りの期限切れのトークンだけを消す）。
 // 登録: 1,000 件ずつ引いて、登録ごとに 1 つのトランザクションで消す。1 件を消せないときは、その登録だけを戻して飛ばし、

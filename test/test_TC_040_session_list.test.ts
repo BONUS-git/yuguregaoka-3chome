@@ -6,7 +6,7 @@ import { TEST_START, type TestApp, buildTestApp } from './helpers/app.js';
 import { getSessions, sessionRowOf, tokenOf } from './helpers/sessions.js';
 import { buildTestWorker, login, registerVerifyLogin, sessionCookieOf } from './helpers/verified.js';
 
-// TC-040（FR-100）: セッションの一覧（GET /api/v1/sessions、ADR-0090 の D3、api.md §7 F-02、YGO-116）。
+// TC-040（FR-100）: セッションの一覧（GET /api/v1/sessions、ADR-0116 の D3、api.md §7 F-02、YGO-116）。
 // 2 端末でログインすると 2 件。項目は id・created_at・last_seen_at・current だけで、id は Cookie の値とも token_hash とも違う。
 // 今のセッションだけ current が true。ほかの住民のセッションと切れたセッションは出ない。値はどれも偽物。
 

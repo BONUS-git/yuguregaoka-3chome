@@ -1,10 +1,10 @@
-// セッションの一覧と取り消し（YGO-116、FR-100、ADR-0090 の D2・D3、api.md §7 F-02、db.md §2 sessions）。
+// セッションの一覧と取り消し（YGO-116、FR-100、ADR-0116 の D2・D3、api.md §7 F-02、db.md §2 sessions）。
 // - 一覧: その住民の有効なセッション（invalidated_at IS NULL かつ expires_at > 今、ADR-0112 の時計）だけを、
 //   新しい順（created_at の降順、同じ時刻は id の順）に返す [assumed]。項目は id・created_at・last_seen_at・current だけ。
-//   id は sessions.id（Cookie の値とも token_hash とも別の識別子、ADR-0090 の D3）。IP と端末の情報は持たず返さない。
-// - 取り消し: その住民の有効なセッションの行を 1 つ消す（ADR-0090 の D4）。ほかの住民の行・存在しない行・
+//   id は sessions.id（Cookie の値とも token_hash とも別の識別子、ADR-0116 の D3）。IP と端末の情報は持たず返さない。
+// - 取り消し: その住民の有効なセッションの行を 1 つ消す（ADR-0116 の D4）。ほかの住民の行・存在しない行・
 //   期限が切れていてまだ J14 が消していない行・退去の受付で無効にした行は、どれも消さずに false（同じ 404）[assumed]。
-//   通知の購読と送った記録を同じトランザクションで消すこと（ADR-0090 の D4）は、その表を作る M（M3）のチケットが足す（gaps.md G-095）。
+//   通知の購読と送った記録を同じトランザクションで消すこと（ADR-0116 の D4）は、その表を作る M（M3）のチケットが足す（gaps.md G-095）。
 // - id の形: ハイフンつきの UUID だけを通す（大文字と小文字は問わず、小文字にそろえて使う）[assumed]。
 //   合わない id は DB を引かずに 404 にする（pg の uuid の型の誤りで 500 にしない）。
 import type pg from 'pg';

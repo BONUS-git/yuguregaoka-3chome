@@ -13,7 +13,7 @@ import {
 import { countAllPublicTables, hasAddressRow, residentAt } from './helpers/registrations.js';
 
 // TC-097（FR-092、API）: 使用中のメールアドレスでの登録の応答（YGO-122、api.md §7 F-02 の POST /api/v1/registrations・
-// security.md §3.1・§3.5・ADR-0102 の D8・ADR-0080 の D4・ADR-0088）。
+// security.md §3.1・§3.5・ADR-0117 の D8・ADR-0080 の D4・ADR-0088）。
 // 確認が済んだ住民・確認が済まず 24 時間の中の登録・使われていないメールアドレスで、応答（状態・本文のバイト・date を除く
 // ヘッダ）が同じで、使用中かどうかが外から分からないこと、使用中なら行を作らず住所も押さえないこと、400・409 が
 // メールアドレスの確かめより先なこと、使用中のメールアドレスの要求も登録の流量の制限（同じ IP の 1 時間 3 回・1 日 10 回）に

@@ -7,7 +7,7 @@ import { TEST_START, type TestApp, buildTestApp } from './helpers/app.js';
 import { deleteCurrentSession, sessionCountOf, sessionRowOf } from './helpers/sessions.js';
 import { buildTestWorker, getMe, login, registerVerifyLogin, sessionCookieOf } from './helpers/verified.js';
 
-// TC-039（FR-098）: ログアウト（DELETE /api/v1/sessions/current、ADR-0090 の D4、api.md §7 F-02、YGO-115）。
+// TC-039（FR-098）: ログアウト（DELETE /api/v1/sessions/current、ADR-0116 の D4、api.md §7 F-02、YGO-115）。
 // 今のセッションの行が消え（invalidated_at を付けるのではなく行を消す）、同じ Cookie は 401。
 // 同じ住民のほかのセッションは残る。値はどれも偽物。
 

@@ -16,7 +16,7 @@ import {
 import { residentAt } from './helpers/registrations.js';
 
 // TC-023（FR-092、API）: アドレスがない・パスワードが違う・確認が済んでいない、のログインがどれも同じ本文の 401
-// （YGO-095、api.md §7 F-02、ADR-0080 の D5・ADR-0090）。通れば sessions の行と Cookie。
+// （YGO-095、api.md §7 F-02、ADR-0080 の D5・ADR-0116）。通れば sessions の行と Cookie。
 // 確認が済んだ住民は email_verified_at を DB に直接書いて作る [assumed]（確認の経路は YGO-097）。
 // 値は偽物（example.com・実行時に作るパスワード）。要求は inject だけでネットワークを使わない。
 

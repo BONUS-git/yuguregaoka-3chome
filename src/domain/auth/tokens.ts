@@ -1,4 +1,4 @@
-// 確認と再設定のトークン（YGO-094、db.md §2 auth_tokens・ADR-0102 の D6・D7）。
+// 確認と再設定のトークン（YGO-094、db.md §2 auth_tokens・ADR-0117 の D6・D7）。
 // - トークンは 32 バイトの乱数。メールのリンクに載せる文字列は base64url（= なし、43 文字）[assumed]。
 // - token_hash は HMAC-SHA-256(RESET_TOKEN_SIGNING_KEY, トークンの文字列)。鍵は web だけが持つ（security.md §6.1）。
 // - J18 が送るまで置くトークン（mail_token_encrypted）は EMAIL_KEYRING の AES-256-GCM で暗号化し、

@@ -29,7 +29,7 @@ import {
 } from './helpers/verified.js';
 
 // TC-028（FR-092）: J18 `mail.send` のジョブの確かめ（YGO-123、async.md §4 J18・§7、security.md T-03・§2.5、ADR-0033・
-// ADR-0080・ADR-0087・ADR-0090・ADR-0102 の D6〜D8）。6 つの契機（登録・使用中のメールアドレスでの登録・確認のメールの送り直し・
+// ADR-0080・ADR-0087・ADR-0116・ADR-0117 の D6〜D8）。6 つの契機（登録・使用中のメールアドレスでの登録・確認のメールの送り直し・
 // 再設定の依頼・メールアドレスの変更の要求・変更の確認）を本物の経路で動かし、積まれた J18 を worker（偽の時計）で動かして、
 // - ペイロードの形（{kind, auth_token_id} か {kind, resident_id}）と singletonKey
 // - トークンとメールアドレスがジョブの data・output・archive とログに出ないこと

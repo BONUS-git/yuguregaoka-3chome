@@ -1,5 +1,5 @@
 // J14 `retention.purge` の `rate_limit_buckets` と期限切れの `auth_tokens` の削除（YGO-125、async.md §4 J14、
-// ADR-0102 の D4・D6、ADR-0091 の D14、ADR-0112）。
+// ADR-0117 の D4・D6、ADR-0091 の D14、ADR-0112）。
 // - 時刻は呼び出し側（J14）が始めに時計から 1 回だけ読んだ値を now で渡す。DB の now() は使わない（ADR-0112）。
 // - rate_limit_buckets: `window_start < now − 1 日`（いちばん長い窓が 1 日、ADR-0088）。
 //   auth_tokens: `expires_at < now`。使った行も期限まで残す。ちょうど境目の行は残す。
@@ -15,7 +15,7 @@ import type pg from 'pg';
 /** 1 回の問い合わせで引く行の数（async.md §4 J14 の 1,000 件ずつ）。 */
 export const PURGE_BATCH_SIZE = 1000;
 
-/** rate_limit_buckets を残す長さ（いちばん長い窓の 1 日、ADR-0102 の D4）。 */
+/** rate_limit_buckets を残す長さ（いちばん長い窓の 1 日、ADR-0117 の D4）。 */
 export const RATE_LIMIT_BUCKET_RETENTION_MS = 24 * 60 * 60 * 1000;
 
 export interface PurgeCounts {
@@ -75,7 +75,7 @@ interface BucketRow {
   window_start: Date;
 }
 
-/** `window_start < now − 1 日` の rate_limit_buckets の行を消す（ADR-0102 の D4）。 */
+/** `window_start < now − 1 日` の rate_limit_buckets の行を消す（ADR-0117 の D4）。 */
 export function purgeOldRateLimitBuckets(db: Db, now: Date, batchSize = PURGE_BATCH_SIZE): Promise<PurgeCounts> {
   const cutoff = rateLimitBucketCutoff(now);
   return purgeInBatches<BucketRow>(
@@ -114,7 +114,7 @@ export function purgeOldRateLimitBuckets(db: Db, now: Date, batchSize = PURGE_BA
   );
 }
 
-/** `expires_at < now` の auth_tokens の行を消す（ADR-0102 の D6）。残った mail_token_*・old_email_* も行と一緒に消える。 */
+/** `expires_at < now` の auth_tokens の行を消す（ADR-0117 の D6）。残った mail_token_*・old_email_* も行と一緒に消える。 */
 export function purgeExpiredAuthTokens(db: Db, now: Date, batchSize = PURGE_BATCH_SIZE): Promise<PurgeCounts> {
   return purgeInBatches<string>(
     db,

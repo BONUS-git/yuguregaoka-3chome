@@ -19,7 +19,7 @@ import {
 } from './helpers/app.js';
 import { residentAt } from './helpers/registrations.js';
 
-// TC-083（FR-092、部品）: J18 `mail.send` の `registration_attempt_notice`（YGO-122、async.md §4 J18・ADR-0102 の D8）。
+// TC-083（FR-092、部品）: J18 `mail.send` の `registration_attempt_notice`（YGO-122、async.md §4 J18・ADR-0117 の D8）。
 // ペイロード {kind, resident_id} の J18 を worker（YGO-084）で動かし、モックのメールのアダプタ（ADR-0033）に、送るときの
 // credentials.email_verified_at で 2 つに分けた決まった文面を 1 通送ることを確かめる。リンク・住所・ニックネーム・年齢・誕生日・
 // IP を載せないこと、退去した住民と行のない住民には送らないこと、アダプタの失敗で再試行になること、ジョブとログに

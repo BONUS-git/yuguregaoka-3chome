@@ -1,4 +1,4 @@
-// サーバー側のセッション（YGO-095、ADR-0090、security.md §3.3、db.md §2 sessions）。
+// サーバー側のセッション（YGO-095、ADR-0116、security.md §3.3、db.md §2 sessions）。
 // - トークン（`Authorization: Bearer`、YGO-157、ADR-0116 の D1・D8・D9）は Cookie の値と同じ形・同じ表・同じ列。
 // - Cookie の値（セッションのトークン）は 32 バイトの乱数を base64url（= なし、43 文字）にしたもの [assumed]。
 // - sessions.token_hash はトークンの文字列の SHA-256（32 バイト）。平文は DB・ログに置かない。
@@ -17,7 +17,7 @@ export const SESSION_ABSOLUTE_TTL_MS = 90 * DAY_MS;
 export const SESSION_COOKIE_MAX_AGE_SECONDS = SESSION_ABSOLUTE_TTL_MS / 1000;
 /** last_seen_at を書き直す間隔（1 時間、db.md §2 sessions [assumed]）。これを過ぎた要求のときだけ書く。 */
 export const SESSION_LAST_SEEN_WRITE_INTERVAL_MS = 60 * 60 * 1000;
-/** 再認証が有効な時間（10 分、ADR-0090 の D5 [assumed]）。reauthenticated_at からちょうど 10 分は満たさない。 */
+/** 再認証が有効な時間（10 分、ADR-0116 の D5 [assumed]）。reauthenticated_at からちょうど 10 分は満たさない。 */
 export const REAUTHENTICATION_WINDOW_MS = 10 * 60 * 1000;
 
 /** 新しいセッションのトークン（Cookie の値）。 */

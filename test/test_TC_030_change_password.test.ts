@@ -20,7 +20,7 @@ import {
   sessionCookieOf,
 } from './helpers/verified.js';
 
-// TC-030（FR-092）: パスワードの変更 `PUT /api/v1/me/password`（YGO-124、api.md §7 F-02、ADR-0090 の D4・D5・D7、
+// TC-030（FR-092）: パスワードの変更 `PUT /api/v1/me/password`（YGO-124、api.md §7 F-02、ADR-0116 の D4・D5・D7、
 // ADR-0111、security.md §3.2・§3.3・§3.4）。
 // - 再認証が要る（直近 10 分になければ 401 `reauthentication_required` で何も変えない）。
 // - 12 文字未満・1,024 文字を超える・辞書にあるパスワードは同じ 400 `validation_failed` で何も変えない。12 文字ちょうどは通る。
