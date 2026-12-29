@@ -246,7 +246,7 @@
 - G-020（M2）`api.md` §10 の対応表の NFR-004 の行を §7 F-04・F-08（ADR-0072・ADR-0078・ADR-0069）に当て、10 の制限は NFR-014 の行に移した。残りはない（YGO-241）
 - G-021（M3）休刊と持ち越しの回の投稿は `delivery_run_id` を次の回に変えて `approved` のまま、休刊の行は J0 が入れる `[assumed]`
 - G-022（M3）細かな食い違い（J3 の監視・J7 の `singletonKey`・J8 の入力・`blocks`・`residents`・FR-115・画像の追跡）をレビューの案で直す `[assumed]`
-- G-025（M2）WCAG 2.2 AA を目標とする `[assumed]`（NFR-041）。NFR-041 にすでに書いてあり M1 の画面はそれに従えるので、残るのは書き方のそろえだけ。`requirements.md` を次に直す M（G-070）で直す（R-063）
+- G-025（M2）WCAG 2.2 AA を目標とする `[assumed]`（NFR-041）。NFR-041 の書き方を決定の形にそろえ、「仮に」「要確認」を消した。水準の見直しは OQ-033（持ち越し）（R-063）。残りはない（YGO-242）
 - G-026（M2）日本語・JST だけとする `[assumed]`（`api.md` §3）。`requirements.md` NFR-048 の「未確定（open-questions へ）」も、同じ決定（JST だけ）で書き直す。NFR-048 は M1 の範囲になく、JST だけは `api.md` §3 にあるので、`requirements.md` を次に直す M（G-070）で直す（R-063）
 - G-033（M4）違法な物の取引の守りは M4 のルール表の前に設計する。それまでは今の守り `[assumed]`
 - G-037（M5）新聞の LLM のプロンプトと興味の結び付け方は M5 の前に ADR で決める
