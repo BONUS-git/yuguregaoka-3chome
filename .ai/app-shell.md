@@ -26,7 +26,7 @@ M6 の設計の文書。YGO-150 の子 YGO-212 が書く。MVP と A-01〜A-21 �
 ## 4. iOS に固有のファイル
 
 - Xcode のプロジェクト・`Info.plist`・Swift・パッケージのマニフェストは `app/ios/` の外に置かない。`src/`・`test/`・`scripts/` にも置かない。Android を足すときに `src/` を変えずに済む。
-- 点検: 殻の形と署名の値（`scripts/checks/ios-shell.sh`、TC-128。YGO-214）と、置き場（`app/` の外にないこと。YGO-215）に分ける。署名なしのビルドの台本は `scripts/build.sh`（TC-127）。Xcode がマスターの用意であることは `environment.md` の「マスターが用意するもの」の節にある（YGO-218）。
+- 点検: 殻の形と署名の値（`scripts/checks/ios-shell.sh`、TC-128。YGO-214）と、置き場（iOS に固有のファイルが `app/` の外になく、`src/` が `app/` を読まないこと。`scripts/checks/app-shell-layout.sh`、TC-156。YGO-215）に分ける。どちらも `check.sh` から動き、Xcode を要らない。署名なしのビルドの台本は `scripts/build.sh`（TC-127）。Xcode がマスターの用意であることは `environment.md` の「マスターが用意するもの」の節にある（YGO-218）。
 - 署名・ストアへの配布・アカウントは作らない（ADR-0115 の D5）。要るものは「マスターの用意が要る」とだけ書く。
 
 ## 5. 突き合わせの表
@@ -34,7 +34,7 @@ M6 の設計の文書。YGO-150 の子 YGO-212 が書く。MVP と A-01〜A-21 �
 | 決定 | この構成 | 合うか |
 |---|---|---|
 | ADR-0115 D4（WebView の最小の殻、Capacitor は G-140、同じ SPA、別の UI なし） | WKWebView に Vite の出力をそのまま同梱し、同じ SPA を載せる（§2） | 合う |
-| ADR-0115 D5（同じレポジトリ、iOS が先、Android も視野、ストアに出さない） | `app/` に置き、iOS を先に作り、Android も足せる（§1・§4）。ストアには出さない | 合う |
+| ADR-0115 D5（同じレポジトリ、iOS が先、Android も視野、ストアに出さない） | `app/` に置き、iOS を先に作り、Android も足せる（§1・§4・§8、TC-156）。ストアには出さない | 合う |
 | ADR-0115 D6（MVP の外） | 受け入れ条件（A-01〜A-21）に入れない。`check.sh` は Xcode を要らない（§7） | 合う |
 | ADR-0113（M1 の分離・トークン・版・幅） | その上に載せ、作り直さない（§2・§3） | 合う |
 | ADR-0116（トークンの認証） | トークンだけを使う（§3）。D9 の起点と CORS は G-138 の暫定（M6） | 合う |
@@ -56,3 +56,14 @@ M6 の設計の文書。YGO-150 の子 YGO-212 が書く。MVP と A-01〜A-21 �
 4. 出力は `app/ios/build/`。`app/ios/App/public/`・`app/ios/*.xcodeproj/`・`app/ios/build/` はコミットしない（`.gitignore`）。
 
 Xcode はマスターの用意（`environment.md`）で、XcodeGen は build.sh が入れる。署名の値と配布の命令がないことは `ios-shell.sh`（TC-128）が確かめる。実機に近い確かめ（シミュレータでの起動）は MC-010（YGO-216）。
+
+## 8. Android を足す手順 `[assumed]`
+
+Android は MVP の後に足す（YGO-150）。今は作らない。足すときの手順と、足せる置き場であることの確かめ（`app-shell-layout.sh`、TC-156）を書く。
+
+1. 置き場は `app/android/`。Gradle の設定・Kotlin（Java）・`AndroidManifest.xml` はここに閉じ、`src/`・`test/`・`scripts/` に置かない（§4）。
+2. `dist/` を `app/android/` の `assets/public/` に写し、`WebViewAssetLoader` で読む（iOS の `ygo-shell` の handler に当たる）。Vite の `base` は `/` のまま。`public/` の外を指すパスとないファイルは 404 にし、同梱した起点の外へのページの移動は取り消す（§2）。
+3. `scripts/build.sh` の共通の段（`npm run build`・`dist/` の用意）は分けずに使い、Android の段だけ足す。署名の設定（keystore・署名の ID）は置かず、debug のビルドだけにする。JDK と Android SDK はマスターの用意で、ないときは「マスターの用意が要る」を出して 0 以外で終わる（黙って飛ばさない。§7 の 1 と同じ）。`check.sh` は呼ばない。
+4. 出力（`app/android/build/`・`app/android/.gradle/`・`app/android/app/src/main/assets/public/` など）は `.gitignore` に足す。
+5. Android の形の点検（要るファイル・署名の値がない・URL の文字列がない）は、新しい `scripts/checks/android-shell.sh` として足し、TC を 1 つ置く。`ios-shell.sh` の形に合わせる。
+6. Capacitor にするとき（G-140）は、2・3 を書き直す。

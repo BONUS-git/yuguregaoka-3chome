@@ -208,12 +208,13 @@ M1 の FR にかかわるが、roadmap §4 で M1 の外にある振る舞い。
 
 ## M6 の TC（MVP の後、YGO-150）
 
-iOS の殻（`.ai/app-shell.md`）の TC。MVP と A-01〜A-21 の外（ADR-0115 の D6）で、M1 の FR には結び付かない。シェルのテストで、本物の Xcode とネットワークは使わない。
+iOS の殻と、Android を足せる置き場（`.ai/app-shell.md`）の TC。MVP と A-01〜A-21 の外（ADR-0115 の D6）で、M1 の FR には結び付かない。シェルのテストで、本物の Xcode とネットワークは使わない。
 
 | TC | 要求 | 種類 | 確かめること |
 |---|---|---|---|
 | TC-127 | ADR-0115 の D4・D5（YGO-150。FR なし） | シェル | `scripts/build.sh`（署名なしのビルドの台本。YGO-214、G-140）の確かめ。本物の台本を一時ディレクトリの木に写し、PATH を偽の道具と必要な道具の symlink だけにして動かす（`/usr/bin` は入れない）。(1) `xcodebuild` がないと「マスターの用意が要る」を出して 0 以外で終わり、npm を呼ばない。(2) Xcode の主版が 26 より小さいと失敗する。(3) 道具がそろうと 0 で終わり、`app/ios/App/public/index.html` ができ、`xcodebuild` に `CODE_SIGNING_ALLOWED=NO` と `-sdk iphonesimulator` が渡る。(4) `xcodebuild` の build が 1 を返すと失敗する。(5) `xcodegen` がなく brew があれば `brew install xcodegen` を呼び、brew もなければ失敗する。(6) 本物の `build.sh` に署名の ID と配布の命令がない。テストは `test/sh/test_TC_127_build_sh_unsigned.sh` |
 | TC-128 | ADR-0115 の D4・D5（YGO-150。FR なし） | シェル | `scripts/checks/ios-shell.sh`（殻の形と署名の値の確かめ。YGO-214、G-140）。何も書かない。(1) `app/ios/` と `build.sh` の片方だけがある木で失敗する（どちらもなければ通る）。(2) 要るファイルが欠けると失敗し、そのファイル名を出す。(3) `project.yml` に署名のチームの値がある・`CODE_SIGNING_ALLOWED: NO` がないと失敗する。(4) `build.sh` に署名の ID・配布の命令がある・`-sdk iphonesimulator` がないと失敗する。(5) `app/` に `.mobileprovision` などがあると失敗する。(6) Swift に `http://`・`https://` の文字列があると失敗する。(7) `.gitignore` に組み立ての出力の 3 行がないと失敗する。そろった木と今のレポジトリでは通る。テストは `test/sh/test_TC_128_ios_shell_check.sh` |
+| TC-156 | ADR-0115 の D5（YGO-150。FR なし） | シェル | `scripts/checks/app-shell-layout.sh`（Android を足せる置き場の確かめ。YGO-215、G-140）。何も書かず、`.git`・`node_modules`・`test-results`・`app/` の中は読まない。(1) `app/` の外に iOS に固有のファイル（`.swift`・`.xcodeproj`・`Podfile`・`Info.plist` など）があると失敗し、そのパスを出す。`app/` がなく外にだけある木も飛ばさず失敗にし、`app/` も iOS のファイルもない木は通る。(2) `src/` が `../`・`./`・`/app/` の指定で `app/` を読むと失敗する（`src/app.ts` を `./app.js` で読むだけの木は通る）。そろった木・`node_modules` と `test-results` の中だけにある木・今のレポジトリでは通る。テストは `test/sh/test_TC_156_app_shell_layout_check.sh` |
 
 ## 手動の確かめ
 
