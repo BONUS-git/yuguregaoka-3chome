@@ -24,7 +24,6 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
 export const WEB_ENV_NAMES = [
   'APP_ENV',
   'DATABASE_URL',
-  'SESSION_SIGNING_KEY',
   'RESET_TOKEN_SIGNING_KEY',
   'RATE_LIMIT_HMAC_KEY',
   'LETTER_KEYRING',
@@ -74,7 +73,6 @@ export const WEB_FOREIGN_SECRET_NAMES = [
 ] as const;
 
 export const WORKER_FOREIGN_SECRET_NAMES = [
-  'SESSION_SIGNING_KEY',
   'RESET_TOKEN_SIGNING_KEY',
   'RATE_LIMIT_HMAC_KEY',
   'EMAIL_HMAC_KEYRING',
@@ -122,7 +120,6 @@ interface CommonConfig {
 }
 
 export interface WebConfig extends CommonConfig {
-  sessionSigningKey: string;
   resetTokenSigningKey: string;
   rateLimitHmacKey: string;
   emailHmacKeyring: string;
@@ -317,7 +314,6 @@ export function loadWebConfig(env: Env = process.env): WebConfig {
   const r = new Reader<WebName>(env, 'web');
   const config: WebConfig = {
     ...readCommon(r),
-    sessionSigningKey: r.required('SESSION_SIGNING_KEY'),
     resetTokenSigningKey: r.required('RESET_TOKEN_SIGNING_KEY'),
     rateLimitHmacKey: r.required('RATE_LIMIT_HMAC_KEY'),
     emailHmacKeyring: r.required('EMAIL_HMAC_KEYRING'),

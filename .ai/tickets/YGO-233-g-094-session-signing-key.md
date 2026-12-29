@@ -1,5 +1,5 @@
 # YGO-233 G-094 SESSION_SIGNING_KEY の扱いを決める
-状態: open
+状態: done
 M: M2
 種類: 決定
 担当: ジョブ
@@ -21,8 +21,11 @@ M: M2
 - 前に要るチケット: なし
 
 ## 受け入れ確認
-- [ ] 1. 決定を書いた ADR が `.ai/adr/` にあり、`採用` である
-- [ ] 2. `src/config.ts` と `.ai/environment.md` §8.1・§8.3 の `SESSION_SIGNING_KEY` の扱いが ADR と同じ
-- [ ] 3. `.ai/security.md` §6.1・§6.3・§6.4 が ADR と同じ
-- [ ] 4. `.ai/gaps.md` G-094 の閉じる条件が満たされ、行の理由が今の状態に書き直されている
-- [ ] 5. `sh scripts/check.sh` が通る
+- [x] 1. 決定を書いた ADR が `.ai/adr/` にあり、`採用` である
+- [x] 2. `src/config.ts` と `.ai/environment.md` §8.1・§8.3 の `SESSION_SIGNING_KEY` の扱いが ADR と同じ
+- [x] 3. `.ai/security.md` §6.1・§6.3・§6.4 が ADR と同じ
+- [x] 4. `.ai/gaps.md` G-094 の閉じる条件が満たされ、行の理由が今の状態に書き直されている
+- [x] 5. `sh scripts/check.sh` が通る
+
+## 結果
+ADR-0125 で `SESSION_SIGNING_KEY` を設定から除くと決め、`src/config.ts`・テスト・`environment.md`・`security.md`・関係する文書をそろえた。

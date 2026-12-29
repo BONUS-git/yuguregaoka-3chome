@@ -36,7 +36,6 @@ function commonEnv(): Record<string, string> {
 function webEnv(over: Record<string, string | undefined> = {}): Env {
   return {
     ...commonEnv(),
-    SESSION_SIGNING_KEY: KEY,
     RESET_TOKEN_SIGNING_KEY: KEY,
     RATE_LIMIT_HMAC_KEY: KEY,
     EMAIL_HMAC_KEYRING: EMAIL_HMAC_RING,
@@ -70,7 +69,6 @@ describe('相手のプロセスの秘密と本番の CLOCK_OFFSET で起動を�
       'MAIL_SERVICE_CREDENTIALS',
     ]);
     expect([...WORKER_FOREIGN_SECRET_NAMES]).toEqual([
-      'SESSION_SIGNING_KEY',
       'RESET_TOKEN_SIGNING_KEY',
       'RATE_LIMIT_HMAC_KEY',
       'EMAIL_HMAC_KEYRING',

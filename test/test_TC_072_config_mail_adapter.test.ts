@@ -38,7 +38,6 @@ function commonEnv(): Record<string, string> {
 function webEnv(over: Record<string, string | undefined> = {}): Env {
   return {
     ...commonEnv(),
-    SESSION_SIGNING_KEY: KEY,
     RESET_TOKEN_SIGNING_KEY: KEY,
     RATE_LIMIT_HMAC_KEY: KEY,
     EMAIL_HMAC_KEYRING: EMAIL_HMAC_RING,
@@ -107,7 +106,7 @@ describe('環境変数の読み込みと MAIL_ADAPTER の選択', () => {
   });
 
   test(`${P} web の必須の変数がないとき、名前は出るが秘密の値は出ない`, () => {
-    const env = webEnv({ SESSION_SIGNING_KEY: undefined, LETTER_KEY_CURRENT_VERSION: 'x' });
+    const env = webEnv({ RESET_TOKEN_SIGNING_KEY: undefined, LETTER_KEY_CURRENT_VERSION: 'x' });
     let err: unknown;
     try {
       loadWebConfig(env);
@@ -116,10 +115,16 @@ describe('環境変数の読み込みと MAIL_ADAPTER の選択', () => {
     }
     expect(err).toBeInstanceOf(ConfigError);
     const message = (err as ConfigError).message;
-    expect(message).toContain('SESSION_SIGNING_KEY がない');
+    expect(message).toContain('RESET_TOKEN_SIGNING_KEY がない');
     expect(message).toContain('LETTER_KEY_CURRENT_VERSION');
     expect(message).not.toContain(KEY);
     expect(message).not.toContain('EXAMPLE_DB_PASSWORD_DO_NOT_USE');
+  });
+
+  test(`${P} web は SESSION_SIGNING_KEY を読まない（ADR-0125）`, () => {
+    const web = loadWebConfig(webEnv());
+    expect(web).not.toHaveProperty('sessionSigningKey');
+    expect(WEB_ENV_NAMES as readonly string[]).not.toContain('SESSION_SIGNING_KEY');
   });
 
   test(`${P} 値の形の誤りはそれぞれの名前で失敗し、正しい値では型のある値になる`, () => {
@@ -178,7 +183,6 @@ describe('環境変数の読み込みと MAIL_ADAPTER の選択', () => {
       'LOG_LEVEL',
     ];
     const webOnly = [
-      'SESSION_SIGNING_KEY',
       'RESET_TOKEN_SIGNING_KEY',
       'RATE_LIMIT_HMAC_KEY',
       'EMAIL_HMAC_KEYRING',
