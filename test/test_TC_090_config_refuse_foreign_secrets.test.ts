@@ -133,6 +133,14 @@ describe('相手のプロセスの秘密と本番の CLOCK_OFFSET で起動を�
     expect(() => loadWorkerConfig(workerEnv(workerEmpty))).not.toThrow();
   });
 
+  test(`${P} どのプロセスの秘密でもない SESSION_SIGNING_KEY が残っていても、web・worker とも断らない（ADR-0125 の D2）`, () => {
+    expect(WORKER_FOREIGN_SECRET_NAMES as readonly string[]).not.toContain('SESSION_SIGNING_KEY');
+    expect(WEB_FOREIGN_SECRET_NAMES as readonly string[]).not.toContain('SESSION_SIGNING_KEY');
+    expect(() => loadWebConfig(webEnv({ SESSION_SIGNING_KEY: MARKER }))).not.toThrow();
+    expect(() => loadWorkerConfig(workerEnv({ SESSION_SIGNING_KEY: MARKER }))).not.toThrow();
+    expect(JSON.stringify(loadWebConfig(webEnv({ SESSION_SIGNING_KEY: MARKER })))).not.toContain(MARKER);
+  });
+
   test(`${P} staging で CLOCK_OFFSET が空文字なら断らず、development では読める`, () => {
     expect(loadWebConfig(webEnv({ APP_ENV: 'staging', CLOCK_OFFSET: '' })).clockOffsetSeconds).toBeUndefined();
     expect(loadWorkerConfig(workerEnv({ APP_ENV: 'staging', CLOCK_OFFSET: '' })).clockOffsetSeconds).toBeUndefined();

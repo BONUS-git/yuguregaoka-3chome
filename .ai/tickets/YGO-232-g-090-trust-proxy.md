@@ -26,4 +26,5 @@ M: M2
 - [x] 2. `X-Forwarded-For` を無視する設定と信じる設定の振る舞いを、テストが確かめ、テスト項目書にその TC の行がある
 - [x] 3. `.ai/environment.md` の設定の一覧にその環境変数がある
 - [x] 4. `.ai/gaps.md` G-090 の閉じる条件が満たされ、行の理由が今の状態に書き直されている
-- [x] 5. `sh scripts/check.sh` が通る
+- [x] 5. 足した TC（TC-155）の番号が `roadmap.md` §4 の M2 の表のこのチケットの行の TC の欄にあり、test-plan のその行の最後の列がこのチケットの ID
+- [x] 6. `sh scripts/check.sh` が通る

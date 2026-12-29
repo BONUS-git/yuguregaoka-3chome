@@ -12,6 +12,7 @@ M: M2
 ## 範囲
 ### やること
 - 技術と設計で決められる範囲を自分で決め（端末の時刻を既定とする `[assumed]`）、`requirements.md` に FR を置き、`roadmap.md` の M の行（M2 以降）と `features.md` に入れる。FR を置く変更は `check.sh` の `roadmap.sh`・`fr-feature-stage.sh` が通る形にする。
+- FR を置いたら、同じ変更でその FR の TC を `test-plan.md` に、受け持つチケットを `roadmap.md` §4 の表に置く（M2 の行なら実装のチケットも切る）。
 - 機能の見た目の好みなどマスターにしか決められないことだけ OQ にする（既存の OQ を先に確かめ、要回答は 1 件まで）。
 
 ### やらないこと
@@ -25,4 +26,5 @@ M: M2
 - [ ] 2. その FR が `.ai/roadmap.md` の `- M<n>:` の行のどれか 1 つにあり、`.ai/features.md` の機能の行と対応している
 - [ ] 3. `.ai/design/notes.md` §3.2・§5 の「要求の文書で決める」の記述が、その FR を指す
 - [ ] 4. `.ai/gaps.md` G-114 の理由が今の状態に書き直されている
-- [ ] 5. `sh scripts/check.sh` が通る
+- [ ] 5. 置いた FR の TC の行が `.ai/tests/test-plan.md` にあり、その行の最後の列と `roadmap.md` §4 の表の行に、受け持つチケットがある。M2 の行に置くなら、同じ変更で実装のチケットを切り、§4 の M2 の表に行を置く（FR を置かず gaps の行に理由を書いたときは当たらない）
+- [ ] 6. `sh scripts/check.sh` が通る
