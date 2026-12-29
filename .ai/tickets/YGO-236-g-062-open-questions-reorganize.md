@@ -1,5 +1,5 @@
 # YGO-236 G-062 open-questions.md の経緯の節をまとめ直す
-状態: open
+状態: done
 M: M2
 種類: 文書の更新
 担当: ジョブ
@@ -22,7 +22,7 @@ M: M2
 - 前に要るチケット: なし
 
 ## 受け入れ確認
-- [ ] 1. `.ai/open-questions.md` に `§5.` の経緯の節と旧 ID の対応表がない
-- [ ] 2. §2 の表の OQ の行が、変更の前と同じ数で残っている
-- [ ] 3. `.ai/INDEX.md` の `open-questions.md` の記述が今の構成と同じ
-- [ ] 4. `sh scripts/check.sh` が通る
+- [x] 1. `.ai/open-questions.md` に `§5.` の経緯の節と旧 ID の対応表がない
+- [x] 2. §2 の表の OQ の行が、変更の前と同じ数で残っている
+- [x] 3. `.ai/INDEX.md` の `open-questions.md` の記述が今の構成と同じ
+- [x] 4. `sh scripts/check.sh` が通る
