@@ -15,7 +15,7 @@ YGO-150 の子。npm の依存を足さない iOS の殻の雛形を `app/ios/` 
 - `scripts/build.sh` を新しく足す。Xcode の確かめ → 道具（XcodeGen は build.sh が入れる）→ `npm run build` → `dist/` を殻に写す → `xcodegen generate` → `xcodebuild … CODE_SIGNING_ALLOWED=NO` の順。Xcode がなければ「マスターの用意が要る」と出して 0 以外で終わり、黙って飛ばさない。`check.sh` からは呼ばない。秘書のジョブでは動かさない（CI の macOS とマスターが動かす）。
 - `scripts/checks/ios-shell.sh` を 1 ファイル足す（殻の形と署名の値の点検。TC-128）。`check.sh` の命令は変えない（`scripts/checks/` をすべて動かす行が既にある）。
 - 偽の `xcodebuild` を使う `test/sh/` のテスト（TC-127）と、`ios-shell.sh` のテスト（TC-128）、TC の行と、YGO-216 が使う MC の行（MC-010・MC-011。担当はマスター）を足す。
-- Xcode の主版（26 以上）を決め、`environment.md` の「マスターが用意するもの」の本文と §3.1 を直す。
+- Xcode の主版（26 以上）を決め、`environment.md` の「マスターが用意するもの」の本文と §3.1 を直す（表への足し方は G-141）。
 - Capacitor を前提にしていた文書（`app-shell.md`・ADR-0115 の D4 と影響・G-138・YGO-150・YGO-215）を、この構成に合わせて直す。
 
 ### やらないこと
@@ -35,8 +35,8 @@ YGO-213（Capacitor の依存を足す）は 3 回通らず、取り下げにな
 - [x] 4. テスト項目書に TC-127・TC-128 の行と、マスターが確かめる MC-010・MC-011 の行がある
 - [x] 5. `scripts/check.sh` の命令の行と `package.json`・ロックファイルを変えていない
 - [x] 6. `sh scripts/check.sh` が `check: ok` で終わる（手元の PostgreSQL 18 で通り、`ios-shell: ok`・TC-127・TC-128 も通った。initdb の段は既知の CI の赤で、触れていない）
-- [x] 7. `environment.md` に Xcode の主版（26 以上）が書かれ、表に行を置かない理由が秘書の決まった形に合っている
-- [x] 8. 持ち越しは G-140（Capacitor にするか）と G-138（共有の API へのつなぎ方）の行にある
+- [x] 7. `environment.md` の本文に主版（26 以上）と、表に行を置かない暫定があり、表への足し方は G-141 に持ち越した
+- [x] 8. 持ち越しは G-140（Capacitor にするか）・G-138（共有の API へのつなぎ方）・G-141（Xcode を表にどう書くか）の行にある
 
 ## 確かめた事実
 - 次の検索（`app/` の外の `.swift`・`.xcodeproj`・`Podfile`・`Info.plist`・`project.yml`）は、`app/ios/` の 5 ファイルだけを返し、`app/` の外には何も返さなかった: `**/{*.swift,*.xcodeproj,Podfile,Info.plist,project.yml}`。
