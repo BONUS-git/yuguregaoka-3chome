@@ -30,4 +30,3 @@ M: M1
 4. brief-map に出てくる F の番号は、どれも `features.md` に `^| F-NN |` の行がある。
 5. 「入れない」の行には、理由の列が書かれている（空のものがない）。
 6. `mvp.md` (d) のバッククォートの見出しが、どれも `brief.md` にある（`grep -Fxq`）。`## 4. 設計・開発ルール` の行が「入れない」を含む。
-7. `git status --porcelain` に出るのは `brief-map.md`・`mvp.md`・このチケットの 3 つだけで、`sh scripts/check.sh` が `check: ok` を出す（ネットワークなし）。

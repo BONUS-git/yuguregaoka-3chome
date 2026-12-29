@@ -1,5 +1,6 @@
 # YGO-012 R-002 配達回（`delivery_runs`）を 30 日で消すと、届いた手紙と過去の新聞が消えるか、削除が失敗する
 状態: done
+M: M6
 
 ## 目的
 `.ai/reviews/0001-design-review.md` の R-002 の指摘を直します。配達回（`delivery_runs`）は 8 つの表（`letters`・`mailbox_items`・`delivery_notifications`・`newspapers`・`newspaper_articles`・`external_news_items`・`board_posts`・`moderation_queue`）から外部キーで指され、郵便受けとバックナンバーは `done` の回だけを返します。そのため 30 日で消すと、削除が失敗するか、古い手紙と紙面が返らなくなります。レビューの 1 つ目の案「配達回は消さない」を採り、ADR と文書をそろえます。マスターの判断は要らないので、`open-questions.md` に問いは足しません。
