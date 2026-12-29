@@ -1,5 +1,6 @@
 # YGO-015 R-005 退去の J7 が、認証情報とセッションを消さない
 状態: done
+M: M6
 
 ## 目的
 `.ai/reviews/0001-design-review.md` の R-005 の指摘を直します。`async.md` §4 J7（`account.erase`）の手順に `credentials`・`sessions` を消す手順がなく、メールの暗号化した値・HMAC・パスワードのハッシュ・セッションの行が退去のあとも残っていました。この 2 つの表は `residents` を外部キーで指すので、最後の手順の `residents` の削除も止まります。

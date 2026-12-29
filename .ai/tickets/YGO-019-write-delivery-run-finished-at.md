@@ -1,5 +1,6 @@
 # YGO-019 R-009 配達回の `finished_at` を書くジョブがない
 状態: done
+M: M3
 
 ## 目的
 条件 2・3 を進めるため、`.ai/reviews/0001-design-review.md` の R-009（区別: 中、マスターの判断: 不要）を直します。

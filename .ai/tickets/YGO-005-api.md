@@ -1,5 +1,6 @@
 # YGO-005 API 設計方針（.ai/api.md）
 状態: done
+M: M0
 
 ## 目的
 目標の条件 6「`.ai/api.md` に API 設計方針（API・DB・バッチの責務の分け方）がある」を満たす。
