@@ -65,6 +65,6 @@
 - C2 の API は Fastify で作り、JSON Schema で C3 のドメインのモジュールの入口で入力を確かめる。
 - C3〜C6 のサーバー側は、どれも TypeScript（Node.js）で作る。
 - テストは Vitest で、`check.sh` から動かす。
-- WebView の包みは `app/ios/` に置くが、受け入れ条件（A-01〜A-21）には入れない。`check.sh` は Xcode を要求せず `build.sh` を呼ばない。殻の形の点検（`scripts/checks/ios-shell.sh`、TC-128）は `check.sh` から動く。Capacitor の依存はまだ入れない（G-140）。Android のプロジェクトは後で足す（YGO-150）。
+- WebView の包みは `app/ios/` に置くが、受け入れ条件（A-01〜A-21）には入れない。`check.sh` は Xcode を要求せず `build.sh` を呼ばない。殻の形の点検（`scripts/checks/ios-shell.sh`、TC-128）と、置き場の点検（`scripts/checks/app-shell-layout.sh`、TC-156）は `check.sh` から動く。Capacitor の依存はまだ入れない（G-140）。Android のプロジェクトは後で足す（YGO-150）。
 - 配達の通知は Web Push（ADR-0076）のまま。アプリは配達の通知を出さず、購読も作らない（ADR-0122）。APNs で出すかは `.ai/gaps.md` の G-139（M6）の暫定に置く。
 - ストアに出さないので、`.ai/deploy/readiness.md` に配布と署名の項目は置かない。
