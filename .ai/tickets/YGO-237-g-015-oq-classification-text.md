@@ -1,5 +1,5 @@
 # YGO-237 G-015 open-questions.md の本文の分類の記述をそろえる
-状態: open
+状態: done
 M: M2
 種類: 文書の更新
 担当: ジョブ
@@ -20,6 +20,6 @@ M: M2
 - 前に要るチケット: YGO-236
 
 ## 受け入れ確認
-- [ ] 1. `.ai/open-questions.md` の分類の記述が、OQ-086 の決定（§2 の表の行）と同じ
-- [ ] 2. `.ai/gaps.md` G-015 の理由が今の状態に書き直されている
-- [ ] 3. `sh scripts/check.sh` が通る
+- [x] 1. `.ai/open-questions.md` の分類の記述が、OQ-086 の決定（§2 の表の行）と同じ
+- [x] 2. `.ai/gaps.md` G-015 の理由が今の状態に書き直されている
+- [x] 3. `sh scripts/check.sh` が通る
