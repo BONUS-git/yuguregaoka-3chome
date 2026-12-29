@@ -2,7 +2,7 @@
 
 - 状態: 草案
 - 日付: 2026-11-19
-- 根拠: `.ai/brief.md`・`.ai/requirements.md`・`.ai/features.md`・ADR-0001〜0012
+- 根拠: `.ai/brief.md`・`.ai/requirements.md`・`.ai/features.md`・ADR-0003〜0006・0010〜0012・0060・0082・0098・0100・0115
 - チケット: YGO-003
 
 ---
