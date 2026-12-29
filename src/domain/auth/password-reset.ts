@@ -1,4 +1,4 @@
-// FR-092 パスワードの再設定の完了（YGO-121、ADR-0080 の D2・D7・ADR-0090 の D4・ADR-0111、api.md §7 F-02、
+// FR-092 パスワードの再設定の完了（YGO-121、ADR-0080 の D2・D7・ADR-0116 の D4・ADR-0111、api.md §7 F-02、
 // db.md §2 auth_tokens・sessions、security.md §3.2・§3.3）。
 // - リンクのトークンの鍵付きハッシュ（tokens.ts の tokenHash、RESET_TOKEN_SIGNING_KEY）で、purpose = password_reset の
 //   auth_tokens を引く。退去を受け付けた住民（residents.deleted_at あり）のトークンは引かない（token_invalid）[assumed]。
@@ -9,8 +9,8 @@
 //   行のロックを持つ時間を短くする [assumed]（トークンが違っても計算はするが、経路の流量の制限で回数が限られる）。
 // - auth_tokens と credentials の行を FOR UPDATE でロックしてから確かめるので、同じトークンが同時に来ても通るのは片方だけ。
 // - 通れば 1 つのトランザクションで auth_tokens.used_at・credentials.password_hash と updated_at を書き、
-//   その住民の sessions の行をすべて消す（ADR-0090 の D4。invalidated_at は付けず行を消す）。
-//   通知の購読と送った記録を同じトランザクションで消すこと（ADR-0081 の D4・ADR-0090 の D4）は、
+//   その住民の sessions の行をすべて消す（ADR-0116 の D4。invalidated_at は付けず行を消す）。
+//   通知の購読と送った記録を同じトランザクションで消すこと（ADR-0081 の D4・ADR-0116 の D4）は、
 //   その表を作る M（M3）のチケットが足す（gaps.md G-095）。
 import type pg from 'pg';
 import type { Clock } from '../../clock.js';

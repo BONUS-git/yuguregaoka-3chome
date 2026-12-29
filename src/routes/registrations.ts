@@ -3,8 +3,8 @@
 // age と birthday の検査は FR-113・FR-127（ADR-0093 の D1・D5）。
 // 期限切れの確認が済まない登録の削除（ADR-0087 の D5）は登録の関数の中（YGO-092）。
 // 確かめる順（YGO-094）: onRequest のフックで流量の制限（429、認証なしの経路は最初。本文を読む前に
-// 確かめるので、JSON として読めない本文・JSON でない Content-Type の要求も数える。ADR-0090 の D5・ADR-0088 の D3）→ 本文（400）→ 依存の有無（500）→ 登録の関数。
-// 確認のトークンと J18 は登録の関数が同じトランザクションで書く（ADR-0102 の D6・D7）。400・409・429 では何も作らない。
+// 確かめるので、JSON として読めない本文・JSON でない Content-Type の要求も数える。ADR-0116 の D5・ADR-0088 の D3）→ 本文（400）→ 依存の有無（500）→ 登録の関数。
+// 確認のトークンと J18 は登録の関数が同じトランザクションで書く（ADR-0117 の D6・D7）。400・409・429 では何も作らない。
 // 流量の制限の IP は request.ip（プロキシの後ろでは TRUST_PROXY で信じるプロキシを選ぶ、ADR-0124）。
 // パスワードの長さと漏えいの辞書との照合（FR-092）は checkPassword（security.md §3.2）。断る理由は分けず同じ 400 [assumed]。
 import type { FastifyInstance } from 'fastify';
@@ -81,7 +81,7 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
       if (!db || !keys || !enqueue || !resetTokenSigningKey) return sendInternal(reply);
       const result = await register({ db, keys, clock: app.clock, enqueue, resetTokenSigningKey }, input);
       if (result.kind === 'conflict') return sendAddressConflict(reply);
-      // 新しい登録も使用中のメールアドレスも同じ 201 と同じ本文（ADR-0102 の D8）。住所・ID・Set-Cookie を返さない。
+      // 新しい登録も使用中のメールアドレスも同じ 201 と同じ本文（ADR-0117 の D8）。住所・ID・Set-Cookie を返さない。
       return reply.code(201).header('cache-control', 'no-store').send({ status: 'accepted' });
     },
   );

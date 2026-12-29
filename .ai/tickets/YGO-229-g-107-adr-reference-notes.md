@@ -1,5 +1,5 @@
 # YGO-229 G-107 コードの注記の置き換えた ADR の番号を直す
-状態: open
+状態: done
 M: M2
 種類: 持ち越しの整理
 担当: ジョブ
@@ -21,6 +21,6 @@ M: M2
 - 前に要るチケット: なし
 
 ## 受け入れ確認
-- [ ] 1. `src/`・`test/`・`scripts/` のどのファイルにも `ADR-0009`・`ADR-0090`・`ADR-0102` が残らない
-- [ ] 2. `scripts/check.sh` の差分がコメントの行だけ
-- [ ] 3. `sh scripts/check.sh` が通る
+- [x] 1. `src/`・`test/`・`scripts/` のどのファイルの注記（コメントの行）にも `ADR-0009`・`ADR-0090`・`ADR-0102` が残らない（テストの入力として置いた偽の値は注記ではないので対象の外。`test/sh/test_TC_122_roadmap_placement_check.sh` の架空の mvp.md の行の `ADR-0009` がそれ）
+- [x] 2. `scripts/check.sh` の差分がコメントの行だけ
+- [x] 3. `sh scripts/check.sh` が通る

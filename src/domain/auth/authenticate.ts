@@ -1,4 +1,4 @@
-// セッションの認証（YGO-098・YGO-115、api.md §4、db.md §2 sessions の「認証の確かめ」、ADR-0090）。
+// セッションの認証（YGO-098・YGO-115、api.md §4、db.md §2 sessions の「認証の確かめ」、ADR-0116）。
 // - Cookie のトークンの SHA-256 で sessions を引き、invalidated_at IS NULL かつ expires_at > 今（clock.now()、ADR-0112）の行だけを通す。
 // - 退去を受け付けた住民（residents.deleted_at あり）のセッションは通さない [assumed]（ログインと同じ扱い）。
 // - 操作なしの 30 日の延長（YGO-115、db.md §2 sessions）: 前に last_seen_at を書いた時刻から 1 時間を過ぎた要求のときだけ、

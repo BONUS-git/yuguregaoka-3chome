@@ -2,7 +2,7 @@
 // （登録と送り直しの確認）・`password_reset`（再設定）・`email_change`（メールアドレスの変更の確認。宛先は
 // auth_tokens.new_email_encrypted）と、前のアドレスへの知らせの `email_change_notice`（宛先は auth_tokens.old_email_encrypted、
 // リンクと新しいアドレスを載せない）と、使用中のメールアドレスでの登録の持ち主への知らせの `registration_attempt_notice`
-// （YGO-122、宛先は resident_id の credentials.email_encrypted、送るときの email_verified_at で文面を 2 つに分ける。ADR-0102 の D8）。
+// （YGO-122、宛先は resident_id の credentials.email_encrypted、送るときの email_verified_at で文面を 2 つに分ける。ADR-0117 の D8）。
 // 決まった 5 種類のほかの kind は MailKindNotImplementedError で失敗にし、送らず、列も変えない [assumed]。
 // - 時刻はジョブの始めに時計から 1 回だけ読む（ADR-0112）。
 // - トランザクションは張らず、問い合わせを 1 本ずつ投げる [assumed]。送るあいだに行を握らない。途中で行が消えれば
@@ -124,7 +124,7 @@ export function emailChangeNoticeMessage(input: { to: string; changedAt: Date })
 export const REGISTRATION_ATTEMPT_NOTICE_SUBJECT = '夕暮ヶ丘三丁目 このメールアドレスでの登録の要求';
 
 /**
- * 使用中のメールアドレスでの登録の、持ち主への知らせの文面（async.md §4 J18 の本文、ADR-0102 の D8）。
+ * 使用中のメールアドレスでの登録の、持ち主への知らせの文面（async.md §4 J18 の本文、ADR-0117 の D8）。
  * リンク・要求で選ばれた住所・要求の IP・住所・ニックネーム・年齢・誕生日は載せない。語は [assumed]。
  * - verified（確認が済んだ住民）: パスワードの再設定の依頼の案内を足す。
  * - 確認が済まない登録: 前の確認のメールで済ませられること・送り直しの依頼・24 時間で消えることを足し、再設定の案内は書かない。
@@ -254,7 +254,7 @@ type AttemptRow = {
 };
 
 /**
- * `registration_attempt_notice`（ADR-0102 の D8）: resident_id で residents と credentials を引き、退去を受け付けた住民
+ * `registration_attempt_notice`（ADR-0117 の D8）: resident_id で residents と credentials を引き、退去を受け付けた住民
  * （residents.deleted_at あり）か credentials の行がなければ、送らずに成功で終わる（手順 1）。送るときの
  * email_verified_at で文面を分ける。書く列はなく、送ったら終わる（手順 4）。アダプタが投げればそのまま投げ、再試行になる。
  */

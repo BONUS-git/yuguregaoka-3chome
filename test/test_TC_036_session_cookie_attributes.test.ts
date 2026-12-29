@@ -8,7 +8,7 @@ import { TEST_START, type TestApp, buildTestApp } from './helpers/app.js';
 import { deleteCurrentSession, sessionRowOf, tokenOf } from './helpers/sessions.js';
 import { buildTestWorker, registerVerifyLogin } from './helpers/verified.js';
 
-// TC-036（FR-098）: セッションの Cookie の属性と保存の形（security.md §3.3、ADR-0090、YGO-115）。
+// TC-036（FR-098）: セッションの Cookie の属性と保存の形（security.md §3.3、ADR-0116、YGO-115）。
 // ログインの Set-Cookie に `__Host-` の接頭辞・HttpOnly・SameSite=Lax・Secure・Path=/ があり、Domain がない。
 // sessions.token_hash は Cookie の値の SHA-256 で、Cookie の値の平文は DB のどの列にもない。値は JWT の形でない。
 // ログアウトで Cookie を消す Set-Cookie も同じ属性で Max-Age=0。値はどれも偽物。

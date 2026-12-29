@@ -8,7 +8,7 @@ import { TEST_START, type TestApp, buildTestApp } from './helpers/app.js';
 import { deleteSession, getSessions, sessionRowOf } from './helpers/sessions.js';
 import { buildTestWorker, getMe, login, registerVerifyLogin, sessionCookieOf } from './helpers/verified.js';
 
-// TC-041（FR-100）: セッションの取り消し（DELETE /api/v1/sessions/{id}、ADR-0090 の D3・D4、api.md §7 F-02、YGO-116）。
+// TC-041（FR-100）: セッションの取り消し（DELETE /api/v1/sessions/{id}、ADR-0116 の D3・D4、api.md §7 F-02、YGO-116）。
 // 再認証なしでほかの端末のセッションを消せる（行を消す）。ほかの住民の id と存在しない id は同じ本文の 404。
 // 今のセッションを指せばログアウトと同じ（Cookie を消す Set-Cookie）。sessions に IP と端末の情報の列がない。値はどれも偽物。
 

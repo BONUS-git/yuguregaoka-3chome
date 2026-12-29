@@ -126,4 +126,4 @@ ADR-0116 は、ブラウザの外から要求のヘッダで渡すトークン�
 - `environment.md`: §8.1 の `EMAIL_KEYRING`、§8.3 の再暗号化の範囲。
 - 図: `diagrams/m1-er.md`・`diagrams/m1-components.md`・`diagrams/m1-registration-sequence.md`（D8 の分岐）。
 - `requirements.md`: FR-098（`sessions`・TOTP の列）・FR-100（`sessions`）・FR-130（`sessions` のトークンの行）・NFR-013（`staff_roles`・TOTP の列・`rate_limit_buckets`）の行の根拠。
-- 表と列は変わらないので、移行は足さない。`.ai/` の外のコードとテストの注記にある `ADR-0102` は、同じ Dn の番号のまま `gaps.md` G-107（M2）で直す。
+- 表と列は変わらないので、移行は足さない。`.ai/` の外のコードとテストの注記は、ADR-0117 の同じ Dn を指す（`gaps.md` G-107、YGO-229）。

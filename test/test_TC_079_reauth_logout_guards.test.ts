@@ -7,7 +7,7 @@ import { TEST_START, type TestApp, buildTestApp } from './helpers/app.js';
 import { deleteCurrentSession, postReauthentication, putProbe, reauthProbe, sessionRowOf } from './helpers/sessions.js';
 import { buildTestWorker, patchMe, registerVerifyLogin } from './helpers/verified.js';
 
-// TC-079（FR-098）: 再認証とログアウトの経路の守り（security.md §3.4・§3.5、ADR-0090 の D5、api.md §7 F-02、YGO-115）。
+// TC-079（FR-098）: 再認証とログアウトの経路の守り（security.md §3.4・§3.5、ADR-0116 の D5、api.md §7 F-02、YGO-115）。
 // - 再認証: 認証が先（Cookie がない・壊れた・切れたは本文によらず 401 `unauthenticated` で、流量の制限に数えない）。
 //   流量の制限は本文の確かめより先（400 になる要求・読めない本文も数え、11 回目は正しい本文でも 429）。
 // - 再認証の確かめの順: 認証 → 流量の制限 → 再認証（Cookie がなければ `reauthentication_required` でなく 401 `unauthenticated`、

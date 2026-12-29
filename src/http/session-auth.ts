@@ -9,7 +9,7 @@
 //   最後に再認証した時刻を入れる。どれも経路の中だけで使い、応答には出さない（api.md §5）。
 // - residentRateLimit（YGO-225・G-105）: 認証のあとに置く住民ごとの流量の制限。認証を要する経路はどれもこれを使う。
 // - ipRateLimit（YGO-226・G-106）: 認証なしの経路の IP ごとの流量の制限。emailToCount は数えに使うメールアドレスの取り出し。
-// - requireReauthentication（YGO-115、ADR-0090 の D5）: requireSession と流量の制限のあとに置く。
+// - requireReauthentication（YGO-115、ADR-0116 の D5）: requireSession と流量の制限のあとに置く。
 //   reauthenticated_at が今から 10 分より前（ちょうど 10 分を含む）なら 401 `reauthentication_required` で何も変えない [assumed]。
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';

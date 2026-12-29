@@ -29,7 +29,7 @@ import { sessionCountOf } from './helpers/sessions.js';
 import { type VerifiedRegistration, buildTestWorker, patchMe, putMe, registerVerifyLogin } from './helpers/verified.js';
 
 // TC-084（FR-092）: メールアドレスとパスワードの変更の経路の守り（YGO-124、security.md §3.4・§3.5・§6.1、environment.md §8.1、
-// ADR-0088 の D3・ADR-0090 の D5、api.md §7 F-02）。
+// ADR-0088 の D3・ADR-0116 の D5、api.md §7 F-02）。
 // - 確かめる順は 認証 → 流量の制限 → 再認証 → 本文。Cookie がない・壊れたは本文によらず 401 `unauthenticated` で数えない。
 //   再認証が古ければ、本文が違っても 401 `reauthentication_required`。
 // - PUT /me/email の住民ごと 3 回／1 時間は、読めない本文・JSON でない Content-Type・400 の要求・再認証の古い要求も数え、

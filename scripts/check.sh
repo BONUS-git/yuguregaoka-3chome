@@ -687,7 +687,7 @@ if [ -e package.json ]; then
     pg_psql -d postgres -c 'ALTER DATABASE yuguregaoka_template WITH ALLOW_CONNECTIONS false'
 fi
 
-# 6. Vitest を動かす（ADR-0009、.ai/environment.md §4.1 の 6）。ネットワークは使わない。
+# 6. Vitest を動かす（ADR-0115、.ai/environment.md §4.1 の 6）。ネットワークは使わない。
 # 結果は test-results/junit.xml。skip・todo は通っていないと数え、名前に TC-NNN のないテストも失敗にする。
 # テストに渡すのは、ソケットのディレクトリとひな型の DB の名前の 2 つだけ（export しない。.ai/environment.md §4.2）。
 if [ -e package.json ]; then

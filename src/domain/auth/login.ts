@@ -1,11 +1,11 @@
-// FR-092 ログイン（YGO-095、ADR-0080 の D4・D5・ADR-0090、api.md §7 F-02、security.md §3.1・§3.3）。
+// FR-092 ログイン（YGO-095、ADR-0080 の D4・D5・ADR-0116、api.md §7 F-02、security.md §3.1・§3.3）。
 // - メールアドレスの HMAC を鍵輪のすべての版で作り、(版, 値) の組で credentials を引く（db.md §2・environment.md §8.3）。
 //   退去を受け付けた住民（residents.deleted_at あり）は引かない（見つからないのと同じ 401）[assumed]。
 // - 失敗（アドレスがない・パスワードが違う・確認が済んでいない・退去を受け付けた住民）はどれも同じ unauthenticated。
 //   かかる時間で分けないため、見つからないときも起動のあと 1 度だけ作るダミーのハッシュで照合し、
 //   確認が済んでいない住民もパスワードを照合してから断る [assumed]。
 // - 通れば 1 つのトランザクションで sessions の行と residents.last_login_at を書く。時刻はどれも clock.now()。
-//   reauthenticated_at はログインの時刻（ADR-0090 の D5）。second_factor_at は NULL のまま（二要素認証は別のチケット）。
+//   reauthenticated_at はログインの時刻（ADR-0116 の D5）。second_factor_at は NULL のまま（二要素認証は別のチケット）。
 // - 流量の制限は経路（routes/sessions.ts）が先に確かめる。
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';

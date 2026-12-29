@@ -1,5 +1,5 @@
 // FR-091 メールの確認の完了と FR-092 メールアドレスの変更の確認（YGO-097・YGO-124、ADR-0080 の D6・ADR-0087・
-// ADR-0090 の D7・ADR-0102 の D6・D7、api.md §7、db.md §2 auth_tokens）。
+// ADR-0116 の D7・ADR-0117 の D6・D7、api.md §7、db.md §2 auth_tokens）。
 // - リンクのトークンの鍵付きハッシュ（tokens.ts の tokenHash、RESET_TOKEN_SIGNING_KEY）で、purpose が email_verification か
 //   email_change の auth_tokens を引く（password_reset のトークンは引かない）。
 // - 違う・期限が切れた・使ったトークンはどれも token_invalid（経路は 1 つの定数の本文で 400 を返す）。
@@ -14,7 +14,7 @@
 // email_change（YGO-124）:
 // - 1 つのトランザクションで、auth_tokens.used_at と前のアドレスの暗号文（old_email_*。AAD は `<auth_tokens.id>:email_change_notice`
 //   [assumed]）を書き、credentials を新しいアドレス（email_encrypted と、いま使う版の email_hmac）に書き換え、J18
-//   `kind = email_change_notice` を積む（ADR-0102 の D7）。email_verified_at は変えない（新しいアドレスはこのリンクで確かめた）。
+//   `kind = email_change_notice` を積む（ADR-0117 の D7）。email_verified_at は変えない（新しいアドレスはこのリンクで確かめた）。
 // - 要求のあとに新しいアドレスがほかの住民の credentials に使われた（登録・ほかの住民の変更）なら、何も変えずに token_invalid [assumed]。
 //   鍵輪のどれかの版の HMAC が当たるかを先に確かめ、同時の書き込みで UNIQUE に負けたときも巻き戻して token_invalid にする。
 import type pg from 'pg';

@@ -20,7 +20,7 @@ import {
 } from './helpers/app.js';
 import { residentAt } from './helpers/registrations.js';
 
-// TC-077（NFR-061, FR-091、部品）: J18 `mail.send` の `email_verification`（YGO-096、async.md §4 J18・ADR-0087・ADR-0102 の D7）。
+// TC-077（NFR-061, FR-091、部品）: J18 `mail.send` の `email_verification`（YGO-096、async.md §4 J18・ADR-0087・ADR-0117 の D7）。
 // 登録（YGO-094）が積んだ J18 を worker（YGO-084）が動かし、モックのメールのアダプタ（YGO-083）に確認のリンクのメールを
 // 1 通送って mail_token_* を NULL にすること、送らない場合（送った・期限・使った・種類が違う・行がない）、送るのが失敗した
 // ときの再試行と、トークンとメールアドレスがジョブとログに出ないことを確かめる。リンクのトークンで確認を済ませること

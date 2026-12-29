@@ -108,7 +108,7 @@ describe('TC-017 J14 が期限切れの確認が済まない登録を消す', ()
   test('TC-017 24 時間 1 分では期限切れの登録の行だけを消し、どの表も増えず（erasure_log に書かない）、住所が候補に戻る', async () => {
     t.clock.set(at(DAY + MINUTE));
     const before = await countAllPublicTables(t.db);
-    // 前のテストの登録の数えのうち、時計の時刻の 1 日より前の窓の行は J14 が消す（ADR-0102 の D4）。
+    // 前のテストの登録の数えのうち、時計の時刻の 1 日より前の窓の行は J14 が消す（ADR-0117 の D4）。
     // 時刻は時計から渡し、DB の now() は使わない（ADR-0112）。
     const cutoff = new Date(t.clock.now().getTime() - DAY);
     const oldBuckets = (
@@ -128,7 +128,7 @@ describe('TC-017 J14 が期限切れの確認が済まない登録を消す', ()
     });
     expect(await hasAddressRow(t.db, A)).toBe(false);
     // B と C の登録の行は残る。確認のトークンの期限は登録から 24 時間（ADR-0087 の D1）で、J14 は
-    // `expires_at < 時計の時刻` の auth_tokens を消す（ADR-0102 の D6）。TEST_START に登録した B のトークンは
+    // `expires_at < 時計の時刻` の auth_tokens を消す（ADR-0117 の D6）。TEST_START に登録した B のトークンは
     // 期限を過ぎて消え（確認が済んだ登録のものも消える）、1 時間あとに登録した C のトークンは期限の中なので残る。
     expect(await rowsOfResident(t.db, ids.b)).toEqual({ ...ALL_FIVE, auth_tokens: 0 });
     expect(await rowsOfResident(t.db, ids.c)).toEqual({ ...ALL_FIVE, auth_tokens: 1 });

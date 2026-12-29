@@ -4,7 +4,7 @@ import { type TestApp, buildTestApp, postRegistration, registrationBody } from '
 import { residentAt } from './helpers/registrations.js';
 
 // TC-018（FR-091、API）: 招待と紹介者の項目なしで 201 `{"status":"accepted"}`。住所・ID・Set-Cookie を返さない
-// （YGO-094、api.md §7 F-02、ADR-0030・ADR-0102 の D8）。招待と紹介者の項目を送っても受け取らず、何も変わらない。
+// （YGO-094、api.md §7 F-02、ADR-0030・ADR-0117 の D8）。招待と紹介者の項目を送っても受け取らず、何も変わらない。
 // 値は偽物（example.com・実行時に作るパスワード）。
 
 let t: TestApp;

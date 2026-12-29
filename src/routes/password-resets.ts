@@ -1,4 +1,4 @@
-// POST /api/v1/password-resets（パスワードの再設定の完了、api.md §7 F-02、FR-092・YGO-121、ADR-0080 の D7・ADR-0090 の D4）。
+// POST /api/v1/password-resets（パスワードの再設定の完了、api.md §7 F-02、FR-092・YGO-121、ADR-0080 の D7・ADR-0116 の D4）。
 // 認証なし。ハンドラは入力を確かめて完了の関数（domain/auth/password-reset.ts）を呼ぶだけ。
 // 確かめる順（routes/email-verifications.ts に合わせる）[assumed]:
 //   1. onRequest のフック（本文を読む前）: 流量の制限がなければ 500（依存の欠け）。IP ごとの規則（20 回／1 時間）を数え、

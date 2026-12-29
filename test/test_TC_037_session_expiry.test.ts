@@ -7,7 +7,7 @@ import { TEST_START, type TestApp, buildTestApp } from './helpers/app.js';
 import { type SessionRow, sessionRowOf } from './helpers/sessions.js';
 import { buildTestWorker, getMe, login, registerVerifyLogin, sessionCookieOf } from './helpers/verified.js';
 
-// TC-037（FR-098）: セッションの期限（security.md §3.3、db.md §2 sessions、ADR-0090 の D1、YGO-115）。結合のテスト。
+// TC-037（FR-098）: セッションの期限（security.md §3.3、db.md §2 sessions、ADR-0116 の D1、YGO-115）。結合のテスト。
 // 時計を差し替え（YGO-080）、行は DB を直に読む。操作なしで 30 日、発行から 90 日で 401。
 // expires_at = least(created_at + 90 日, last_seen_at + 30 日)。last_seen_at は前に書いてから 1 時間を過ぎた要求のときだけ書く。
 // 値はどれも偽物。

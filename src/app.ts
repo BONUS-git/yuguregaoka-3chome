@@ -39,7 +39,7 @@ export interface AppDeps {
   trustProxy?: readonly string[];
 }
 
-// web のアプリを組み立てる（ADR-0009）。経路は M1 の FR のチケットで 1 つずつ足す。
+// web のアプリを組み立てる（ADR-0115）。経路は M1 の FR のチケットで 1 つずつ足す。
 // 経路は時刻を request.server.clock.now() で読む（Date.now() を直に呼ばない）。
 // テストは listen せず、inject と printRoutes で確かめる（ポートを開かない）。
 // 経路は依存の有無によらず常に登録する（ルートの一覧が依存で変わらない）。

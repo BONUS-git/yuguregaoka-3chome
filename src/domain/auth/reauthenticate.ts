@@ -1,4 +1,4 @@
-// 再認証（YGO-115、FR-098、ADR-0090 の D5、security.md §3.4）。
+// 再認証（YGO-115、FR-098、ADR-0116 の D5、security.md §3.4）。
 // - 今のセッションの住民のパスワードを照合する。正しければ、そのセッションの reauthenticated_at を clock.now() にする。
 // - 違えば failed。セッションは残す（ログアウトさせない）。
 // - 長すぎるパスワードはハッシュを計算せずに failed（ログインと同じ上限）[assumed]。

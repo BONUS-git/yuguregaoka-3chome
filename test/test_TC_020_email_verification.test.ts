@@ -18,7 +18,7 @@ import {
 } from './helpers/app.js';
 import { residentAt } from './helpers/registrations.js';
 
-// TC-020（FR-091）: メールの確認の完了 `POST /api/v1/email-verifications`（YGO-097、api.md §7・ADR-0080 の D6・ADR-0087・ADR-0102）。
+// TC-020（FR-091）: メールの確認の完了 `POST /api/v1/email-verifications`（YGO-097、api.md §7・ADR-0080 の D6・ADR-0087・ADR-0117）。
 // 登録（YGO-094）→ J18 を worker で動かす（YGO-096）→ モックのメールのアダプタが受けたリンクのトークンで確認 → ログイン（YGO-095）。
 // 確認の前のログインは 401、確認で 204、そのあとのログインが 200。違う・期限が切れた・使ったトークンは同じ 400 `token_invalid`。
 // 値はどれも偽物（example.com・example.invalid・実行時に作るパスワードと鍵）。ネットワークは使わない（メールはモックだけ）。

@@ -13,7 +13,7 @@ import { TEST_START, type TestApp, buildTestApp, postRegistration, registrationB
 import { countAllPublicTables, residentAt } from './helpers/registrations.js';
 
 // TC-032（FR-092、ジョブ）: J14 `retention.purge` が `window_start < 時計の時刻 − 1 日` の rate_limit_buckets の行と
-// `expires_at < 時計の時刻` の auth_tokens の行を消し、ほかの行を残す（YGO-125、async.md §4 J14、ADR-0102 の D4・D6、
+// `expires_at < 時計の時刻` の auth_tokens の行を消し、ほかの行を残す（YGO-125、async.md §4 J14、ADR-0117 の D4・D6、
 // ADR-0091 の D14）。あわせて確かめる守り:
 // - 時刻はジョブの始めに時計から 1 回だけ読み、DB の now() を使わない（ADR-0112）。時計を DB の実時間から遠い過去にする。
 // - 1 行を消せなくても全体を止めない（YGO-142 と同じ考え方）。ジョブは completed で、飛ばした行ごとにログの行を 1 行書き、

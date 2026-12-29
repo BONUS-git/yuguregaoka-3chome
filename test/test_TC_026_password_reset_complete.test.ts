@@ -25,7 +25,7 @@ import {
   sessionCookieOf,
 } from './helpers/verified.js';
 
-// TC-026（FR-092）: パスワードの再設定の完了（YGO-121、api.md §7 F-02、ADR-0080 の D2・D7、ADR-0090 の D4、security.md §3.2・§3.3）。
+// TC-026（FR-092）: パスワードの再設定の完了（YGO-121、api.md §7 F-02、ADR-0080 の D2・D7、ADR-0116 の D4、security.md §3.2・§3.3）。
 // - 再設定のトークンは発行から 30 分で切れ（ちょうど 30 分は切れている）、1 回だけ使える。違う・切れた・使ったトークンは
 //   どれも 400 `token_invalid` で、何も変わらない。
 // - 完了で 204。その住民の sessions の行がすべて消え、前の Cookie は 401。ほかの住民のセッションは残る。

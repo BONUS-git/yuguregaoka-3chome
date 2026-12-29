@@ -47,7 +47,7 @@ export function sendSessionRequired(reply: FastifyReply): FastifyReply {
 }
 
 /**
- * 再認証が要る操作で、そのセッションで直近 10 分以内に再認証していないときの 401 の本文（YGO-115、ADR-0090 の D5）。
+ * 再認証が要る操作で、そのセッションで直近 10 分以内に再認証していないときの 401 の本文（YGO-115、ADR-0116 の D5）。
  * 何も変えていない。文面は [assumed]。
  */
 export const REAUTHENTICATION_REQUIRED_BODY = errorBody(
@@ -64,7 +64,7 @@ export function sendReauthenticationRequired(reply: FastifyReply): FastifyReply 
     .send(REAUTHENTICATION_REQUIRED_BODY);
 }
 
-/** 再認証のパスワードが違うときの 401 の本文（YGO-115、ADR-0090 の D5）。セッションは残す。文面は [assumed]。 */
+/** 再認証のパスワードが違うときの 401 の本文（YGO-115、ADR-0116 の D5）。セッションは残す。文面は [assumed]。 */
 export const REAUTHENTICATION_FAILED_BODY = errorBody('reauthentication_failed', 'パスワードが違います。');
 
 /** 401 `reauthentication_failed` を送る。この 401 はこの関数だけを通す。 */

@@ -14,7 +14,7 @@ import {
 } from './helpers/app.js';
 import { hasAddressRow, residentAt, rowsOfResident } from './helpers/registrations.js';
 
-// TC-027（FR-092、API）: 使用中のメールアドレスでの登録（YGO-141、api.md §7 F-02・security.md §3.1・ADR-0102 の D8・
+// TC-027（FR-092、API）: 使用中のメールアドレスでの登録（YGO-141、api.md §7 F-02・security.md §3.1・ADR-0117 の D8・
 // async.md §4 J18）。確認が済んだ住民と、確認が済まず 24 時間の中の登録のメールアドレスで登録すると、新しい登録と同じ 201 と
 // 同じ本文で、行を作らず、選んだ住所は occupied: false のまま、J18 `mail.send` は持ち主への `registration_attempt_notice`
 // （ペイロード {kind, resident_id}）が 1 つだけ積まれる。行のある住所と組み合わせると 409 が先で、知らせは積まない。

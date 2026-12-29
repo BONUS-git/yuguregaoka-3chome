@@ -1,4 +1,4 @@
-// AES-256-GCM の封と開封（メールアドレスと送る前のトークンで共通、ADR-0021・ADR-0102 の D7）。
+// AES-256-GCM の封と開封（メールアドレスと送る前のトークンで共通、ADR-0021・ADR-0117 の D7）。
 // 保存値の形は nonce（12 バイト）‖ 暗号文 ‖ 認証タグ（16 バイト）[assumed]。鍵は KeyProvider の鍵輪から受け取る。
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import type { Keyring } from '../../adapters/keys/index.js';

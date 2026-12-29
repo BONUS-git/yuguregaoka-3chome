@@ -13,8 +13,8 @@
 //      年齢と誕生日は返さない（誕生日を返すのは GET /me だけ、ADR-0093 の D4）。
 // - `reject` の段の 422 `content_rejected` は FR-126 の M のチケットが足す。
 //
-// PUT /me/email と PUT /me/password（FR-092・YGO-124、ADR-0090 の D5・D7、security.md §3.2・§3.4・§3.5）。
-// 確かめる順（ADR-0090 の D5: 認証 → 流量の制限 → 再認証 → 入力の検証）[assumed]:
+// PUT /me/email と PUT /me/password（FR-092・YGO-124、ADR-0116 の D5・D7、security.md §3.2・§3.4・§3.5）。
+// 確かめる順（ADR-0116 の D5: 認証 → 流量の制限 → 再認証 → 入力の検証）[assumed]:
 //   1. onRequest（本文を読む前）: 認証（401 `unauthenticated`、数えない）→ 流量の制限（429）→ 再認証（直近 10 分になければ
 //      401 `reauthentication_required`）。読めない本文・400 になる本文・再認証の古い要求も数える。
 //      規則は、PUT /me/email が住民ごと 3 回／1 時間（security.md §3.5 の表）、PUT /me/password は表にないので既定の行
@@ -24,7 +24,7 @@
 //      新しいパスワードは checkPassword（security.md §3.2。短い・長い・辞書にあるは同じ 400）。
 //   3. 依存（鍵・積む口・トークンの署名鍵）が欠けていれば 500。
 //   4. PUT /me/email: domain/auth/email-change.ts。使用中のアドレスでも、送るときも、同じ 202・`Cache-Control: no-store`・
-//      同じ本文 {"status":"accepted"}（ADR-0090 の D7）。確認が済むまで今のアドレスのまま。
+//      同じ本文 {"status":"accepted"}（ADR-0116 の D7）。確認が済むまで今のアドレスのまま。
 //      PUT /me/password: domain/auth/password-change.ts。204・`Cache-Control: no-store`・本文なし。今のセッションのほかの行を消す。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';

@@ -14,7 +14,7 @@ import { residentAt } from './helpers/registrations.js';
 
 // TC-063（FR-127、API）: 登録の誕生日（MM-DD）。なし・13-01・02-30・04-31・4-1・""・401 は 400 validation_failed、
 // 02-29 と 12-31 は 201（A-18、api.md §7 F-02・ADR-0093 の D5）。400 では行も J18 も残らない。201 では月と日を保存する。
-// 流量の制限（security.md §3.5・ADR-0090 の D5）: 誕生日の 400 も試行として数え、上限を超えた IP では本文より先に 429。
+// 流量の制限（security.md §3.5・ADR-0116 の D5）: 誕生日の 400 も試行として数え、上限を超えた IP では本文より先に 429。
 // 値は偽物（example.com・文書用の範囲の IP）。時計は偽物。
 
 let t: TestApp;
