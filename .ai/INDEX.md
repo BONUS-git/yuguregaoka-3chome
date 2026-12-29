@@ -551,3 +551,4 @@
 - `.ai/tickets/YGO-272-m2-f19-map-acquaintance-mark.md`
 - `.ai/tickets/YGO-273-m2-master-device-check.md`
 - `.ai/tickets/YGO-274-m2-f04-screen-sent-list.md`
+- `.ai/tickets/YGO-275-merge-leftovers.md`
