@@ -5,7 +5,7 @@
 - 段階: 実装
 - 今の M: M1
 - 点検 0
-- チケット 188/193
+- チケット 189/193
 - TC 96/96
 - FR の TC 22/22
 - gaps のチケットなし 0
@@ -218,13 +218,13 @@
 - YGO-211 G-137 check.sh に scripts/checks/ のファイルをすべて動かす行を足す
 - YGO-275 マージのときに残った指摘を直す
 - YGO-276 マージのときに残った指摘を直す
+- YGO-277 README を今に合わせる（M1）
 
 ## 未実装（M1 のチケットで done でない）
 - YGO-199 G-127 TC-116 機能の段階と MVP の機能の集まりの確かめを check.sh の台本にする（open）
 - YGO-206 G-123 CI の機械に PostgreSQL 18 のサーバーの道具を prepare.sh が入れる（open）
 - YGO-207 G-130 ADR-0052 を置き換え、CI の機械の道具は prepare.sh が入れると決める（open）
 - YGO-208 G-130 mvp.md の ADR-0052 の参照を新しい ADR に直す（open）
-- YGO-277 README を今に合わせる（M1）（open）
 
 ## 暫定対応（`.ai/gaps.md` の暫定）
 - G-001（M6）掲示板の投稿の消し方は J14 の行を足すだけ。`rejected` は 30 日で本文を消し、`deleted` の行は通報のクローズから 1 年で消す `[assumed]`
