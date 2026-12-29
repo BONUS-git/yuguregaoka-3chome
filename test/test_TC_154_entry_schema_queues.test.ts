@@ -32,7 +32,6 @@ function commonEnv(): Record<string, string> {
 function webEnv(over: Record<string, string | undefined> = {}): Env {
   return {
     ...commonEnv(),
-    SESSION_SIGNING_KEY: `${FAKE_KEY_PREFIX}:session`,
     RESET_TOKEN_SIGNING_KEY: `${FAKE_KEY_PREFIX}:reset`,
     RATE_LIMIT_HMAC_KEY: `${FAKE_KEY_PREFIX}:rate`,
     EMAIL_HMAC_KEYRING: `${FAKE_KEY_PREFIX}:email_hmac:1`,
@@ -125,7 +124,7 @@ describe('web と worker の入口でスキーマとキューを入れる', () =
   test(`${P} 相手のプロセスの秘密があると ConfigError で止まり、スキーマを作らない`, async () => {
     await expect(startWeb({ env: webEnv({ LLM_API_KEY: `${FAKE_KEY_PREFIX}:llm` }) })).rejects.toBeInstanceOf(ConfigError);
     await expect(
-      buildWorker({ env: workerEnv({ SESSION_SIGNING_KEY: `${FAKE_KEY_PREFIX}:session` }), handlers: {} }),
+      buildWorker({ env: workerEnv({ RESET_TOKEN_SIGNING_KEY: `${FAKE_KEY_PREFIX}:reset` }), handlers: {} }),
     ).rejects.toBeInstanceOf(ConfigError);
     expect(await schemaExists()).toBe(false);
   });

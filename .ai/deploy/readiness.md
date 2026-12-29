@@ -30,7 +30,7 @@
 | クラウドのアカウントと権限（プロファイル・ロール） | アカウント・権限 | マスターの用意が要る | 事業者とアカウントは OQ-085 (1)。権限の分け方（web・worker・運用者の CLI・IaC の実行を別の権限にし、固定のアクセスキーを渡さない）は `environment.md` §7.2 の identity のモジュールと ADR-0052 の D7 で設計済み |
 | リージョン | 構成 | 未確認 | 事業者が決まってから決める（OQ-085 (1)）。バックアップを同じ事業者の別の地域に写すことだけを `environment.md` §6.5 に `[assumed]` で置いた |
 | ドメインと DNS と TLS | 名前・証明書 | マスターの用意が要る | ドメインは OQ-085 (5)。デプロイしない間は取らない（NFR-072）。TLS はロードバランサで終端し、外から届くのは 443 だけ（`environment.md` §6.1）。費用の式は §9 のドメインと証明書の行 |
-| 秘密の値（名前だけ） | 秘密 | 秘書が決めた | `environment.md` §8.1 で「秘密」が「はい」の 11 個: `DATABASE_URL`・`SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`LETTER_KEYRING`・`EMAIL_KEYRING`・`EMAIL_HMAC_KEYRING`・`VAPID_PRIVATE_KEY`・`LLM_API_KEY`・`NEWS_SOURCE_CREDENTIALS`・`MAIL_SERVICE_CREDENTIALS`。保管と渡し方は §8.2、鍵の入れ替えは §8.3（ADR-0021・ADR-0052 の D7・D8）。値は入れていない |
+| 秘密の値（名前だけ） | 秘密 | 秘書が決めた | `environment.md` §8.1 で「秘密」が「はい」の 10 個: `DATABASE_URL`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`LETTER_KEYRING`・`EMAIL_KEYRING`・`EMAIL_HMAC_KEYRING`・`VAPID_PRIVATE_KEY`・`LLM_API_KEY`・`NEWS_SOURCE_CREDENTIALS`・`MAIL_SERVICE_CREDENTIALS`。保管と渡し方は §8.2、鍵の入れ替えは §8.3（ADR-0021・ADR-0052 の D7・D8）。値は入れていない |
 | 費用の見積もり（上限の中か） | 費用 | マスターの用意が要る | 量と式は `environment.md` §9、LLM は `roadmap.md` §9.1（ADR-0086）。上限は OQ-085 (3)・OQ-047・OQ-049 で持ち越し。金額も上限もないので、上限の中かは確かめられない |
 | IaC（OpenTofu の plan） | IaC | 秘書が決めた | ADR-0052 の D4（道具は OpenTofu）・D5（事業者は選ばず、コードはまだ書かない）・D6（CI から適用しない）。決めたのは設計だけ（`environment.md` §7.1〜§7.3）。`infra/` のコードはなく、plan は動かしていない。plan を動かすのは §7.4 の 2 |
 | バックアップ | DB・ストレージ | 秘書が決めた | `environment.md` §6.5。DB はマネージドの PostgreSQL（ADR-0010）の毎日の全体と WAL を 30 日（ADR-0091）。消去の控えと再生（ADR-0096）。オブジェクトストレージは版を持たず紙面は DB から組み直す（ADR-0098）。復元の練習の検証環境は OQ-085 (2) |

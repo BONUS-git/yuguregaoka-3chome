@@ -24,7 +24,6 @@ function webEnv(over: Record<string, string | undefined> = {}): Env {
     LETTER_KEY_CURRENT_VERSION: '1',
     EMAIL_KEYRING: `${FAKE_KEY_PREFIX}:email:1`,
     EMAIL_KEY_CURRENT_VERSION: '1',
-    SESSION_SIGNING_KEY: `${FAKE_KEY_PREFIX}:session`,
     RESET_TOKEN_SIGNING_KEY: `${FAKE_KEY_PREFIX}:reset`,
     RATE_LIMIT_HMAC_KEY: `${FAKE_KEY_PREFIX}:rate`,
     EMAIL_HMAC_KEYRING: `${FAKE_KEY_PREFIX}:email_hmac:1`,

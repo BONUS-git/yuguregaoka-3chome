@@ -367,7 +367,6 @@ infra/
 |------|------|-------------|------|------------------|
 | `APP_ENV` | §2 の環境 | web・worker | いいえ | `development` / `test` |
 | `DATABASE_URL` | PostgreSQL への接続 | web・worker | はい | ループバックか Unix ソケットの `yuguregaoka_dev`（パスワードは `EXAMPLE_DB_PASSWORD_DO_NOT_USE`）|
-| `SESSION_SIGNING_KEY` | web が必須として読み込むが、どこでも使わない（セッションの Cookie の値とトークン（`Authorization: Bearer`、ADR-0116 の D1）は署名しない 32 バイトの乱数で、サーバーは値の SHA-256 で `sessions` を引く。`security.md` §3.3。除くか署名に使うかは `gaps.md` G-094） | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
 | `RESET_TOKEN_SIGNING_KEY` | 確認と再設定のトークンの鍵付きハッシュ（`auth_tokens.token_hash` の HMAC、ADR-0117 の D6）の鍵 | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
 | `RATE_LIMIT_HMAC_KEY` | 流量の制限の数えの `key` の HMAC の鍵（ADR-0088 の D3） | web | はい | `EXAMPLE_KEY_DO_NOT_USE` |
 | `LETTER_KEYRING` | 手紙の鍵の版の一覧（本番は鍵管理で包んだデータ鍵）| web・worker | はい | 偽の鍵（§3.3）|
@@ -391,11 +390,11 @@ infra/
 | `CLIENT_DEV_API_TARGET` | クライアントの開発サーバーが `/api` と `/map/town-base.svg` を中継する先（§3.2。`http:` のループバックだけ）`[assumed]` | クライアントの開発サーバー（`vite.config.ts`） | いいえ | なし（偽の応答）か `http://127.0.0.1:3000` |
 
 - 各プロセスは、自分の列にある変数だけを読む。どちらのプロセスも、自分の列にない秘密が設定されていたら起動に失敗する [assumed]。
-  web は `LLM_API_KEY`・`VAPID_PRIVATE_KEY`・`NEWS_SOURCE_CREDENTIALS`・`MAIL_SERVICE_CREDENTIALS` で（A-07 を設定の側でも守る）、worker は `SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING` で失敗する。
+  web は `LLM_API_KEY`・`VAPID_PRIVATE_KEY`・`NEWS_SOURCE_CREDENTIALS`・`MAIL_SERVICE_CREDENTIALS` で（A-07 を設定の側でも守る）、worker は `RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING` で失敗する。
   エラーには名前だけを出し、値は出さない。空文字は設定なしと同じ。
 - 読み込みは `src/config.ts`（web は `loadWebConfig`、worker は `loadWorkerConfig`）。表の自分の列の名前と、上の箇条で断る相手の秘密の名前だけを 1 つずつ読み（env を列挙しない）、型のある設定の値にする。テストは env のオブジェクトを渡し、環境変数を書き換えない。
 - 必須・既定・任意の区分と値の形 [assumed]: 両方の必須は `APP_ENV`・`DATABASE_URL`・`LETTER_KEYRING`・`LETTER_KEY_CURRENT_VERSION`・`EMAIL_KEYRING`・`EMAIL_KEY_CURRENT_VERSION`。
-  web だけの必須は `SESSION_SIGNING_KEY`・`RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING`・`EMAIL_HMAC_KEY_CURRENT_VERSION`、worker だけの必須は `PUBLIC_BASE_URL`（`http`・`https` の URL）。
+  web だけの必須は `RESET_TOKEN_SIGNING_KEY`・`RATE_LIMIT_HMAC_KEY`・`EMAIL_HMAC_KEYRING`・`EMAIL_HMAC_KEY_CURRENT_VERSION`、worker だけの必須は `PUBLIC_BASE_URL`（`http`・`https` の URL）。
   既定は `MAIL_ADAPTER=mock`・`LOG_LEVEL=info`（`fatal`・`error`・`warn`・`info`・`debug`・`trace`）。ほかは任意。`APP_ENV` は §2 の 4 値、版の番号は 1 以上の整数、`CLOCK_OFFSET` は整数の秒、`SMTP_PORT` は 1〜65535、`PUSH_ALLOWED_HOSTS` はカンマで分けた一覧、`TRUST_PROXY` はカンマで分けた IP アドレスか CIDR の一覧（`true`・`*`・ホップの数・名前・全体を表す CIDR の `0.0.0.0/0`・`::/0` は起動に失敗する）。空文字は設定なしと同じ。
 - 必須の変数がない・値が決まった形の外なら、変数の名前と受け付ける値を出して起動に失敗する（問題をすべて集めて 1 回で出す）。秘密の値はエラーに出さない。
 - 運用者の CLI（§6.1）は、作業ごとに要る秘密だけを、その作業の間だけ読む（`security.md` §6.1 の注記）。ふだんの CLI（ロールの付与・商店のアカウントを作る）は worker と同じ秘密で動き、HMAC の鍵の入れ替え（§8.3）のときだけ HMAC の鍵を読む。
@@ -430,7 +429,7 @@ infra/
 - メールアドレスの HMAC の鍵は worker に渡さない（`security.md` §6.1）ので、`keys.reencrypt` では入れ替えない。入れ替えるときは、新しい版を `EMAIL_HMAC_KEYRING` に足して web に配り、
   運用者の CLI がその作業の間だけ HMAC の鍵とメールアドレスの鍵を読める権限で動き、復号したメールアドレスから新しい HMAC を 1,000 件ずつ作り直す。
   終わるまで、web のログイン・登録の重複の確かめ（期限切れの登録の照合を含む）・メールアドレスの変更の使用中の確かめは、鍵輪の新旧の両方の版の HMAC を (版, 値) の組で引く（どちらかが当たれば使用中）。書き込む HMAC はいま使う版で計算する。終わったら古い版を鍵輪から外す [assumed]。
-- `SESSION_SIGNING_KEY` は Cookie の値にもトークンにも使っていないので、入れ替えても既存のセッションは無効にならない。セッションをすべて無効にするときは `sessions` の行を消す（`security.md` §6.3）。
+- セッションの値は鍵を使わない（署名しない乱数の SHA-256 で引く）ので、鍵の入れ替えでは無効にならない。すべて無効にするときは `sessions` の行を消す（ADR-0116 の D1・ADR-0125、`security.md` §6.3）。
 - VAPID の鍵は `security.md` §6.3 のとおり（入れ替えると既存の購読が無効になる）。
 - 流量の制限の HMAC の鍵（`RATE_LIMIT_HMAC_KEY`）は版を持たない。入れ替えると `rate_limit_buckets` の数えが窓の途中から始め直しになるだけで、作り直しはしない（古い `key` の行は J14 が 1 日で消す、ADR-0117 の D4）。
 

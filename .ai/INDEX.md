@@ -249,6 +249,7 @@
 - `.ai/adr/0122-app-no-native-notification-web-push-only.md` — 採用
 - `.ai/adr/0123-cookie-only-csrf-origin-and-header.md` — 採用
 - `.ai/adr/0124-trust-proxy-ip-cidr-list.md` — 採用
+- `.ai/adr/0125-drop-unused-session-signing-key.md` — 採用
 
 ## レビュー（`.ai/reviews/`）
 

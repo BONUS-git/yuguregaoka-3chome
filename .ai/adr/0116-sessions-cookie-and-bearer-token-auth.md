@@ -36,7 +36,7 @@ OQ-036「複数デバイス同時アクセスへの対応」は、`security.md` 
 | トークン | 要求のヘッダ `Authorization: Bearer <値>` | `POST /api/v1/session-tokens` の応答の本文（D8） | Cookie と同じ（32 バイトの乱数の base64url。43 文字） | 同じ表・同じ列（`sessions.token_hash` = 値の SHA-256） |
 
 - どちらで発行したかの列は置かない `[assumed]`。発行のあとの扱い（期限・一覧・取り消し・無効化・再認証・二要素認証）が同じなので、区別する場面がない。
-- 値に署名しない（`SESSION_SIGNING_KEY` の扱いは `gaps.md` G-094）。
+- 値に署名しない（署名の鍵はない。ADR-0125）。
 
 ### D2 複数の端末
 
@@ -166,7 +166,7 @@ OQ-036「複数デバイス同時アクセスへの対応」は、`security.md` 
 - `api.md`: §4（Cookie かトークンの認証・D9 の断る条件・認証なしの経路にトークンの発行・admin の経路の 403）、§5 の 401（`second_factor_required`・`reauthentication_required`・`reauthentication_failed`）と 429、§7 F-02 の経路（`POST /api/v1/session-tokens` を含む）、F-05 の購読を消す場面、F-08 の admin の経路、§8、§9 の CSRF。
 - `security.md`: §2.5・§3.3（トークン）・§3.4（確かめる順番・再認証の流量の制限）・§3.5（CSRF と規則の表のトークンの発行の行）・§4.1・§4.2・§6・T-08・T-11。
 - `db.md`: §2 の `sessions`（ADR-0117 の D1。Cookie とトークンのセッションを同じ表に持つ。列は足さない）と `push_subscriptions.session_id`、§4 の `sessions` の行。
-- `environment.md`: §8.1・§8.3 の `SESSION_SIGNING_KEY` の説明に、トークンも署名しないことを書く。新しい変数は足さない（`Origin` は要求の `Host` と比べる）。
+- `environment.md`: §8.1・§8.3 に、セッションの値は鍵を使わないことを書く（ADR-0125）。新しい変数は足さない（`Origin` は要求の `Host` と比べる）。
 - `async.md`: J7 の手順 0（ADR-0091 の D8）と J14 の期限切れのセッションは変わらない。
 - `requirements.md`: FR-098・FR-100・FR-130・NFR-013 の行の根拠。FR-130 にヘッダ・発行の経路・CSRF の条件・流量の制限。
 - `tests/test-plan.md`: TC-094・TC-095 に D8・D9・D11 の値。実装とテストは YGO-157（YGO-149 の子 E）。

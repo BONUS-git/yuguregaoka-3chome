@@ -141,3 +141,4 @@
 - [0122 — アプリは配達の通知を出さず Web Push に任せる](0122-app-no-native-notification-web-push-only.md)
 - [0123 — Cookie だけの状態を変える要求の CSRF の検査](0123-cookie-only-csrf-origin-and-header.md)
 - [0124 — 信じるプロキシを TRUST_PROXY の IP・CIDR で選ぶ](0124-trust-proxy-ip-cidr-list.md)
+- [0125 — 使わない SESSION_SIGNING_KEY を設定から除く](0125-drop-unused-session-signing-key.md)
