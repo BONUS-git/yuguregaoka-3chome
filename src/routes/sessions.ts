@@ -10,7 +10,7 @@
 //   4. DB・鍵が欠けていれば 500。
 //   5. ログインの関数: 失敗はどれも同じ 401 `unauthenticated`（http/errors.ts の 1 つの定数）。
 //      通れば 200 `{"status":"authenticated"}` と Set-Cookie（domain/auth/sessions.ts）。住民 ID・住所・メールアドレスは返さない [assumed]。
-// 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
+// 流量の制限の IP は request.ip（プロキシの後ろでは TRUST_PROXY で信じるプロキシを選ぶ、ADR-0124）。
 // 429 の規則の値の確かめ（TC-031）は YGO-125。
 //
 // POST /api/v1/session-tokens（トークンの発行、FR-130・YGO-157、ADR-0116 の D8・D11）。認証なし。

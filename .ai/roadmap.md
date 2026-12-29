@@ -307,7 +307,7 @@ M2（住所録・手紙）のチケット。`check.sh` の A・C・D の段と T
 | YGO-229 | G-107 コードの注記の ADR の番号を直す | —（受け持つ TC はない） | — |
 | YGO-230 | G-096 型の検査を `scripts/checks/` の点検に足す | TC-153 | — |
 | YGO-231 | G-088 web・worker の入口でスキーマとキューを入れる | TC-154 | — |
-| YGO-232 | G-090 `trustProxy` を決めて `buildApp` に渡す | — | YGO-231 |
+| YGO-232 | G-090 `trustProxy` を決めて `buildApp` に渡す | TC-155 | YGO-231 |
 | YGO-233 | G-094 `SESSION_SIGNING_KEY` の扱いを決める | —（受け持つ TC はない。ADR と文書） | — |
 | YGO-234 | G-061 くり返す grep を `scripts/checks/` の台本にする | — | YGO-235 |
 | YGO-235 | G-092 11 枚のチケットに種類の行を足す | —（受け持つ TC はない） | — |

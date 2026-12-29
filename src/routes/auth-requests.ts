@@ -12,7 +12,7 @@
 //   5. ドメインの関数: 送るときだけトークンの行と J18 を書く。アドレスがない・確認済み・未確認・期限切れのどれでも、
 //      同じ 202・`Cache-Control: no-store`・同じ本文 ACCEPTED_BODY で、Set-Cookie は返さない（ADR-0080 の D4）。
 // 400・429 では何も書かない（流量の制限の数えのほか）。429 の本文は住民の有無によらず同じ（http の 1 つの定数）。
-// 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。
+// 流量の制限の IP は request.ip（プロキシの後ろでは TRUST_PROXY で信じるプロキシを選ぶ、ADR-0124）。
 // 規則の値の網羅的な確かめ（TC-031）は YGO-125。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';

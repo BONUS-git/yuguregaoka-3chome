@@ -11,7 +11,7 @@
 //   5. DB・トークンの署名鍵が欠けていれば 500。
 //   6. 完了の関数: 通れば 204（`Cache-Control: no-store`、本文と Set-Cookie なし）。違う・切れた・使ったトークンは
 //      どれも同じ 400 `token_invalid`。
-// 流量の制限の IP は request.ip（本番のプロキシの後ろでの扱いは gaps.md G-090）。規則の値の網羅的な確かめ（TC-031）は YGO-125。
+// 流量の制限の IP は request.ip（プロキシの後ろでは TRUST_PROXY で信じるプロキシを選ぶ、ADR-0124）。規則の値の網羅的な確かめ（TC-031）は YGO-125。
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { completePasswordReset } from '../domain/auth/password-reset.js';

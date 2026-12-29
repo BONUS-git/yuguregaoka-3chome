@@ -183,6 +183,7 @@ describe('環境変数の読み込みと MAIL_ADAPTER の選択', () => {
       'RATE_LIMIT_HMAC_KEY',
       'EMAIL_HMAC_KEYRING',
       'EMAIL_HMAC_KEY_CURRENT_VERSION',
+      'TRUST_PROXY',
     ];
     const workerOnly = [
       'VAPID_PRIVATE_KEY',
