@@ -557,3 +557,4 @@
 - `.ai/tickets/YGO-274-m2-f04-screen-sent-list.md`
 - `.ai/tickets/YGO-275-merge-leftovers.md`
 - `.ai/tickets/YGO-276-merge-leftovers.md`
+- `.ai/tickets/YGO-277-readme-upkeep.md`
