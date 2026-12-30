@@ -102,7 +102,7 @@
 | ファイル | 中身 |
 |---|---|
 | `.ai/INDEX.md` | この地図 |
-| `.ai/README.md` | `.ai/` の文書の一覧・段階・進め方の決まり（G-086） |
+| `.ai/README.md` | `.ai/` の文書の一覧・段階・進め方の決まり（G-086・G-087） |
 | `.ai/brief.md` | マスターの構想の原文（変えない） |
 | `.ai/brief-map.md` | ブリーフの対応 |
 | `.ai/requirements.md` | 要求仕様（FR・NFR） |
